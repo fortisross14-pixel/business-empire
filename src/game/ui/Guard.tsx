@@ -8,6 +8,6 @@ export class Guard extends Component<{ children: ReactNode }, { err: Error | nul
   render() {
     if (!this.state.err) return this.props.children;
     return <div className="be3" style={{ display: "grid", placeContent: "center", justifyItems: "center", gap: 14, padding: 30, textAlign: "center", userSelect: "text" }}><h2>Something went wrong on this screen</h2><p>Your company is still here. Save it, then reload.</p>
-      <div className="row"><button type="button" className="btn main" onClick={async () => { if (G.s) await saveNow(true); location.reload(); }}>Save and reload</button>{G.s && <button type="button" className="btn" onClick={() => toFile(G.s!)}>Save to file</button>}</div><small>{String(this.state.err.message)}</small></div>;
+      <div className="row"><button type="button" className="btn main" onClick={async () => { if (G.s) await saveNow(true); location.reload(); }}>Save and reload</button>{G.s && <button type="button" className="btn" onClick={() => toFile(G.s!, G.cases)}>Save to file</button>}</div><small>{String(this.state.err.message)}</small></div>;
   }
 }

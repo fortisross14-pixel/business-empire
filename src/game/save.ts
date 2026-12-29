@@ -18,7 +18,7 @@ const url = (slot: string) => `${location.origin}${location.pathname}__copy__/${
 async function copyPut(v: Save) { try { if ("caches" in window) await limit(caches.open(CACHE).then((c) => c.put(url(v.slot), new Response(JSON.stringify(v))))); } catch { /* the copy is a bonus */ } }
 async function copyGet(slot: string): Promise<Save | null> { try { const r = await limit(caches.open(CACHE).then((c) => c.match(url(slot)))); return r ? await r.json() : null; } catch { return null; } }
 const closing = (): Save | null => { try { return JSON.parse(localStorage.getItem(LS) ?? "null"); } catch { return null; } };
-export const valid = (x: any): x is Save => !!x?.s && x.s.v <= VERSION && Array.isArray(x.s.products) && typeof x.s.cash === "number";
+export const valid = (x: any): x is Save => !!x?.s && x.s.v === VERSION && Array.isArray(x.s.products) && typeof x.s.cash === "number";
 
 export type SaveResult = "ok" | "newer" | "failed";
 export async function save(slot: string, s: S): Promise<SaveResult> {
@@ -36,5 +36,11 @@ export async function load(slot: string): Promise<Loaded> {
 /** The page is closing: only a synchronous write is sure to finish. */
 export function saveClosing(slot: string, s: S) { try { const old = closing(); if (old && old.by !== me && old.at > (seen[slot] ?? 0)) return; localStorage.setItem(LS, JSON.stringify({ slot, at: Date.now(), by: me, n: s.day, s } satisfies Save)); } catch { /* full */ } void save(slot, s); }
 export async function wipe(slot: string) { try { await tryDb((d) => new Promise<void>((yes, no) => { const t = d.transaction("saves", "readwrite"); t.objectStore("saves").delete(slot); t.oncomplete = () => yes(); t.onerror = () => no(t.error); })); } catch { /* */ } try { await (await caches.open(CACHE)).delete(url(slot)); } catch { /* */ } if (closing()?.slot === slot) localStorage.removeItem(LS); delete seen[slot]; }
-export function toFile(s: S) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ slot: "file", at: Date.now(), by: me, n: s.day, s })], { type: "application/json" })); a.download = `business-empire-${s.company.replace(/\W+/g, "-").toLowerCase()}-day${s.day}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
-export async function fromFile(f: File): Promise<S | null> { try { const x = JSON.parse(await f.text()); return valid(x) ? x.s : null; } catch { return null; } }
+/** Stars won in business cases. Two copies, merged: a star once won is never lost. */
+const LSC = "business-empire-3:cases"; export type Stars = Record<string, number>;
+const best = (...all: (Stars | null | undefined)[]) => { const o: Stars = {}; for (const a of all) for (const [k, v] of Object.entries(a ?? {})) if (typeof v === "number") o[k] = Math.max(o[k] ?? 0, Math.min(3, v)); return o; };
+const lsCases = (): Stars | null => { try { return JSON.parse(localStorage.getItem(LSC) ?? "null"); } catch { return null; } };
+export async function loadCases(): Promise<{ ok: boolean; stars: Stars }> { try { const r = (await dbGet("cases")) as unknown as { stars: Stars } | null; return { ok: true, stars: best(r?.stars, lsCases()) }; } catch { const l = lsCases(); return { ok: !!l, stars: best(l) }; } }
+export async function saveCases(s: Stars): Promise<boolean> { const old = lsCases(); const v = best(s, old); let ok = false; try { localStorage.setItem(LSC, JSON.stringify(v)); ok = true; } catch { /* full */ } try { await tryDb((d) => new Promise<void>((yes, no) => { const t = d.transaction("saves", "readwrite"); const o = t.objectStore("saves"); const r = o.get("cases"); r.onsuccess = () => o.put({ slot: "cases", stars: best(v, r.result?.stars) }); t.oncomplete = () => yes(); t.onabort = t.onerror = () => no(t.error); })); ok = true; } catch { /* the other copy holds it */ } return ok; }
+export function toFile(s: S, cases: Stars = {}) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ slot: "file", at: Date.now(), by: me, n: s.day, s, cases })], { type: "application/json" })); a.download = `business-empire-${s.company.replace(/\W+/g, "-").toLowerCase()}-day${s.day}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+export async function fromFile(f: File): Promise<{ s: S; cases: Stars } | null> { try { const x = JSON.parse(await f.text()); return valid(x) ? { s: x.s, cases: best((x as { cases?: Stars }).cases) } : null; } catch { return null; } }

@@ -4,7 +4,7 @@ import { clamp, pick, rand, say, type EventCard, type S } from "./state";
 
 type Make = (s: S) => EventCard | null;
 const live = (s: S) => s.products.filter((p) => p.active && p.launched !== null);
-const big = (s: S, base: number) => Math.round(Math.max(base, (s.months.at(-1)?.books.sales ?? 0) * .12) / 1000) * 1000;
+const big = (s: S, base: number) => Math.round(Math.max(base * [.1, .3, 1, 1][s.stage], (s.months.at(-1)?.books.sales ?? 0) * .12) / 500) * 500;
 const usd = (n: number) => "$" + n.toLocaleString("en-US");
 
 const MAKERS: Make[] = [
@@ -12,9 +12,9 @@ const MAKERS: Make[] = [
     { label: "Pay more", effect: "Making everything costs 15% more for 90 days", run: "mat_accept" }, { label: "Lock in the old price", effect: `Pay ${usd(cost * 2)} now, nothing changes`, run: "mat_lock" }] }; },
   (s) => { const p = pick(s, live(s)); if (!p) return null; const cost = big(s, 20_000); return { id: "star", art: "star", title: "A star wears it", text: `A famous face was seen with ${p.name}. Their agent calls.`, data: { p: p.id, cost }, options: [
     { label: "Make it official", effect: `Pay ${usd(cost)}. Students and trendsetters notice`, run: "star_pay" }, { label: "Just enjoy it", effect: "A small, free lift", run: "star_free" }] }; },
-  (s) => { const p = pick(s, live(s)); if (!p) return null; const cost = big(s, 25_000); return { id: "recall", art: "alert", title: "A bad batch", text: `Some ${p.name} left the line with a fault.`, data: { p: p.id, cost }, options: [
+  (s) => { const p = pick(s, live(s)); if (!p) return null; const cost = big(s, 25_000); return { id: "recall", art: "alert", title: "A bad batch", text: `Some ${p.name} were sold with a fault.`, data: { p: p.id, cost }, options: [
     { label: "Recall it all", effect: `Lose half the stock and ${usd(cost)}. Customers respect it`, run: "recall_yes" }, { label: "Replace only if asked", effect: `Pay ${usd(Math.round(cost / 3))}. Reputation takes a knock`, run: "recall_quiet" }] }; },
-  (s) => { const c = pick(s, live(s)); if (!c) return null; const k = cat(c.cat); return { id: "craze", art: "chart", title: `Everybody wants ${k.name.toLowerCase()}`, text: "A craze doubles demand for two months. Your factory needs help to keep up.", data: { cat: c.cat, cost: big(s, 18_000) }, options: [
+  (s) => { const c = pick(s, live(s)); if (!c) return null; const k = cat(c.cat); return { id: "craze", art: "chart", title: `Everybody wants ${k.name.toLowerCase()}`, text: "A craze doubles demand for two months. Whoever makes yours needs help to keep up.", data: { cat: c.cat, cost: big(s, 18_000) }, options: [
     { label: "Run night shifts", effect: `Pay ${usd(big(s, 18_000))}, get 20 days of stock now`, run: "craze_push" }, { label: "Carry on", effect: "Sell what you can", run: "craze_calm" }] }; },
   (s) => { const p = s.people.length ? pick(s, s.people) : null; if (!p) return null; const raise = Math.round(p.salary * .25 / 100) * 100; return { id: "poach", art: "person", title: `${p.name} has another offer`, text: "A rival is trying to hire them away.", data: { p: p.id, raise }, options: [
     { label: "Match it", effect: `Salary goes up ${usd(raise)} a month`, run: "poach_match" }, { label: "Let them go", effect: "The job becomes free", run: "poach_go" }] }; },

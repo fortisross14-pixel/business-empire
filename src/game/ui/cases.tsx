@@ -1,0 +1,31 @@
+import { CASES, OPENS, caseOf, caseOpen } from "../sim/cases";
+import { STAGES } from "../sim/growth";
+import { PROMISES } from "../sim/starts";
+import type { S } from "../sim/state";
+import { bustShot, productShot } from "../render/thumbs";
+import { closeCase, openCase, set, useG } from "../store";
+import { Btn, Dialog, Icon, Meter, Pic, money } from "./kit";
+
+export const solvedCount = (c: Record<string, number>) => CASES.filter((x) => c[x.id]).length;
+export const CaseStars = ({ n, s = 20 }: { n: number; s?: number }) => <span role="img" aria-label={`${n} of 3 stars`} style={{ display: "inline-flex", gap: 2 }}>{[1, 2, 3].map((i) => <span key={i} style={{ color: i <= n ? "#e0a100" : "#cfd9d8", height: s }}><Icon n="star" s={s} /></span>)}</span>;
+const amount = (v: number, unit: string) => (unit === "$" ? money(v) : String(Math.floor(v)));
+
+export function CaseList({ onClose, running }: { onClose: () => void; running?: string }) {
+  const g = useG(); const n = solvedCount(g.cases); const next = (["founder", "angel"] as const).find((m) => n < OPENS[m]);
+  return <Dialog title="Business cases" sub={next ? `Solve ${OPENS[next] - n} more to start your own company ${next === "founder" ? "as an entrepreneur" : "with a business angel"}.` : `${n} of ${CASES.length} solved.`} onClose={onClose} wide={1040}><div className="grid3">{CASES.map((c, i) => { const open = caseOpen(g.cases, i); return <button type="button" key={c.id} className="pick v" disabled={!open} onClick={() => openCase(c.id)}><Pic id={c.id} make={() => productShot(c.art, { name: c.name, color: ["#e8912d", "#7a57c2", "#8c6239", "#2f6fd0", "#7a2f4b", "#1f8f86"][i], mark: "circle" })} w={150} h={104} /><span style={{ width: "100%" }}><small>{c.lesson}</small><strong style={{ fontSize: 17, display: "block" }}>{c.name}</strong><small style={{ display: "block" }}>{open ? c.task : "Solve an earlier case first"}</small>{running === c.id ? <small style={{ display: "block", color: "var(--blue)" }}>Started. Tap to begin again</small> : <CaseStars n={g.cases[c.id] ?? 0} />}</span></button>; })}</div></Dialog>;
+}
+export function Brief({ s }: { s: S }) { const c = caseOf(s.caseId)!; return <Dialog title={c.name} sub={c.lesson} onClose={() => set({ dialog: null })} wide={620} foot={<Btn kind="main" onClick={() => set({ dialog: null })}>Take over</Btn>}><div className="cols" style={{ gridTemplateColumns: "170px 1fr", gap: 22 }}><Pic id={c.id} make={() => productShot(c.art, { name: s.company, color: s.color, mark: "circle" })} w={170} h={150} /><div className="stack" style={{ gap: 12 }}><p style={{ fontSize: 17 }}>{c.story}</p><h3>{c.task} within {Math.round(c.days / 30)} months</h3><div className="stack" style={{ gap: 4 }}>{[3, 2, 1].map((n) => <div className="row" key={n}><CaseStars n={n} s={17} /><small>within {[c.days, c.stars[1], c.stars[0]][n - 1]} days</small></div>)}</div></div></div></Dialog>; }
+export function CaseEnd({ s }: { s: S }) {
+  const g = useG(); const c = caseOf(s.caseId)!; const n = solvedCount(g.cases); const opened = s.won ? (["founder", "angel"] as const).find((m) => n === OPENS[m] && (g.cases[c.id] ?? 0) === s.won) : undefined; const i = CASES.findIndex((x) => !g.cases[x.id]); const nx = i >= 0 && s.won ? CASES[i] : null;
+  return <Dialog title={s.won ? "Case solved" : "Time is up"} sub={s.won ? `${c.task}: done in ${s.day} days.` : `${c.task}: you reached ${amount(c.now(s), c.unit)} of ${amount(c.goal, c.unit)}.`} wide={560} foot={<><Btn onClick={closeCase}>Main menu</Btn><Btn kind={nx ? "" : "main"} onClick={() => openCase(c.id)}>Try again</Btn>{nx && <Btn kind="main" onClick={() => openCase(nx.id)}>Next: {nx.name}</Btn>}</>}><div className="stack" style={{ justifyItems: "center", textAlign: "center", gap: 14, padding: "6px 0" }}>{s.won > 0 && <CaseStars n={s.won} s={58} />}{opened ? <h3>{opened === "founder" ? "New in the main menu: start as an entrepreneur" : "New in the main menu: start with a business angel"}</h3> : <p>{s.won === 3 ? "Nobody does it faster." : s.won ? "Faster next time earns more stars." : c.extra?.(s) ?? "Follow the yellow card on the map: it names the next step."}</p>}</div></Dialog>;
+}
+export function Grown({ s }: { s: S }) { const t = STAGES[s.grew], next = STAGES[s.grew + 1]; const done = () => { s.grew = 0; set({}); }; return <Dialog title={`${s.company} is now a ${t.name.toLowerCase()}`} sub={t.line + "."} wide={560} foot={<><span className="grow note">{next ? `Next step: ${next.need.toLowerCase()}.` : ""}</span><Btn kind="main" onClick={done}>Let’s go</Btn></>}><div className="stack"><h4>Now open</h4>{t.opens.map((o) => <div className="row" key={o}><span className="good"><Icon n="check" /></span><strong>{o}</strong></div>)}</div></Dialog>; }
+
+/** What the company is working towards, shown on the coach card and in Goals. */
+export function aim(s: S): { title: string; v: number; max: number; label: string; note: string } | null {
+  if (s.caseId) { const c = caseOf(s.caseId)!; return { title: c.task, v: c.now(s), max: c.goal, label: `${amount(c.now(s), c.unit)} of ${amount(c.goal, c.unit)}`, note: `${Math.max(0, c.days - s.day)} days left` }; }
+  if (s.angel && !s.angel.done) { const p = PROMISES[s.angel.round]; const v = Math.max(s.month.books.sales, s.months.at(-1)?.books.sales ?? 0); return { title: p.text, v, max: p.goal, label: `${money(v)} of ${money(p.goal)}`, note: `${s.angel.due - s.day} days left` }; }
+  const n = STAGES[s.stage + 1]; return n ? { title: n.need, v: n.now(s), max: n.goal, label: `${money(n.now(s))} of ${money(n.goal)}`, note: `Next: ${n.name}` } : null;
+}
+export const Aim = ({ s }: { s: S }) => { const a = aim(s); return a && <div className="aim"><div className="row sb"><strong>{a.title}</strong><small>{a.note}</small></div><Meter v={a.v} max={a.max} tone="sun" /><small>{a.label}</small></div>; };
+export const AngelCard = ({ s }: { s: S }) => { const a = s.angel!; const p = PROMISES[a.round]; return <div className="card"><div className="row"><Pic id={"angel" + a.look} make={() => bustShot(a.look, "cfo")} w={62} h={62} /><div><h3>{a.name}</h3><small>Your business angel</small></div></div>{a.done ? <p className="note">Both promises are settled.</p> : <><Aim s={s} /><small>Kept: a cheque of {money(p.cheque)}. Missed: 8% more of the company.</small></>}</div>; };

@@ -1,5 +1,5 @@
 import * as A from "../src/game/sim/actions";
-import { CHAINS, CITIES, LOTS, cat, FACTORY, type IndustryId, CATEGORIES } from "../src/game/sim/data";
+import { PLAIN, CHAINS, CITIES, LOTS, cat, FACTORY, type IndustryId, CATEGORIES } from "../src/game/sim/data";
 import { newGame, profitOf, type S } from "../src/game/sim/state";
 import { tick } from "../src/game/sim/tick";
 import { resolveEvent } from "../src/game/sim/events";
@@ -17,7 +17,7 @@ export function open(p: Plan): S {
 }
 export function add(s: S, p: Plan, c: string) {
   const line = s.buildings.flatMap((b) => b.lines).find((l) => !l.job); if (!line) return "no line";
-  return A.createProduct(s, { brandId: s.brands[0].id, cat: c, name: c, design: A.suggestDesign(s, c, p.targets), material: p.material, price: Math.round(cat(c).price * p.ratio * 100) / 100, targets: p.targets, made: { kind: "factory", line: line.id } });
+  return A.createProduct(s, { brandId: s.brands[0].id, cat: c, name: c, design: A.suggestDesign(s, c, p.targets), material: p.material, price: Math.round(cat(c).price * p.ratio * 100) / 100, targets: p.targets, made: { kind: "factory", line: line.id }, ...PLAIN });
 }
 export const freeLot = (s: S, c: string, size: number) => { for (const d of [1, 4, 0, 3, 5, 2]) for (let i = 0; i < 5; i++) { const l = `${c}-${d}-${i}`; if (LOTS[i] === size && !s.shops.some((h) => h.lot === l) && !s.rivalShops.some((h) => h.lot === l)) return l; } };
 /** A sensible player: lists where accepted, advertises to the target groups, reinvests. */

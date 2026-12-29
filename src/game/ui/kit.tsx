@@ -9,7 +9,7 @@ export const price = (n: number) => "$" + (n >= 100 ? Math.round(n).toLocaleStri
 export const num = (n: number) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : Math.round(n).toLocaleString("en-US"));
 export const pct = (x: number, d = 0) => `${(x * 100).toFixed(d)}%`;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-export const monthName = (m: number) => MONTHS[m % 12]; export const dateOf = (day: number) => `${(day % 30) + 1} ${MONTHS[Math.floor(day / 30) % 12]}, year ${Math.floor(day / 360) + 1}`;
+export const monthName = (m: number) => MONTHS[((m % 12) + 12) % 12]; export const dateOf = (day: number) => `${(day % 30) + 1} ${MONTHS[Math.floor(day / 30) % 12]}, year ${Math.floor(day / 360) + 1}`;
 
 const I: Record<string, ReactNode> = {
   products: <><path d="M12 3 4 7v10l8 4 8-4V7Z" /><path d="m4 7 8 4 8-4M12 11v10" /></>, factories: <path d="M3 21V10l6 4v-4l6 4V4h5v17ZM7 18h2M12 18h2" />, stores: <path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM10 20v-5h4v5" />, marketing: <path d="M4 10v4h4l9 5V5L8 10ZM8 14l1 6h3l-1-4.5M20 9.5a4 4 0 0 1 0 5" />, deals: <path d="M3 8l5-3 4 2 4-2 5 3v8l-4 1-5 4-5-4-4-1ZM12 7l-4 4c1.5 1.5 3 1 4 0l4 4" />, people: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.3.8 3.5 2.7 3.5 5.5" /></>, market: <><path d="M12 3v9h9a9 9 0 1 1-9-9Z" /><path d="M16 3.5A9 9 0 0 1 20.5 8H16Z" /></>, finance: <path d="M4 20V4M4 20h17M8 16v-4M12 16V8M16 16v-6M20 16V5" />,

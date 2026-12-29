@@ -59,3 +59,6 @@
 .rotate { display: none; } @media (max-width: 760px), (orientation: portrait) and (max-width: 900px) { .rotate { position: fixed; inset: 0; z-index: 99; background: var(--deep); color: #fff; display: grid; place-content: center; text-align: center; gap: 8px; padding: 30px; } .rotate p { color: #b9cfd4; } }
 @media (prefers-reduced-motion: reduce) { .be3 * { animation: none !important; transition: none !important; } } .be3.calm * { animation: none !important; transition: none !important; }
 .be3 select { font: inherit; font-weight: 640; font-size: 14px; min-height: 40px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); padding: 0 8px; max-width: 190px; }
+
+.aim { display: grid; gap: 4px; } .aim strong { font-size: 14px; line-height: 1.25; } .aim small { font-size: 13px; color: var(--soft); white-space: nowrap; } .coach .aim { padding-bottom: 11px; margin-bottom: 11px; border-bottom: 1px solid var(--line); } .coach .aim:last-child { padding: 0; margin: 0; border: 0; }
+.stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 14px; } .stages > div { border-top: 5px solid #dde6e5; padding-top: 7px; display: grid; } .stages .on { border-color: var(--sun); } .stages .was { border-color: #2f9360; } .stages > div:not(.on) { color: var(--soft); }

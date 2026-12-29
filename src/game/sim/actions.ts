@@ -1,7 +1,8 @@
 // Everything the player can do. Each returns null when done, or a short reason why not.
-import { FACTORY, PARK, SEGS, SHOPS, WEB, cat, chain, city, industryOf, lotRent, parseLot, type BrandMark, type ChiefRole, type CityId, type ParkKind } from "./data";
+import { extrasOf, tierOf, usualPrice, FACTORY, PARK, SEGS, SHOPS, WEB, cat, chain, city, industryOf, lotRent, parseLot, type BrandMark, type ChiefRole, type CityId, type ParkKind } from "./data";
 import { nid, refreshCandidates, say, zeroKnow, type Building, type MadeBy, type Product, type S } from "./state";
-import { PROJECT_DAYS, chiefSeats, companyValue, creditLimit, labSlots, lineOf, loanRate, person, productLimit, projectCost, qualityOf, ready, unitCostOf } from "./rules";
+import { PROJECT_DAYS, devCost, devDays, extraSlots, redesignCost, studyCost, chiefSeats, companyValue, creditLimit, labSlots, lineOf, loanRate, person, productLimit, projectCost, qualityOf, ready, unitCostOf } from "./rules";
+import { locked } from "./growth";
 
 export type Done = string | null;
 const NO_MONEY = "Not enough cash";
@@ -14,33 +15,40 @@ export function createBrand(s: S, o: { name: string; color: string; mark: BrandM
   const name = o.name.trim();
   if (!name) return "Give the brand a name";
   if (s.brands.some((b) => b.name.toLowerCase() === name.toLowerCase())) return "You already have a brand with that name";
+  const no = s.brands.length ? locked(s, "brand") : null; if (no) return no;
   const cost = s.brands.length ? 60_000 : 0;
   if (cost && !spend(s, cost, "marketing")) return NO_MONEY;
   s.brands.push({ id: nid(s, "b"), ...o, name, rep: 30, know: zeroKnow(), born: s.day });
   say(s, "good", `${name} is born.`);
   return null;
 }
-export const DESIGN_COST = 25_000;
-export interface Draft { brandId: string; cat: string; name: string; design: number[]; material: number; price: number; targets: number[]; made: MadeBy }
+export interface Draft { brandId: string; cat: string; name: string; design: number[]; material: number; price: number; targets: number[]; made: MadeBy; format: number; style: string; extras: string[]; effort: number }
+/** Why these specials cannot be used, or null. */
+export function extrasSay(s: S, catId: string, extras: string[]): Done {
+  if (extras.length > extraSlots(s)) return `Up to ${extraSlots(s)} specials`;
+  const x = extrasOf(extras, cat(catId).industry).find((e) => e.know > s.knowhow[catId]); return x ? `“${x.name}” needs ${x.know} know-how` : null;
+}
+const makerSays = (s: S, m: MadeBy): Done => (m?.kind === "supplier" ? locked(s, "supplier:" + m.id) : null);
 export function createProduct(s: S, d: Draft): Done {
   if (!d.name.trim()) return "Give the product a name";
-  if (s.products.filter((p) => p.active).length >= productLimit(s)) return "Your headquarters cannot run more products. Upgrade it.";
+  if (s.products.filter((p) => p.active).length >= productLimit(s)) return s.stage < 2 ? "Your company is too small for another product. Grow first." : "Your headquarters cannot run more products. Upgrade it.";
+  const no = locked(s, "tier:" + tierOf(d.cat)) ?? makerSays(s, d.made) ?? extrasSay(s, d.cat, d.extras); if (no) return no;
   if (!d.made) return "Choose who makes it";
   if (d.made.kind === "factory") { const l = lineOf(s, d.made.line); if (!l || l.line.job) return "That production line is taken"; }
-  if (!spend(s, DESIGN_COST, "research")) return NO_MONEY;
-  const p: Product = { id: nid(s, "p"), ...d, name: d.name.trim(), stock: 0, unitCost: 0, quality: 0, know: zeroKnow(), version: 1, fresh: 1, born: s.day, launched: null, cover: 30, active: true, sold: 0, revenue: 0, profit: 0, days: [], share: {} };
+  const days = devDays(s, d.cat, d.effort, d.extras.length);
+  if (!spend(s, devCost(s, d.cat, d.effort, d.extras.length), "research")) return NO_MONEY;
+  const p: Product = { id: nid(s, "p"), ...d, extras: [...d.extras], name: d.name.trim(), dev: days, devAll: days, stock: 0, unitCost: 0, quality: 0, know: zeroKnow(), version: 1, fresh: 1, born: s.day, launched: null, cover: 30, active: true, sold: 0, revenue: 0, profit: 0, days: [], share: {} };
   p.quality = qualityOf(s, p); p.unitCost = unitCostOf(s, p);
   s.products.push(p);
   if (d.made.kind === "factory") lineOf(s, d.made.line)!.line.job = { kind: "product", id: p.id };
   // It goes straight onto free shelves of this brand's shops.
   for (const h of s.shops) if (h.brandId === p.brandId && h.products.length < SHOPS[h.format].slots) h.products.push(p.id);
-  say(s, "good", `${p.name} goes into production.`);
+  say(s, "good", `Work on ${p.name} begins: ${days} days of development.`);
   return null;
 }
-export const REDESIGN_COST = 40_000;
-export function redesign(s: S, id: string, o: { design: number[]; material: number; targets: number[] }): Done {
-  const p = s.products.find((x) => x.id === id)!;
-  if (!spend(s, REDESIGN_COST, "research")) return NO_MONEY;
+export function redesign(s: S, id: string, o: { design: number[]; material: number; targets: number[]; style: string; extras: string[] }): Done {
+  const p = s.products.find((x) => x.id === id)!; const no = extrasSay(s, p.cat, o.extras); if (no) return no;
+  if (!spend(s, redesignCost(s), "research")) return NO_MONEY;
   Object.assign(p, o); p.version++; p.fresh = 1;
   say(s, "good", `${p.name} version ${p.version} is out.`);
   return null;
@@ -51,6 +59,7 @@ function freeLine(s: S, productId: string) { for (const f of s.buildings) for (c
 export function setMaker(s: S, id: string, made: MadeBy): Done {
   const p = s.products.find((x) => x.id === id)!;
   if (made?.kind === "factory") { const l = lineOf(s, made.line); if (!l) return "No such line"; if (l.line.job) return "That production line is taken"; }
+  const no = makerSays(s, made); if (no) return no;
   freeLine(s, id); p.made = made;
   if (made?.kind === "factory") lineOf(s, made.line)!.line.job = { kind: "product", id };
   return null;
@@ -85,6 +94,7 @@ export function toPoints(v: number[]): number[] {
 // ---------- the park ----------
 export const buildDays = (k: ParkKind, level: number) => (k === "factory" ? [25, 45, 70, 100][level] : 20 + level * 15);
 export function build(s: S, plot: number, kind: Exclude<ParkKind, "hq">, level: number, name?: string): Done {
+  const no = locked(s, kind === "factory" ? "factory:" + level : kind); if (no) return no;
   if (plot >= s.plots) return "Buy this land first";
   if (s.buildings.some((b) => b.plot === plot)) return "This plot is taken";
   if (kind !== "factory" && s.buildings.some((b) => b.kind === kind)) return "You already have one: upgrade it instead";
@@ -102,6 +112,7 @@ export const upgradeCost = (b: Building) => (b.kind === "factory" ? (b.level < 3
 export function upgrade(s: S, id: string): Done {
   const b = s.buildings.find((x) => x.id === id)!; const cost = upgradeCost(b);
   if (cost === null) return "Already the best there is";
+  const no = locked(s, b.kind === "factory" ? "factory:" + (b.level + 1) : b.kind); if (no) return no;
   if (!ready(s, b)) return "Still being built";
   if (!invest(s, cost)) return NO_MONEY;
   b.level++;
@@ -125,7 +136,7 @@ export function moveBuilding(s: S, id: string, plot: number): Done {
   b.plot = plot; return null;
 }
 export const LAND_COST = 300_000;
-export function buyLand(s: S): Done { if (s.plots >= 12) return "The park is full"; if (!invest(s, LAND_COST)) return NO_MONEY; s.plots += 3; say(s, "good", "Three more plots are yours."); return null; }
+export function buyLand(s: S): Done { const no = locked(s, "land"); if (no) return no; if (s.plots >= 12) return "The park is full"; if (!invest(s, LAND_COST)) return NO_MONEY; s.plots += 3; say(s, "good", "Three more plots are yours."); return null; }
 
 // ---------- people ----------
 export function hire(s: S, id: string, factoryId?: string): Done {
@@ -137,6 +148,7 @@ export function hire(s: S, id: string, factoryId?: string): Done {
     if (f.director) s.people = s.people.filter((p) => p.id !== f.director);
     f.director = c.id;
   } else {
+    const no = locked(s, "chiefs"); if (no) return no;
     const old = s.chiefs[c.role];
     if (!old && Object.keys(s.chiefs).length >= chiefSeats(s)) return "No free office. Upgrade your headquarters.";
     if (old) s.people = s.people.filter((p) => p.id !== old);
@@ -163,6 +175,7 @@ export function rentShop(s: S, lot: string, brandId: string): Done {
   const l = parseLot(lot);
   if (!s.cities.includes(l.city)) return `Open an office in ${city(l.city).name} first`;
   if (s.shops.some((h) => h.lot === lot) || s.rivalShops.some((h) => h.lot === lot)) return "This place is taken";
+  const no = locked(s, "shop:" + l.size); if (no) return no;
   const f = SHOPS[l.size];
   if (!invest(s, f.fitout)) return NO_MONEY;
   const products = s.products.filter((p) => p.active && p.brandId === brandId).slice(0, f.slots).map((p) => p.id);
@@ -180,18 +193,22 @@ export function toggleShelf(s: S, shopId: string, productId: string): Done {
 /** Why a chain would refuse a product, or null if it says yes. */
 export function chainSays(s: S, chainId: string, productId: string): Done {
   const c = chain(chainId), p = s.products.find((x) => x.id === productId)!, b = s.brands.find((x) => x.id === p.brandId)!;
+  const no = locked(s, "chain:" + chainId); if (no) return no;
   if (c.industries && !c.industries.includes(cat(p.cat).industry)) return "Does not sell this kind of thing";
+  if (p.dev > 0 && p.quality < c.minQuality) return `Wants quality ${c.minQuality}`;
   if (p.quality < c.minQuality) return `Wants quality ${c.minQuality} (yours: ${Math.round(p.quality)})`;
   if (b.rep < c.minRep) return `Wants reputation ${c.minRep} (yours: ${Math.round(b.rep)})`;
-  if (c.maxPrice && p.price > cat(p.cat).price * c.maxPrice) return "Too expensive for their shelves";
+  if (c.maxPrice && p.price > usualPrice(p.cat, p.format) * c.maxPrice) return "Too expensive for their shelves";
   return null;
 }
+/** What a chain asks once for putting a product on its shelves. */
+export const listingFee = (s: S, chainId: string) => (s.perk === "merchant" ? 0 : chain(chainId).fee);
 export function toggleListing(s: S, chainId: string, productId: string, c: CityId): Done {
   const at = s.listings.findIndex((l) => l.chain === chainId && l.product === productId && l.city === c);
   if (at >= 0) { s.listings.splice(at, 1); return null; }
   if (!s.cities.includes(c)) return `Open an office in ${city(c).name} first`;
   const no = chainSays(s, chainId, productId); if (no) return no;
-  if (!spend(s, chain(chainId).fee, "fees")) return NO_MONEY;
+  if (!spend(s, listingFee(s, chainId), "fees")) return NO_MONEY;
   s.listings.push({ chain: chainId, product: productId, city: c, since: s.day });
   say(s, "good", `${chain(chainId).name} now sells ${s.products.find((p) => p.id === productId)!.name} in ${city(c).name}.`);
   return null;
@@ -199,12 +216,14 @@ export function toggleListing(s: S, chainId: string, productId: string, c: CityI
 export function upgradeWeb(s: S): Done { const n = WEB[s.web + 1]; if (!n) return "Already the best there is"; if (!invest(s, n.cost)) return NO_MONEY; s.web++; say(s, "good", `${n.name} is live.`); return null; }
 export function openCity(s: S, c: CityId): Done {
   if (s.cities.includes(c)) return "You are already there";
+  const no = locked(s, "city"); if (no) return no;
   if (!invest(s, city(c).entry)) return NO_MONEY;
   s.cities.push(c); say(s, "good", `${s.company} arrives in ${city(c).name}.`); return null;
 }
 
 // ---------- marketing ----------
 export function startCampaign(s: S, o: { city: CityId; brandId: string; productId: string | null; groups: number[]; medium: string; message: number; perDay: number; days: number }): Done {
+  const no = locked(s, "media:" + o.medium); if (no) return no;
   if (!o.groups.length) return "Choose at least one customer group";
   if (s.cash < o.perDay * 7) return "You need at least a week of budget in cash";
   if (s.campaigns.length >= 12) return "Twelve campaigns at once is plenty";
@@ -213,15 +232,13 @@ export function startCampaign(s: S, o: { city: CityId; brandId: string; productI
   return null;
 }
 export function stopCampaign(s: S, id: string): Done { s.campaigns = s.campaigns.filter((c) => c.id !== id); return null; }
-export const STUDY_COST = 35_000;
 export function study(s: S, c: CityId, catId: string): Done {
   const k = `${c}|${catId}`; if (s.studies.includes(k)) return "Already studied";
-  if (!spend(s, STUDY_COST, "marketing")) return NO_MONEY;
+  if (!spend(s, studyCost(s), "marketing")) return NO_MONEY;
   s.studies.push(k); say(s, "good", `Customer study ready: ${cat(catId).name} in ${city(c).name}.`); return null;
 }
 export function research(s: S, catId: string): Done {
-  if (labSlots(s) < 1) return "Build a research lab in the park first";
-  if (s.projects.length >= labSlots(s)) return "The lab is full";
+  if (s.projects.length >= labSlots(s)) return labSlots(s) > 1 ? "The lab is full" : "One course at a time. A research lab can do more";
   if (s.projects.some((p) => p.cat === catId)) return "Already being researched";
   if (s.knowhow[catId] >= 100) return "Nothing left to learn";
   if (!spend(s, projectCost(s, catId), "research")) return NO_MONEY;
@@ -231,6 +248,7 @@ export function research(s: S, catId: string): Done {
 // ---------- deals ----------
 export function acceptDeal(s: S, id: string, line: string): Done {
   const d = s.offers.find((x) => x.id === id); if (!d) return "The offer is gone";
+  const no = locked(s, "contracts"); if (no) return no;
   const l = lineOf(s, line); if (!l || l.line.job) return "Choose a free production line";
   const q = qualityOf(s, { made: { kind: "factory", line }, material: 1, cat: d.cat });
   if (q < d.minQuality) return `They want quality ${d.minQuality}; this factory makes ${Math.round(q)}`;
@@ -255,6 +273,7 @@ export function borrow(s: S, amount: number): Done {
 }
 export function repay(s: S, id: string): Done { const l = s.loans.find((x) => x.id === id)!; const a = Math.min(l.left, Math.max(0, s.cash)); if (a <= 0) return NO_MONEY; s.cash -= a; l.left -= a; s.month.books.borrowed -= a; if (l.left < 1) s.loans = s.loans.filter((x) => x !== l); return null; }
 export function sellShare(s: S, part: number): Done {
+  const no = locked(s, "investors"); if (no) return no;
   if (s.sold + part > .49001) return "You must keep more than half";
   const v = Math.round(companyValue(s) * part * .9); if (v < 10_000) return "Investors are not interested yet";
   s.cash += v; s.sold += part; s.month.books.borrowed += v; say(s, "good", `Investors buy ${Math.round(part * 100)}% of the company.`); return null;

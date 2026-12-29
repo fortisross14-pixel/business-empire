@@ -73,7 +73,7 @@ export function siteModel(progress: number): THREE.Group {
   for (let i = 0; i < 5; i++) k.box(.7, .2, .4, "#c98365", 3.8, .1 + i * .2, 2.8); for (let i = 0; i < 11; i++) k.box(.06, .5, .06, "#f4f1ea", -5 + i, .1, 4.3); k.box(10.2, .1, .04, "#d9402f", 0, .4, 4.3); return k.build();
 }
 export function parkModel(kind: ParkKind, level: number, co: Look, ind: IndustryId): THREE.Group {
-  return kind === "hq" ? hqModel(level, co) : kind === "factory" ? factoryModel(level, ind, co) : kind === "warehouse" ? warehouseModel(level, co) : kind === "lab" ? labModel(level, co) : studioModel(level, co);
+  return kind === "hq" ? level < 0 ? homeModel(co) : hqModel(level, co) : kind === "factory" ? factoryModel(level, ind, co) : kind === "warehouse" ? warehouseModel(level, co) : kind === "lab" ? labModel(level, co) : studioModel(level, co);
 }
 
 /** Shops: 0 boutique (2.6 wide), 1 store (5.4 wide), 2 flagship (5.8 × 5.4). Depth 2.4 for the first two. */
@@ -97,5 +97,16 @@ export function chainModel(kind: string, name: string, color: string): THREE.Gro
   if (kind === "mart") { k.box(5.6, 1.7, 3.6, "#f1ede2", 0, .06, -.6); k.box(5.7, .5, 3.7, color, 0, 1.5, -.6, { low: 1, top: "#d8d4c8" }); k.box(3.6, 1, .05, "#a9d6e2", 0, .08, 1.22, { glass: true }); k.box(3.2, .72, .1, "#fff", 0, 1.95, 1.2); k.sign(sign, 3.4, .68, 0, 2.3, 1.28); for (let i = 0; i < 4; i++) k.car(-2.1 + i * 1.4, 2.05, 0, ["#c9523f", "#e8e4da", "#3d6f9c", "#5a6b52"][i]); }
   else if (kind === "dept") { k.box(5.4, 4, 4.2, "#e8dccb", 0, .06, -.4); for (let i = 0; i < 6; i++) k.box(.2, 3.2, .16, "#f7f0e4", -2.5 + i, .7, 1.72); k.windows("front", 5, 2.7, 5, 3, { y: 1.15, off: 1.7, ww: .6, wh: .66, lit: .3 }); k.windows("right", 3.9, 3.6, 4, 4, { y: .3, z: -.4, off: 2.7, ww: .55, wh: .6 }); k.windows("left", 3.9, 3.6, 4, 4, { y: .3, z: -.4, off: 2.7, ww: .55, wh: .6 }); k.box(5.7, .25, 4.5, "#f7f0e4", 0, 4.05, -.4); k.ball(.9, "#7fae9b", 0, 4.3, -.4, 1, 2, { half: true }); k.awning(4.8, color, 0, 1.15, 1.72, .5); k.sign(sign, 2.8, .56, 0, 3.95, 1.86); }
   else { k.box(5.2, 2.3, 2.6, shade(color, .75), 0, .06, -.3); k.box(5.3, .12, 2.7, "#fff", 0, 2.36, -.3); k.box(4.6, 1.2, .05, "#a9d6e2", 0, .12, 1.02, { glass: true }); k.box(5.2, .7, .12, color, 0, 1.55, 1.02, { low: 1 }); k.sign(sign, 3.2, .64, 0, 1.9, 1.1); for (let i = 0; i < 6; i++) k.box(.3, .5, .1, i % 2 ? color : "#f0c98a", -2 + i * .8, .12, 1.06, { low: 1 }); }
+  return k.build();
+}
+
+/** Where it all begins: a house with its garage open and boxes on the drive. */
+function homeModel(co: Look): THREE.Group {
+  const k = new Kit(); const wall = "#f3e9d6", roof = "#b5563f";
+  k.box(4.2, 2.1, 3.4, wall, -1.5, 0, -.6); k.gable(4.7, 4, 1.5, roof, -1.5, 2.1, -.6, false, wall); k.box(.5, 1.3, .5, "#a8604a", -2.8, 2.5, -1.2);
+  k.box(2.6, 1.7, 3, shade(wall, -.06), 1.9, 0, -.4); k.box(2.9, .16, 3.3, shade(roof, -.1), 1.9, 1.7, -.4); k.box(2, 1.3, .06, "#3a4247", 1.9, 0, 1.12); k.box(2.1, .16, .1, "#fbf8f1", 1.9, 1.3, 1.13);
+  k.box(.75, 1.4, .08, co.color, -.5, 0, 1.12); k.box(1, .12, .9, "#d9cfbd", -.5, 0, 1.5); k.windows("front", 2, 1.2, 2, 1, { x: -2.4, y: .55, z: -.6, off: 1.72, lit: .9 }); k.windows("left", 2.4, 1.2, 2, 1, { x: -1.5, y: .55, z: -.6, off: 2.12 });
+  k.box(2.2, .04, 3, "#cfc8ba", 1.9, 0, 2.6); for (const [x, y, z, r] of [[1.4, .04, 1.7, .2], [2, .04, 1.9, -.1], [1.6, .54, 1.75, .4], [2.7, .04, 2.3, .5]]) k.at(x, y, z, r, () => { k.box(.55, .5, .5, "#c79a63"); k.box(.56, .06, .1, "#e8d3ac", 0, .46, 0); });
+  k.sign(markTexture(co), .8, .8, 1.9, 2.15, 1.3); k.tree(-4.1, 1.6, 1.3); k.tree(4, -1.4, 1.1); for (let i = 0; i < 7; i++) k.box(.09, .55, .07, "#fbf8f1", -4.2 + i * .45, 0, 2.9); k.box(2.9, .08, .05, "#fbf8f1", -2.85, .32, 2.9);
   return k.build();
 }

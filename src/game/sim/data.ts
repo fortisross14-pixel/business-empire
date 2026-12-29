@@ -41,31 +41,124 @@ export const INDUSTRIES: Industry[] = [
 ];
 export const industryOf = (id: IndustryId) => INDUSTRIES.find((i) => i.id === id)!;
 
-export interface Category { id: string; industry: IndustryId; name: string; price: number; cost: number; spend: number; aff: number[]; xmas?: number; summer?: number }
-/** price = what shoppers usually pay; cost = making one with good materials; spend = $ per person per month. */
+export interface Category { id: string; industry: IndustryId; name: string; price: number; cost: number; spend: number; aff: number[]; xmas?: number; summer?: number; /** 1 simple, 2 skilled, 3 expert: how hard it is to develop */ tier?: 2 | 3 }
+/** price = what shoppers usually pay for the regular size; cost = making one with good materials; spend = $ per person per month. */
 export const CATEGORIES: Category[] = [
   { id: "cleanser", industry: "beauty", name: "Face cleanser", price: 14, cost: 3.4, spend: 2.81, aff: [1.2, 1.1, 1.1, 1, 1, .9, .9, .8] },
   { id: "moisturizer", industry: "beauty", name: "Moisturizer", price: 28, cost: 6.4, spend: 3.29, aff: [.7, .9, 1.1, .9, 1.2, 1.2, .7, 1.4] },
   { id: "sunscreen", industry: "beauty", name: "Sunscreen", price: 18, cost: 4.4, spend: 2.44, aff: [.9, 1, 1, 1.5, 1, 1, .7, 1], summer: .6 },
-  { id: "serum", industry: "beauty", name: "Face serum", price: 48, cost: 10.1, spend: 2.93, aff: [.5, 1.3, 1.2, .6, 1.1, 1.6, .4, 1] },
+  { id: "serum", industry: "beauty", name: "Face serum", price: 48, cost: 10.1, spend: 2.93, aff: [.5, 1.3, 1.2, .6, 1.1, 1.6, .4, 1], tier: 2 },
+  { id: "shampoo", industry: "beauty", name: "Shampoo", price: 9, cost: 2.2, spend: 3.05, aff: [1.1, 1, 1, 1.3, 1, .8, 1.1, .9] },
+  { id: "facemask", industry: "beauty", name: "Sheet masks", price: 6, cost: 1.5, spend: 2.2, aff: [1.5, 1.7, 1.2, .7, .6, .8, .8, .4] },
+  { id: "lipstick", industry: "beauty", name: "Lipstick", price: 22, cost: 4.7, spend: 2.7, aff: [1.2, 1.6, 1.2, .7, .9, 1.1, .7, .7], xmas: .3, tier: 2 },
+  { id: "perfume", industry: "beauty", name: "Perfume", price: 75, cost: 15.8, spend: 3.2, aff: [.6, 1.3, 1.2, .7, 1, 2, .3, 1], xmas: 1.1, tier: 3 },
   { id: "plush", industry: "toys", name: "Plush toy", price: 22, cost: 5.5, spend: 2.32, aff: [.8, .9, .7, 1.9, .9, .9, 1, 1.1], xmas: .9 },
   { id: "boardgame", industry: "toys", name: "Board game", price: 32, cost: 8, spend: 2.44, aff: [1.2, 1.2, 1.3, 1.2, 1, .9, .7, .7], xmas: 1 },
   { id: "actionfig", industry: "toys", name: "Action figure", price: 18, cost: 4.4, spend: 2.44, aff: [1.2, 1.3, .8, 1.6, .7, .6, 1, .5], xmas: 1 },
-  { id: "buildingset", industry: "toys", name: "Building set", price: 45, cost: 11.8, spend: 2.81, aff: [.8, 1, 1.1, 1.7, 1, 1.2, .6, .8], xmas: 1.1 },
+  { id: "buildingset", industry: "toys", name: "Building set", price: 45, cost: 11.8, spend: 2.81, aff: [.8, 1, 1.1, 1.7, 1, 1.2, .6, .8], xmas: 1.1, tier: 2 },
+  { id: "puzzle", industry: "toys", name: "Jigsaw puzzle", price: 16, cost: 3.9, spend: 2, aff: [.6, .6, .7, 1.4, 1.3, .8, 1, 1.7], xmas: .8 },
+  { id: "craftkit", industry: "toys", name: "Craft kit", price: 20, cost: 4.9, spend: 2.1, aff: [1, 1.1, .8, 1.7, 1, .8, .8, 1], xmas: .6 },
+  { id: "doll", industry: "toys", name: "Doll", price: 28, cost: 7, spend: 2.4, aff: [.5, .8, .7, 2, 1, 1, 1, 1], xmas: 1, tier: 2 },
+  { id: "rccar", industry: "toys", name: "Remote-control car", price: 60, cost: 16.4, spend: 2.7, aff: [1.2, 1.1, 1.2, 1.6, 1, 1.1, .7, .5], xmas: 1.2, tier: 3 },
   { id: "chips", industry: "food", name: "Chips", price: 3.5, cost: 0.97, spend: 3.66, aff: [1.6, 1.1, .9, 1.2, .9, .5, 1.3, .5] },
   { id: "cereal", industry: "food", name: "Breakfast cereal", price: 5, cost: 1.4, spend: 3.42, aff: [1.1, .8, .9, 1.7, 1, .7, 1.1, .8] },
   { id: "cookies", industry: "food", name: "Cookies", price: 4.2, cost: 1.1, spend: 3.29, aff: [1.1, .9, .9, 1.4, 1, .8, 1.1, 1.1], xmas: .4 },
-  { id: "readymeal", industry: "food", name: "Ready meal", price: 8, cost: 2.5, spend: 4.15, aff: [1.3, 1, 1.7, .9, .8, .8, 1, .9] },
+  { id: "readymeal", industry: "food", name: "Ready meal", price: 8, cost: 2.5, spend: 4.15, aff: [1.3, 1, 1.7, .9, .8, .8, 1, .9], tier: 2 },
+  { id: "chocolate", industry: "food", name: "Chocolate", price: 3.8, cost: 1, spend: 3.4, aff: [1.1, 1.1, 1, 1.1, 1.1, 1.1, .8, 1.1], xmas: .8 },
+  { id: "juice", industry: "food", name: "Fruit juice", price: 4.5, cost: 1.3, spend: 3.3, aff: [1, 1.1, 1.2, 1.6, 1, .9, .7, .8], summer: .5 },
+  { id: "coffee", industry: "food", name: "Coffee", price: 9, cost: 2.4, spend: 3.8, aff: [.9, 1.3, 1.7, 1, 1.2, 1.2, .8, 1.1], tier: 2 },
+  { id: "icecream", industry: "food", name: "Ice cream", price: 6.5, cost: 1.9, spend: 3.2, aff: [1.3, 1.2, 1, 1.5, 1, .9, 1, .8], summer: 1.1, tier: 2 },
   { id: "tshirt", industry: "fashion", name: "T-shirt", price: 24, cost: 5.7, spend: 3.17, aff: [1.4, 1.4, 1, 1.1, .8, .8, 1.1, .6], summer: .4 },
   { id: "denim", industry: "fashion", name: "Jeans", price: 70, cost: 16.8, spend: 3.17, aff: [1.3, 1.4, 1.1, 1, 1, .9, .8, .5] },
   { id: "activewear", industry: "fashion", name: "Activewear", price: 55, cost: 12.6, spend: 2.93, aff: [1.2, 1.4, 1.6, .9, .8, 1.1, .5, .4] },
-  { id: "handbag", industry: "fashion", name: "Handbag", price: 180, cost: 38.6, spend: 2.93, aff: [.4, 1.4, 1.3, .6, 1, 2.2, .2, .8], xmas: .5 },
+  { id: "handbag", industry: "fashion", name: "Handbag", price: 180, cost: 38.6, spend: 2.93, aff: [.4, 1.4, 1.3, .6, 1, 2.2, .2, .8], xmas: .5, tier: 2 },
+  { id: "cap", industry: "fashion", name: "Cap", price: 22, cost: 4.9, spend: 2.1, aff: [1.8, 1.5, .8, 1, .8, .6, 1, .5], summer: .5 },
+  { id: "sunglasses", industry: "fashion", name: "Sunglasses", price: 85, cost: 17.5, spend: 2.5, aff: [1, 1.6, 1.3, .8, .9, 1.7, .4, .7], summer: .9, tier: 2 },
+  { id: "sneakers", industry: "fashion", name: "Sneakers", price: 95, cost: 23, spend: 3.5, aff: [1.7, 1.6, 1.3, 1.1, .8, .9, .7, .3], tier: 2 },
+  { id: "jacket", industry: "fashion", name: "Winter jacket", price: 140, cost: 33, spend: 3, aff: [.9, 1.2, 1.3, 1, 1.1, 1.5, .5, .9], xmas: .7, tier: 3 },
   { id: "earbuds", industry: "tech", name: "Earbuds", price: 90, cost: 26.9, spend: 3.29, aff: [1.7, 1.4, 1.4, .8, .7, .9, .8, .3], xmas: .5 },
   { id: "headphones", industry: "tech", name: "Headphones", price: 140, cost: 41.2, spend: 3.05, aff: [1.4, 1.4, 1.4, .7, .8, 1.3, .5, .4], xmas: .5 },
-  { id: "smartwatch", industry: "tech", name: "Smartwatch", price: 220, cost: 67.2, spend: 3.54, aff: [.7, 1.2, 1.7, .9, 1, 1.4, .3, .9], xmas: .5 },
-  { id: "smartspeaker", industry: "tech", name: "Smart speaker", price: 110, cost: 33.6, spend: 2.93, aff: [.7, 1, 1.3, 1.4, 1.1, 1.2, .6, .8], xmas: .7 },
+  { id: "smartwatch", industry: "tech", name: "Smartwatch", price: 220, cost: 67.2, spend: 3.54, aff: [.7, 1.2, 1.7, .9, 1, 1.4, .3, .9], xmas: .5, tier: 2 },
+  { id: "smartspeaker", industry: "tech", name: "Smart speaker", price: 110, cost: 33.6, spend: 2.93, aff: [.7, 1, 1.3, 1.4, 1.1, 1.2, .6, .8], xmas: .7, tier: 2 },
+  { id: "gamepad", industry: "tech", name: "Game controller", price: 60, cost: 17.4, spend: 2.7, aff: [2, 1.5, 1.2, 1.2, .5, .7, .9, .1], xmas: .9 },
+  { id: "tablet", industry: "tech", name: "Tablet", price: 340, cost: 106, spend: 3.4, aff: [1, 1, 1.2, 1.5, 1.1, 1.2, .5, 1], xmas: .7, tier: 2 },
+  { id: "camera", industry: "tech", name: "Camera", price: 390, cost: 118, spend: 2.8, aff: [.7, 1.7, 1.3, .9, 1, 1.7, .2, .7], xmas: .5, summer: .3, tier: 3 },
+  { id: "smartphone", industry: "tech", name: "Smartphone", price: 480, cost: 150, spend: 5.2, aff: [1.4, 1.5, 1.5, 1, .9, 1.4, .6, .6], xmas: .5, tier: 3 },
 ];
 export const cat = (id: string) => CATEGORIES.find((c) => c.id === id)!;
+
+// ---------- making a product your own ----------
+/** Three sizes of the same thing. price and cost are compared with the regular one. */
+export interface Format { name: Record<IndustryId, string>; price: number; cost: number; fit: number[] }
+export const FORMATS: Format[] = [
+  { name: { beauty: "Travel size", toys: "Mini", food: "Single", fashion: "Basic cut", tech: "Lite" }, price: .6, cost: .64, fit: [.24, .08, .1, -.25, -.12, -.12, .16, 0] },
+  { name: { beauty: "Regular", toys: "Regular", food: "Regular", fashion: "Regular", tech: "Standard" }, price: 1, cost: 1, fit: [0, 0, 0, 0, 0, 0, 0, 0] },
+  { name: { beauty: "Family size", toys: "Deluxe", food: "Family pack", fashion: "Tailored", tech: "Pro" }, price: 1.5, cost: 1.4, fit: [-.22, -.04, .04, .24, .12, .16, -.08, -.06] },
+];
+/** How it looks on the shelf. base is the color of the body or the wrapping. */
+export interface Style { id: string; name: string; line: string; base: string; cost: number; fit: number[] }
+export const STYLES: Style[] = [
+  { id: "clean", name: "Clean", line: "White and simple", base: "#fbf8f1", cost: 1, fit: [0, 0, .08, 0, .05, 0, 0, .08] },
+  { id: "playful", name: "Playful", line: "Bright and cheerful", base: "#ffd76a", cost: 1.01, fit: [.18, .1, -.06, .16, -.1, -.2, .05, -.14] },
+  { id: "natural", name: "Natural", line: "Paper, wood and kraft", base: "#d9b98a", cost: 1.04, fit: [.04, .14, .08, .12, .06, 0, -.1, .06] },
+  { id: "elegant", name: "Elegant", line: "Dark, heavy, expensive", base: "#2c2f38", cost: 1.08, fit: [-.12, .1, .12, -.12, .04, .24, -.2, 0] },
+];
+export const styleOf = (id: string) => STYLES.find((x) => x.id === id) ?? STYLES[0];
+/** Something special about it. know = know-how needed before it can be used. */
+export interface Extra { id: string; name: string; line: string; cost: number; know: number; fit: number[] }
+export const EXTRAS: Record<IndustryId, Extra[]> = {
+  beauty: [
+    { id: "vegan", name: "Vegan formula", line: "Nothing from animals", cost: .05, know: 0, fit: [.14, .24, .12, .06, -.02, .04, -.04, -.04] },
+    { id: "noscent", name: "Fragrance free", line: "For sensitive skin", cost: .02, know: 0, fit: [-.04, -.08, .04, .2, .1, 0, .04, .22] },
+    { id: "refill", name: "Refill packs", line: "Less waste, less money", cost: .04, know: 8, fit: [.18, .12, .16, .1, .08, 0, .1, .02] },
+    { id: "tested", name: "Tested by doctors", line: "A seal they trust", cost: .1, know: 15, fit: [-.02, .04, .16, .22, .2, .16, 0, .28] },
+    { id: "shimmer", name: "Gold shimmer", line: "Made to be seen", cost: .12, know: 15, fit: [.1, .24, .04, -.1, -.04, .26, -.1, -.08] },
+    { id: "fast", name: "Works overnight", line: "Results by morning", cost: .15, know: 35, fit: [.12, .22, .32, .12, .24, .3, .06, .16] }],
+  toys: [
+    { id: "wash", name: "Easy to clean", line: "Parents will thank you", cost: .02, know: 0, fit: [-.04, -.06, 0, .24, .16, .04, .08, .16] },
+    { id: "cards", name: "Collector cards", line: "One in every box", cost: .04, know: 0, fit: [.24, .24, .06, .06, -.04, .04, .12, -.1] },
+    { id: "wood", name: "Real wood", line: "Lasts for years", cost: .12, know: 8, fit: [-.06, .1, .14, .2, .16, .24, -.12, .2] },
+    { id: "lights", name: "Lights and sound", line: "Press the button", cost: .1, know: 15, fit: [.14, .08, 0, .14, .06, 0, .22, -.02] },
+    { id: "app", name: "Works with an app", line: "Levels, scores, friends", cost: .12, know: 25, fit: [.28, .2, .2, .1, -.02, .12, .02, -.16] },
+    { id: "film", name: "Heroes from a film", line: "Everyone knows them", cost: .2, know: 35, fit: [.24, .28, .1, .32, .14, .1, .22, .02] }],
+  food: [
+    { id: "lesssugar", name: "Less sugar", line: "Half of the usual", cost: .02, know: 0, fit: [-.04, .1, .2, .22, .1, .1, -.06, .2] },
+    { id: "spicy", name: "Bold flavour", line: "Not for everyone", cost: .02, know: 0, fit: [.26, .22, .08, -.12, -.04, .04, .12, -.2] },
+    { id: "local", name: "From local farms", line: "Names on the packet", cost: .08, know: 8, fit: [0, .12, .14, .14, .24, .22, -.1, .22] },
+    { id: "organic", name: "Organic", line: "With the certificate", cost: .12, know: 15, fit: [.04, .22, .24, .22, .1, .28, -.14, .1] },
+    { id: "protein", name: "Extra protein", line: "For busy, sporty people", cost: .08, know: 20, fit: [.22, .22, .28, .04, 0, .08, .02, -.04] },
+    { id: "chef", name: "Recipe by a chef", line: "A famous signature", cost: .16, know: 35, fit: [.06, .24, .24, .12, .22, .34, 0, .2] }],
+  fashion: [
+    { id: "pockets", name: "Clever pockets", line: "Room for everything", cost: .03, know: 0, fit: [.1, -.02, .12, .22, .14, 0, .12, .18] },
+    { id: "logo", name: "Big logo", line: "Seen from across the street", cost: .01, know: 0, fit: [.24, .16, -.04, -.04, -.1, .06, .16, -.16] },
+    { id: "recycled", name: "Recycled cloth", line: "Bottles, reborn", cost: .06, know: 8, fit: [.18, .22, .16, .14, .04, .06, -.08, .02] },
+    { id: "sizes", name: "Every size", line: "XS to 5XL", cost: .06, know: 12, fit: [.12, .12, .1, .16, .2, .04, .18, .22] },
+    { id: "limited", name: "Limited run", line: "Numbered, then gone", cost: .12, know: 20, fit: [.1, .32, .12, -.1, -.06, .32, -.16, -.08] },
+    { id: "smart", name: "Weatherproof", line: "Dry in any rain", cost: .15, know: 35, fit: [.1, .18, .28, .28, .26, .2, .08, .22] }],
+  tech: [
+    { id: "case", name: "Case included", line: "Ready out of the box", cost: .03, know: 0, fit: [.16, .06, .04, .18, .14, 0, .16, .12] },
+    { id: "colors", name: "Six colors", line: "One that suits you", cost: .02, know: 0, fit: [.18, .22, .04, .1, -.02, .02, .06, -.06] },
+    { id: "bigkeys", name: "Extra simple mode", line: "Large text, few buttons", cost: .03, know: 10, fit: [-.16, -.12, -.04, .1, .16, 0, .06, .36] },
+    { id: "battery", name: "Two-day battery", line: "Forget the charger", cost: .1, know: 15, fit: [.24, .16, .28, .14, .16, .14, .12, .16] },
+    { id: "metal", name: "Metal body", line: "Cool to the touch", cost: .14, know: 20, fit: [.02, .24, .18, 0, .06, .34, -.14, .02] },
+    { id: "ai", name: "Learns your habits", line: "Smarter every week", cost: .16, know: 35, fit: [.24, .32, .34, .12, .1, .28, 0, .02] }],
+};
+export const extrasOf = (ids: string[], ind: IndustryId) => EXTRAS[ind].filter((x) => ids.includes(x.id));
+/** How long and how carefully it is developed before anybody can make it. */
+export const EFFORT = [
+  { name: "Quick", line: "First idea, straight to market", days: 15, cost: 12_000, quality: -5 },
+  { name: "Careful", line: "Test it, fix it", days: 35, cost: 25_000, quality: 0 },
+  { name: "Perfect", line: "Test it until nobody complains", days: 75, cost: 55_000, quality: 6 },
+];
+/** What shoppers usually pay for this size of this thing. */
+export const usualPrice = (catId: string, format: number) => cat(catId).price * FORMATS[format].price;
+export interface Shape { cat: string; format: number; style: string; extras: string[] }
+/** How size, look and specials change what each group thinks of it. */
+export const shapeFit = (o: Shape) => { const parts = [FORMATS[o.format].fit, styleOf(o.style).fit, ...extrasOf(o.extras, cat(o.cat).industry).map((x) => x.fit)]; return SEGS.map((_, g) => parts.reduce((a, f) => a + f[g], 0)); };
+export const shapeCost = (o: Shape) => FORMATS[o.format].cost * styleOf(o.style).cost * (1 + extrasOf(o.extras, cat(o.cat).industry).reduce((a, x) => a + x.cost, 0));
+export const PLAIN = { format: 1, style: "clean", extras: [] as string[], effort: 1 };
+export const tierOf = (id: string) => cat(id).tier ?? 1;
+export const TIER = [{ name: "", k: 0 }, { name: "Simple", k: .7 }, { name: "Skilled", k: 1 }, { name: "Expert", k: 1.6 }];
 
 // ---------- brands ----------
 export interface Positioning { id: string; name: string; line: string; fit: number[] }
@@ -119,9 +212,9 @@ export const PARK: Record<Exclude<ParkKind, "factory">, { name: string; line: st
     { name: "Distribution hub", cost: 750_000, upkeep: 16_000, gives: "+$2.5M of stock · freight −35%" },
     { name: "Automated hub", cost: 2_800_000, upkeep: 40_000, gives: "+$9M of stock · freight −50%" }] },
   lab: { name: "Research lab", line: "Builds know-how, the last points of quality", levels: [
-    { name: "Test bench", cost: 220_000, upkeep: 10_000, gives: "1 project at a time" },
-    { name: "Research lab", cost: 900_000, upkeep: 28_000, gives: "2 projects, 40% faster" },
-    { name: "Innovation center", cost: 3_000_000, upkeep: 70_000, gives: "3 projects, 80% faster" }] },
+    { name: "Test bench", cost: 220_000, upkeep: 10_000, gives: "2 projects at a time" },
+    { name: "Research lab", cost: 900_000, upkeep: 28_000, gives: "3 projects, 40% faster · 3 specials" },
+    { name: "Innovation center", cost: 3_000_000, upkeep: 70_000, gives: "4 projects, 80% faster · 3 specials" }] },
   studio: { name: "Marketing studio", line: "Every campaign works harder", levels: [
     { name: "Studio", cost: 200_000, upkeep: 9_000, gives: "Campaigns +20%" },
     { name: "Creative agency", cost: 800_000, upkeep: 26_000, gives: "Campaigns +45%" },

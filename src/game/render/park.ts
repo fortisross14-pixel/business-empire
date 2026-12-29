@@ -10,6 +10,8 @@ import type { View } from "./stage";
 const PX = 14, PZ = 12.4;
 /** Plots go down each column: 0 1 2 is the first column, 3 4 5 the second, and so on. */
 export const plotPos = (i: number) => ({ x: (Math.floor(i / 3) - 1.5) * PX, z: ((i % 3) - 1) * PZ });
+/** Young companies work from a house. */
+export const lv = (s: S, b: { kind: string; level: number }) => (b.kind === "hq" && s.stage < 2 ? -1 : b.level);
 export class ParkScene implements View {
   root = new THREE.Group(); bounds: [number, number, number, number] = [-30, 30, -22, 24]; home = { x: -8, z: 1, dist: 78 }; sky = "#c4e4ec";
   private plots: { key: string; o: THREE.Group }[] = []; private trucks: { o: THREE.Group; lane: number; t: number; v: number }[] = []; private puffs: { o: THREE.Mesh; x: number; y: number; z: number; t: number }[] = []; private pop = new Map<number, number>(); private ring: THREE.Mesh; private busy: number[] = []; private truckColor = "";
@@ -29,8 +31,8 @@ export class ParkScene implements View {
     this.busy = []; if (this.truckColor !== look.color) { this.truckColor = look.color; this.trucks.forEach((t) => this.root.remove(t.o)); this.trucks = Array.from({ length: 9 }, (_, i) => { const k = new Kit(); k.truck(0, 0, 0, look.color); const o = k.build(); o.scale.setScalar(1.35); o.userData.skip = true; this.root.add(o); return { o, lane: i % 3, t: i * 31, v: 4.5 + (i % 3) * .6 }; }); }
     for (let i = 0; i < 12; i++) {
       const b = s.buildings.find((x) => x.plot === i); let key = b ? "" : i < s.plots ? "free" : i < s.plots + 3 ? "sale" : "wood"; let ind: IndustryId = s.industry;
-      if (b) { const j = b.lines.map((l) => l.job).find((x) => x); if (j) ind = cat((j.kind === "product" ? s.products.find((x) => x.id === j.id) : s.deals.find((x) => x.id === j.id))?.cat ?? "cleanser").industry; const left = b.ready - s.day; key = left > 0 ? `site${Math.ceil((1 - left / buildDays(b.kind, b.level)) * 3)}` : `${b.kind}|${b.level}|${ind}|${look.name}|${look.color}|${look.mark}`; if (b.kind === "factory" && left <= 0 && b.lines.some((l) => l.job)) this.busy.push(i); }
-      const old = this.plots[i]; if (old?.key === key) continue; if (old) { this.root.remove(old.o); dispose(old.o); if (b) this.pop.set(i, 0); } const o = !b ? this.empty(i < s.plots, i === s.plots + 1, i + 9) : key.startsWith("site") ? siteModel(Number(key[4]) / 3 || .2) : parkModel(b.kind, b.level, look, ind); const p = plotPos(i); o.position.set(p.x, 0, p.z); o.userData.pick = b ? `building:${b.id}` : i < s.plots ? `plot:${i}` : i < s.plots + 3 ? "land" : undefined; this.root.add(o); this.plots[i] = { key, o };
+      if (b) { const j = b.lines.map((l) => l.job).find((x) => x); if (j) ind = cat((j.kind === "product" ? s.products.find((x) => x.id === j.id) : s.deals.find((x) => x.id === j.id))?.cat ?? "cleanser").industry; const left = b.ready - s.day; key = left > 0 ? `site${Math.ceil((1 - left / buildDays(b.kind, b.level)) * 3)}` : `${b.kind}|${lv(s, b)}|${ind}|${look.name}|${look.color}|${look.mark}`; if (b.kind === "factory" && left <= 0 && b.lines.some((l) => l.job)) this.busy.push(i); }
+      const old = this.plots[i]; if (old?.key === key) continue; if (old) { this.root.remove(old.o); dispose(old.o); if (b) this.pop.set(i, 0); } const o = !b ? this.empty(i < s.plots, i === s.plots + 1, i + 9) : key.startsWith("site") ? siteModel(Number(key[4]) / 3 || .2) : parkModel(b.kind, lv(s, b), look, ind); const p = plotPos(i); o.position.set(p.x, 0, p.z); o.userData.pick = b ? `building:${b.id}` : i < s.plots ? `plot:${i}` : i < s.plots + 3 ? "land" : undefined; this.root.add(o); this.plots[i] = { key, o };
     }
     this.level = s.buildings.filter((b) => b.kind === "factory").map((b) => [b.plot, b.level]) as [number, number][]; void lineOf; void shade;
   }

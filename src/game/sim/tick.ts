@@ -1,13 +1,16 @@
 import { CATEGORIES, FACTORY, INDUSTRIES, SEGS, SHOPS, MATERIALS, cat, city, chain, cityGroup, industryOf, lotRent, parseLot, position } from "./data";
 import { addTo, clamp, DAYS, emptyMonth, nid, pick, profitOf, rand, refreshCandidates, say, type Deal, type S } from "./state";
 import { dayDemand, freightRate } from "./market";
-import { FORGET, avgWanted, chief, companyValue, labSpeed, lineOf, lineOutput, monthlyCosts, person, pushPerDay, qualityOf, ready, stockGoal, storageCap, storageUsed, unitCostOf, unitsPerDay } from "./rules";
+import { FORGET, avgWanted, chief, companyValue, labSpeed, lineOf, lineOutput, monthlyCosts, person, pushPerDay, qualityOf, ready, stockGoal, storageCap, storageUsed, unitCostOf, unitsPerDay, usual } from "./rules";
 import { maybeEvent } from "./events";
 import { checkGoals } from "./goals";
+import { checkStage, locked, STAGES } from "./growth";
+import { PROMISES } from "./starts";
+import { checkCase } from "./cases";
 
 /** One day of business. */
 export function tick(s: S) {
-  if (s.over || s.event) return;
+  if (s.over || s.event || s.won || s.lost) return;
   s.day++;
   const bk = s.month.books;
 
@@ -18,14 +21,16 @@ export function tick(s: S) {
   // ---- production ----
   let used = storageUsed(s); const cap = storageCap(s);
   for (const p of s.products) {
-    if (!p.active || !p.made) continue;
+    if (!p.active) continue;
+    if (p.dev > 0) { if (--p.dev <= 0) { p.dev = 0; p.fresh = 1; say(s, "good", p.made ? `${p.name} is ready. The first batch is being made.` : `${p.name} is ready, but nobody makes it yet.`); } continue; }
+    if (!p.made) continue;
     const q = qualityOf(s, p), c = unitCostOf(s, p);
-    const room = Math.max(0, cap - used) / cat(p.cat).price;
+    const room = Math.max(0, cap - used) / usual(p);
     const n = Math.max(0, Math.min(unitsPerDay(s, p), stockGoal(s, p) - p.stock, room));
     if (n > 0 && s.cash > n * c) {
       p.unitCost = (p.unitCost * p.stock + c * n) / (p.stock + n);
       p.quality = p.stock > 0 ? (p.quality * p.stock + q * n) / (p.stock + n) : q;
-      p.stock += n; used += n * cat(p.cat).price; s.cash -= n * c; bk.stock += n * c;
+      p.stock += n; used += n * usual(p); s.cash -= n * c; bk.stock += n * c;
       if (p.made.kind === "factory") { lineOf(s, p.made.line)!.f.made += n; s.knowhow[p.cat] = Math.min(60, Math.max(s.knowhow[p.cat], s.knowhow[p.cat] + .045)); }
       if (p.launched === null) p.launched = s.day;
     }
@@ -115,7 +120,9 @@ export function tick(s: S) {
   if (s.day % DAYS === 0) closeMonth(s);
   if (s.day % 7 === 0) weekly(s);
   maybeEvent(s);
-  checkGoals(s);
+  if (s.caseId) checkCase(s); else checkGoals(s);
+  if (!s.caseId && s.stage < 3 && checkStage(s)) say(s, "good", `${s.company} is now a ${STAGES[s.stage].name.toLowerCase()}.`);
+  if (s.angel && !s.angel.done && !s.event) promise(s);
 
   // ---- running out of money ----
   if (s.cash < 0) {
@@ -123,6 +130,16 @@ export function tick(s: S) {
     if (s.broke === 1) say(s, "bad", "The account is empty. You have 60 days to fix it.");
     if (s.broke >= 60) { s.over = true; }
   } else s.broke = 0;
+}
+
+/** The angel looks at the promise every day: a cheque when it is kept, more of the company when it is not. */
+function promise(s: S) {
+  const a = s.angel!, p = PROMISES[a.round]; const best = Math.max(s.month.books.sales, s.months.at(-1)?.books.sales ?? 0); const kept = best >= p.goal; if (!kept && s.day < a.due) return;
+  const first = a.name.split(" ")[0]; let text: string;
+  if (kept) { s.cash += p.cheque; s.month.books.borrowed += p.cheque; text = `“${p.text}”: done. ${first} writes the next cheque.`; }
+  else { const more = Math.min(.08, .49 - s.sold); s.sold += more; text = `“${p.text}” did not happen in time.`; }
+  a.round++; a.done = a.round >= PROMISES.length; if (!a.done) a.due = s.day + PROMISES[a.round].months * 30 - (kept ? 0 : 180);
+  s.event = { id: "angel", art: kept ? "star" : "alert", title: kept ? "Promise kept" : `${first} is disappointed`, text, data: {}, options: [{ label: kept ? "Thank you" : "Understood", effect: kept ? `$${p.cheque.toLocaleString("en-US")} is in your account` : `${first} now owns ${Math.round(s.sold * 100)}% of the company`, run: "none" }] };
 }
 
 function weekly(s: S) {
@@ -138,7 +155,7 @@ const LICENSE_ITEMS = [["Wellcraft", "phone cases"], ["Casa Linda", "bed linen"]
 
 export function makeOffers(s: S) {
   s.offers = s.offers.filter((o) => o.expires > s.day); s.licenceOffers = s.licenceOffers.filter((o) => o.expires > s.day);
-  const factories = s.buildings.filter((b) => b.kind === "factory");
+  const factories = locked(s, "contracts") ? [] : s.buildings.filter((b) => b.kind === "factory");
   const n = factories.length ? 1 + (rand(s) < .5 ? 1 : 0) : 0;
   for (let i = 0; i < n && s.offers.length < 4; i++) {
     const f = pick(s, factories);
@@ -150,7 +167,7 @@ export function makeOffers(s: S) {
     const base = c.cost * 1.06; const d: Deal = { id: nid(s, "d"), client, color, cat: c.id, perDay: Math.max(1, perDay), price: Math.round(base * (1.22 + rand(s) * .3) * 100) / 100, minQuality: Math.round((FACTORY[f.level].machines + 8 + rand(s) * 16) / 2) * 2, days: months * 30, daysLeft: months * 30, expires: s.day + 60, made: 0, missed: 0, earned: 0 };
     s.offers.push(d);
   }
-  for (const b of s.brands) {
+  if (!locked(s, "licences")) for (const b of s.brands) {
     const fame = s.cities.reduce((a, c) => a + b.know[c].reduce((x, k, i) => x + k * cityGroup(c, i), 0), 0);
     if (fame > 60_000 && b.rep > 32 && rand(s) < .45 && s.licenceOffers.length < 3 && s.licences.filter((l) => l.brandId === b.id).length < 4) {
       const [partner, item] = pick(s, LICENSE_ITEMS); const months = 6 + Math.floor(rand(s) * 7);
@@ -165,7 +182,7 @@ function closeMonth(s: S) {
   // Investors expect their part of the profit.
   if (s.sold > 0 && profitOf(bk) > 0) { const div = profitOf(bk) * s.sold * .5; s.cash -= div; bk.other += div; }
   s.month.cash = s.cash; s.months.push(s.month); s.month.value = companyValue(s);
-  if (s.months.length > 60) s.months.shift();
+  if (s.months.length > 60) s.earlier += s.months.shift()!.books.sales;
   s.month = emptyMonth(Math.floor(s.day / DAYS));
   for (const h of s.shops) { h.last = h.month; h.month = 0; h.lastProfit = h.profit - lotRent(h.lot) - (h.ready <= s.day ? SHOPS[h.format].staff : 0); h.profit = 0; }
   for (const p of s.people) {

@@ -1,5 +1,32 @@
 # Business Empire
 
+A business game for laptop and tablet (landscape): create a brand, design products, decide who makes them, put them in stores and win the city.
+Play it at https://fortisross14-pixel.github.io/business-empire/
+
+**Three ways to play**
+
+- **Business cases**: six short companies with one task each. They teach the game.
+- **Entrepreneur** (after two cases): $60k, one product, made by a supplier. Grow from kitchen table to company.
+- **Business angel** (after four cases): real money, factories and stores from day one, and promises to keep.
+
+**Where things are**
+
+| Folder | What it holds |
+|---|---|
+| `src/game/sim` | The rules, without any screen: `data` (products, groups, cities), `market` (who buys what), `growth` (stages and what they open), `cases`, `starts` |
+| `src/game/render` | The 3D park, cities, buildings, people and products, all built in code |
+| `src/game/ui` | Menus and panels |
+| `tests` | Rules, simulated players for every case and start, and a balance report |
+| `src/ui`, `src/App.tsx` | The old 2.3 game, still playable as "Classic edition" |
+
+`npm run dev` to work on it, `npm test` to check the rules, `npm run build` to build. Every push to `main` is tested and published. The audit behind version 3 is in `docs/AUDIT_V3.md`.
+
+---
+
+# Classic edition: old notes
+
+# Business Empire
+
 A business-strategy simulation. Build a brand in a population modeled as a cube of
 customer cells (age × gender × class × leaning), launch products that earn awareness
 from zero, negotiate distribution contracts, and manage cash through working capital —

@@ -1,6 +1,7 @@
+import { ANGELS, type AngelSeed } from "./starts";
 import { CATEGORIES, CITIES, FIRST, LAST, RIVALS, SEGS, TRAITS, type BrandMark, type ChiefRole, type CityId, type IndustryId, type ParkKind, type Role, position } from "./data";
 
-export const VERSION = 1;
+export const VERSION = 2;
 export const DAYS = 30;
 
 export interface Person { id: string; name: string; look: number; role: Role; craft: number; drive: number; trait: string; salary: number; xp: number }
@@ -8,6 +9,10 @@ export interface Brand { id: string; name: string; color: string; mark: BrandMar
 export type MadeBy = { kind: "factory"; line: string } | { kind: "supplier"; id: string } | null;
 export interface Product {
   id: string; brandId: string; cat: string; name: string; design: number[]; material: number; price: number; targets: number[];
+  /** size, look, specials and how carefully it was developed */
+  format: number; style: string; extras: string[]; effort: number;
+  /** days of development left (0 = finished) and in total */
+  dev: number; devAll: number;
   made: MadeBy; stock: number; unitCost: number; quality: number; know: Record<CityId, number[]>;
   version: number; fresh: number; born: number; launched: number | null; cover: number; active: boolean;
   sold: number; revenue: number; profit: number;
@@ -36,6 +41,8 @@ export interface News { day: number; tone: "good" | "bad" | "info"; text: string
 export interface EventCard { id: string; title: string; text: string; art: string; options: { label: string; effect: string; run: string }[]; data: Record<string, any> }
 export interface Project { cat: string; left: number; total: number }
 
+export type Mode = "founder" | "angel" | "case" | "free";
+export interface Backer { id: string; name: string; look: number; round: number; due: number; done: boolean }
 export interface S {
   v: number; rev: number; seed: number; rng: number; nid: number;
   company: string; color: string; industry: IndustryId; level: "easy" | "normal" | "hard";
@@ -45,7 +52,10 @@ export interface S {
   people: Person[]; candidates: Person[]; chiefs: Partial<Record<ChiefRole, string>>; loans: Loan[];
   rivals: Rival[]; rivalShops: { lot: string; rival: string }[]; knowhow: Record<string, number>; projects: Project[]; studies: string[];
   mood: { cat: string | null; mult: number; until: number }; costs: { mult: number; until: number };
-  month: Month; months: Month[]; news: News[]; event: EventCard | null; nextEvent: number; goals: string[]; broke: number; over: boolean; bailout: boolean; plots: number;
+  month: Month; months: Month[]; news: News[]; event: EventCard | null; nextEvent: number; goals: string[];
+  mode: Mode; stage: number; /** a stage just reached, until the player has seen the card */ grew: number; /** sales of months no longer kept */ earlier: number; perk: string; angel: Backer | null;
+  caseId: string; /** stars won in a business case, 0 while it runs */ won: number; lost: boolean;
+  broke: number; over: boolean; bailout: boolean; plots: number;
 }
 
 // ---------- helpers ----------
@@ -81,7 +91,11 @@ export function refreshCandidates(s: S) {
 }
 
 export const START_CASH = { easy: 2_800_000, normal: 1_800_000, hard: 1_150_000 };
-export function newGame(company: string, color: string, industry: IndustryId, level: S["level"], seed = (Math.random() * 2 ** 31) | 0): S {
+export const FOUNDER_CASH = { easy: 90_000, normal: 60_000, hard: 42_000 };
+export const ANGEL_CASH = { easy: 1.35, normal: 1, hard: .75 };
+/** who = the founder's talent, or the angel who pays. */
+export function newGame(company: string, color: string, industry: IndustryId, level: S["level"], seed = (Math.random() * 2 ** 31) | 0, mode: Mode = "free", who = ""): S {
+  const angel: AngelSeed | undefined = mode === "angel" ? ANGELS.find((a) => a.id === who) ?? ANGELS[0] : undefined;
   const s: S = {
     v: VERSION, rev: 0, seed, rng: seed >>> 0, nid: 0, company, color, industry, level, day: 0, cash: START_CASH[level], sold: 0,
     brands: [], products: [], shops: [], listings: [], web: 0, cities: ["aurelia"], campaigns: [], deals: [], offers: [], licences: [], licenceOffers: [],
@@ -90,7 +104,7 @@ export function newGame(company: string, color: string, industry: IndustryId, le
     rivals: RIVALS.map((r) => ({ ...r, design: [...r.design], mood: "Steady" })), rivalShops: [],
     knowhow: Object.fromEntries(CATEGORIES.map((c) => [c.id, 0])), projects: [], studies: [],
     mood: { cat: null, mult: 1, until: 0 }, costs: { mult: 1, until: 0 },
-    month: emptyMonth(0), months: [], news: [], event: null, nextEvent: 100, goals: [], broke: 0, over: false, bailout: false, plots: 6,
+    month: emptyMonth(0), months: [], news: [], event: null, nextEvent: 100, goals: [], mode, stage: mode === "founder" ? 0 : mode === "angel" ? 2 : 3, grew: 0, earlier: 0, perk: mode === "founder" ? who : angel?.id ?? "", angel: null, caseId: "", won: 0, lost: false, broke: 0, over: false, bailout: false, plots: 6,
   };
   refreshCandidates(s);
   // Rivals already trade in some of the best spots.
@@ -99,6 +113,11 @@ export function newGame(company: string, color: string, industry: IndustryId, le
     const pos = position(r.position);
     const d = pos.id === "luxury" || pos.id === "premium" ? c.districts.findIndex((x) => x.kind === "uptown") : pos.id === "value" ? c.districts.findIndex((x) => x.kind === "harbour" || x.kind === "market") : i % 6;
     for (const k of [2, 0, 3, 1]) { const lot = `${c.id}-${d}-${k}`; if (!s.rivalShops.some((x) => x.lot === lot) && s.rivalShops.filter((x) => x.lot.startsWith(`${c.id}-${d}-`)).length < 2) { s.rivalShops.push({ lot, rival: r.id }); break; } }
+  }
+  if (mode === "founder") { s.cash = FOUNDER_CASH[level]; s.nextEvent = 160; if (who === "maker") for (const c of CATEGORIES) if (c.industry === industry) s.knowhow[c.id] = 20; }
+  if (angel) {
+    s.cash = Math.round(angel.cash * ANGEL_CASH[level] / 10_000) * 10_000; s.sold = angel.share; s.angel = { id: angel.id, name: angel.name, look: angel.look, round: 0, due: 360, done: false };
+    if (angel.id === "engineer") { const p = makePerson(s, "factory"); p.craft = 3; p.drive = 3; p.trait = ""; p.salary = 9_000; s.people.push(p); s.buildings.push({ id: nid(s, "k"), plot: 1, kind: "factory", level: 0, name: "Factory 1", ready: 0, director: p.id, made: 0, lines: [{ id: nid(s, "l"), job: null }] }); }
   }
   s.month.cash = s.cash;
   say(s, "info", `${company} is open for business. First: give your brand a name.`);

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DISTRICT_KIND, LOTS, SEGS, SEG_POP, SHOPS, chain, city, lotId, lotRent, parseLot, type CityId } from "../sim/data";
 import { knows, reachOf, ways } from "../sim/market";
 import { LAND_COST, openCity } from "../sim/actions";
+import { locked as closed } from "../sim/growth";
+import { lv } from "../render/park";
 import type { Product, S } from "../sim/state";
 import { CityScene, chainSpots, districtCentre, lotPos } from "../render/city";
 import { ParkScene, plotPos } from "../render/park";
@@ -38,10 +40,10 @@ function parkPins(s: S): Pin[] {
       const jobs = b.lines.filter((l) => l.job); const names = jobs.map((l) => l.job!.kind === "product" ? s.products.find((x) => x.id === l.job!.id)?.name : s.deals.find((x) => x.id === l.job!.id)?.client).filter(Boolean);
       if (!b.director) { sub = "needs a director"; cls = "warn"; } else sub = names.length ? names.length > 1 ? `${names[0]} +${names.length - 1}` : names[0]! : "idle";
     }
-    out.push({ id: `building:${b.id}`, ...p, y: b.kind === "hq" ? 6 + b.level * 2.4 : 5.4 + b.level * .7, cls, rank: cls ? 0 : 1, body: <><span>{b.kind === "hq" ? "Headquarters" : b.name}</span>{sub && <span style={{ fontWeight: 520 }}>{sub}</span>}</> });
+    out.push({ id: `building:${b.id}`, ...p, y: b.kind === "hq" ? 6 + Math.max(-.8, lv(s, b)) * 2.4 : 5.4 + b.level * .7, cls, rank: cls ? 0 : 1, body: <><span>{b.kind === "hq" ? lv(s, b) < 0 ? s.company : "Headquarters" : b.name}</span>{sub && <span style={{ fontWeight: 520 }}>{sub}</span>}</> });
   }
-  for (let i = 0; i < s.plots; i++) if (!s.buildings.some((b) => b.plot === i)) out.push({ id: `plot:${i}`, ...plotPos(i), y: 1, cls: "rent", rank: 3, body: <><Icon n="plus" s={15} />Build</> });
-  if (s.plots < 12) out.push({ id: "land", ...plotPos(s.plots + 1), y: 1, cls: "", rank: 4, body: <>Land for sale, {money(LAND_COST)}</> });
+  if (!closed(s, "factory:0")) for (let i = 0; i < s.plots; i++) if (!s.buildings.some((b) => b.plot === i)) out.push({ id: `plot:${i}`, ...plotPos(i), y: 1, cls: "rent", rank: 3, body: <><Icon n="plus" s={15} />Build</> });
+  if (s.plots < 12 && !closed(s, "land")) out.push({ id: "land", ...plotPos(s.plots + 1), y: 1, cls: "", rank: 4, body: <>Land for sale, {money(LAND_COST)}</> });
   return out;
 }
 function cityPins(s: S, c: CityId, lens: string, vals: { label: string }[] | null): Pin[] {
@@ -58,7 +60,7 @@ export function World({ demo }: { demo?: S }) {
   const views = useRef<Record<string, ParkScene | CityScene>>({}); const [fail, setFail] = useState(false); const [up, setUp] = useState(false);
   useEffect(() => { let st: Stage; try { st = new Stage(cv.current!); } catch { setFail(true); return; } stage = st; const lost = (e: Event) => { e.preventDefault(); setFail(true); }; const c = cv.current!; c.addEventListener("webglcontextlost", lost); setUp(true); return () => { c.removeEventListener("webglcontextlost", lost); st.dispose(); if (stage === st) stage = null; views.current = {}; }; }, []);
   // Show the chosen place and keep its models in step with the company.
-  const key = place === "park" ? s.buildings.map((b) => `${b.id}${b.plot}${b.level}${b.ready > s.day ? Math.floor((b.ready - s.day) / 10) : "r"}${b.lines.some((l) => l.job)}`).join() + s.plots + s.color + (s.brands[0]?.name ?? "") : s.shops.map((h) => h.id + (h.ready > s.day)).join() + s.brands.length + s.rivalShops.length;
+  const key = place === "park" ? s.buildings.map((b) => `${b.id}${b.plot}${b.level}${b.ready > s.day ? Math.floor((b.ready - s.day) / 10) : "r"}${b.lines.some((l) => l.job)}`).join() + (s.stage > 1) + s.plots + s.color + (s.brands[0]?.name ?? "") : s.shops.map((h) => h.id + (h.ready > s.day)).join() + s.brands.length + s.rivalShops.length;
   const shown = useRef("");
   useEffect(() => { if (!stage || !up) return; let v = views.current[place]; if (!v) v = views.current[place] = place === "park" ? new ParkScene() : new CityScene(place as CityId); if (v instanceof ParkScene) v.sync(s, companyLook(s)); else v.sync(s, (id) => brandLook(s, id)); if (shown.current !== place) { stage.show(v); shown.current = place; if (demo) { stage.focus(4, 8, 62); } } }, [place, key, up]);
   useEffect(() => { if (stage) stage.calm = g.settings.calm; }, [g.settings.calm, up]);
@@ -79,6 +81,6 @@ export function World({ demo }: { demo?: S }) {
     {!demo && <div className="view"><button type="button" title="Turn left" aria-label="Turn left" onClick={() => stage?.turn(-.5)}><Icon n="turnl" /></button><button type="button" title="Turn right" aria-label="Turn right" onClick={() => stage?.turn(.5)}><Icon n="turnr" /></button><button type="button" title="Zoom out" aria-label="Zoom out" onClick={() => stage?.zoom(1.35)}><Icon n="minus" /></button><button type="button" title="Zoom in" aria-label="Zoom in" onClick={() => stage?.zoom(.74)}><Icon n="plus" /></button><button type="button" title="See everything" aria-label="See everything" onClick={() => stage?.home()}><Icon n="home" /></button></div>}
     {!demo && c && !locked && <div className="lens"><span>Show</span>{[["none", "City"], ["shoppers", p?.targets.length ? "Target customers" : "People"], ["know", "Who knows us"], ["find", "Who can find us"], ["rent", "Shops to rent"]].map(([v, t]) => <button type="button" key={v} className={g.lens === v ? "on" : ""} aria-pressed={g.lens === v} onClick={() => { sfx("click"); set({ lens: v }); if (v === "rent") stage?.home(); }}>{t}</button>)}
       {g.lens !== "none" && g.lens !== "rent" && s.products.filter((x) => x.active).length > 1 && <select aria-label="Product" value={p?.id} onChange={(e) => set({ product: e.target.value })}>{s.products.filter((x) => x.active).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}</div>}
-    {locked && c && <div className="veil" style={{ background: "rgba(10,30,37,.32)", zIndex: 8 }}><div className="dialog" style={{ maxWidth: 440 }}><div className="body" style={{ padding: 24, display: "grid", gap: 14 }}><div><h2>{c.name}</h2><p className="note">{c.line}</p></div><div className="stats"><div className="stat"><span>People</span><strong>{num(c.people)}</strong></div><div className="stat"><span>Rents</span><strong>{c.rent > 1.2 ? "High" : c.rent > 1 ? "Fair" : "Low"}</strong></div><div className="stat"><span>Delivery cost</span><strong>{pct(c.freight)} of sales</strong></div></div><Btn kind="main" onClick={() => act((x) => openCity(x, c.id), "build")}>Open an office for {money(c.entry)}</Btn></div></div></div>}
+    {locked && c && <div className="veil" style={{ background: "rgba(10,30,37,.32)", zIndex: 8 }}><div className="dialog" style={{ maxWidth: 440 }}><div className="body" style={{ padding: 24, display: "grid", gap: 14 }}><div><h2>{c.name}</h2><p className="note">{c.line}</p></div><div className="stats"><div className="stat"><span>People</span><strong>{num(c.people)}</strong></div><div className="stat"><span>Rents</span><strong>{c.rent > 1.2 ? "High" : c.rent > 1 ? "Fair" : "Low"}</strong></div><div className="stat"><span>Delivery cost</span><strong>{pct(c.freight)} of sales</strong></div></div><Btn kind="main" disabled={!!closed(s, "city")} onClick={() => act((x) => openCity(x, c.id), "build")}>{closed(s, "city") ?? `Open an office for ${money(c.entry)}`}</Btn></div></div></div>}
   </div>;
 }
