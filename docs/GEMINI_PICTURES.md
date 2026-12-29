@@ -1,6 +1,6 @@
 # Pictures for Business Empire, to make in Gemini
 
-8 sheets, 50 pictures each: 200 products, 100 people, 50 famous names, 50 buildings and other things.
+8 sheets with 50 pictures each (200 products, 100 people, 50 famous names, 50 buildings and other things) and one small sheet with 15 rival bosses. **Sheets 1 to 8 are in the game; only sheet 9 is still to be made.**
 
 | Sheet | File name | What is on it |
 |---|---|---|
@@ -12,6 +12,7 @@
 | 6 | `people-2.png` | Researchers, customers, founders, backers and rivals |
 | 7 | `characters-1.png` | 50 invented characters and stars you can license for your products |
 | 8 | `places-1.png` | Buildings, stores, cities, advertising, materials and events |
+| 9 | `people-3.png` | 15 more rival bosses (5 × 3) |
 
 ## How to do it
 
@@ -234,4 +235,35 @@ Row 4: (1) Aurelia, seaside town on a small round island, church and old harbor;
 Row 5: (1) Good materials, clean cotton, wood and metal samples; (2) Fine materials, leather, brushed steel and silk samples; (3) Finest materials, gold, velvet and marble samples; (4) Dearer materials, truck full of crates with a small price tag; (5) Bad batch, cracked open box with a warning triangle; (6) Craze, long queue in front of a tiny shop; (7) Street festival, market stand with paper lanterns; (8) Award, golden trophy with a star; (9) Handshake, two hands shaking over a contract; (10) Loan, small bank building beside a stack of coins.
 
 Check before you finish: 5 rows, 10 pictures in each row, 50 in total, in exactly this order, flat turquoise background, no text.
+```
+
+---
+
+## Sheet 9: Rival bosses
+
+File name: `people-3.png`. Only 15 people, in 5 columns and 3 rows: the five rivals without a face (Greenfield, Loop, Northtrail, Kanto, Budgetron), then the ten newcomers who can appear after you buy a rival.
+
+1. Open a **new chat** in Gemini.
+2. Attach **People 1** (`art/sheets/people-1.jpg`), and no other sheet.
+3. Copy the prompt below and send it.
+4. Download the picture in full size and send it here.
+
+If the people look like photos, answer: *“These are photos. Paint them as cartoon illustrations with thin dark outlines, exactly like the attached sheet. Same people, same order.”*
+
+```text
+The attached picture is sheet A. Make sheet B: 15 NEW people, the bosses of rival companies, painted by the same artist, in exactly the same style as sheet A. Put side by side, nobody could tell that they are two different sheets.
+
+STYLE, copied from sheet A: a digitally PAINTED cartoon illustration, not a photo and not a realistic 3D render. Clean thin dark outlines around faces, hair and clothes. Smooth painted skin with soft, simple shading and no pores, no skin texture, no camera blur. Slightly enlarged friendly eyes, simplified nose and mouth, hair painted in clear strands and shapes, clothes in flat, clear colors with a few folds. Soft, even light.
+POSE, copied from sheet A: head and shoulders, straight to the viewer, calm friendly look. Every bust ends in a flat, straight cut at chest height. All heads the same size and at the same height within their row. The people are larger here than in sheet A because there are fewer, but drawn in the same way.
+LAYOUT: One single wide image, aspect ratio 16:9, in the highest resolution you can: a strict grid of exactly 15 separate pictures, 5 columns and 3 rows, all cells the same size. No lines, frames, numbers or captions. Every person sits in the middle of their own cell, fills about three quarters of its height, with empty turquoise on both sides, and never touches or overlaps a neighbor. Things they hold stay inside the cell.
+BACKGROUND: One completely flat, even turquoise, #7FD6CF, everywhere, as in sheet A. No gradient, no floor, no shadow. No turquoise clothes or things.
+TEXT: No letters, numbers, words, codes, logos or real brands anywhere.
+PEOPLE: 15 clearly different, invented people. Do not repeat anybody from sheet A. Nobody may resemble a real or famous person. Keep each person's age, hair, clothes and object as described.
+
+THE 15 PICTURES, row by row, from left to right:
+Row 1: (1) woman, 44, sun-tanned with freckles, thick light brown plait over one shoulder, wide straw hat, dark green quilted vest; (2) woman, 29, very short pink hair, large plain hoop earrings, navy bomber jacket, cheeky half smile; (3) man, 48, weathered face, full dark beard with grey in it, red knitted hat, brown outdoor jacket, coil of climbing rope over one shoulder; (4) woman, 52, East Asian, sleek black hair in a low bun, thin silver glasses, bright blue blazer, very precise look; (5) man, 36, big grin with a gap between his front teeth, orange cap worn backwards, orange polo shirt, coiled black cables round his neck.
+Row 2: (1) man, 33, round face, thick black glasses, curly moustache, yellow raincoat; (2) woman, 27, long straight silver-dyed hair, midnight blue dress, plain golden crescent moon as a hair clip; (3) man, 42, dark skin, short twisted hair, red and white striped shirt, small wooden spool of string in his hand; (4) woman, 35, messy copper hair tied up in a yellow scarf, white overalls with splashes of paint, paint brush in her hand; (5) man, 57, Latino, grey ponytail, short grey beard, brown leather jacket, relaxed smile.
+Row 3: (1) woman, 61, dark skin, short white hair, large round purple glasses, plum-colored coat; (2) man, 45, stocky, shaved head, long red beard, grey work shirt, folding wooden ruler in his chest pocket; (3) woman, 39, white-blond hair in a crown plait, thick cream knitted jumper, calm look; (4) man, 30, South Asian, swept-back wavy hair, plain white jacket with a high collar, very sure of himself; (5) woman, 24, dark skin, hair in two round buns, bright orange dungarees over a white shirt, big laugh.
+
+Check before you finish: painted cartoon style like sheet A and no photos, 3 rows, 5 people in each row, 15 in total, in exactly this order, flat turquoise background, no text.
 ```

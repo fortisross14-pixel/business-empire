@@ -166,3 +166,28 @@ new company → first season with a fixed plan (sell something) → clock runs
 7. Only then the picture sheets.
 
 All seven are in the game since version 12. The rules are tested in `tests/loops.test.ts`: every play costs ideas and works, every rival move can be stopped, launches and address books survive saving, and a simulated player who listens to customers and rivals sells at least 30% more than one who only repeats what worked.
+
+---
+
+# Check after building (version 14)
+
+The first part of this file is a design. This is the check that the built game does what it says: 40 to 50 simulated companies per kind of player, all five industries, three to five years, and replays of the same launch or season reward with each possible choice. The players are plain, not clever, and they cannot tell whether it is *fun*.
+
+## What works
+
+| Question | Measured |
+|---|---|
+| Does listening to customers and rivals pay? | 19 of 40 reach the last stage in five years. Of those who only repeat what worked: 0 of 40 |
+| Is the opening a real choice for a new product? | Yes. A party or free samples: 50 to 80% more sales of it in 90 days, paid with cash. Pre-orders and an exclusive: cash now, fewer sales |
+| Is there one best season reward? | No. Each of the seven was the best one in 13 to 29% of the cases where it was offered |
+| Can the plans be kept? | Sales, places, groups, profit: about half the time by a player who works on them. Market share: a third |
+
+## What does not work yet
+
+| Finding | Measured | Suggested repair |
+|---|---|---|
+| **1. Ideas pile up from the third year** | About 47 earned in five years, about 20 spent, 26 left over (median). Nearly half come from answering rivals | Fewer free ideas, and something that is worth an idea again and again |
+| **2. The ad attack answers itself** | Stopped 88% of the time by a player who ignores rivals, because any running campaign for that group counts | It takes a campaign started after the announcement |
+| **3. On a new version the opening hardly matters** | Party or samples: 3 to 5% more sales. From the second year most launches are new versions | Openings of their own for a new version |
+| **4. Buying a rival almost never happens** | 2 purchases in 40 companies in five years. They have about $640k in cash then; the cheapest rivals cost about $2M | Small rivals for sale earlier, or paying in parts |
+| **5. Two plans are too hard** | "Launch something many groups like" 21%, "lift the reputation" 14% | Lower goals |

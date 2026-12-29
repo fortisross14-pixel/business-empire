@@ -2567,6 +2567,121 @@
      "draw": "small bank building beside a stack of coins"
     }
    ]
+  },
+  {
+   "file": "people-3",
+   "title": "Rival bosses",
+   "what": "researchers, customers, founders, backers and rivals",
+   "type": "people",
+   "cols": 5,
+   "rows": 3,
+   "cells": [
+    {
+     "id": "person-boss-greenfield",
+     "kind": "boss",
+     "name": "Greenfield",
+     "sex": "f",
+     "draw": "woman, 44, sun-tanned with freckles, thick light brown plait over one shoulder, wide straw hat, dark green quilted vest"
+    },
+    {
+     "id": "person-boss-loopwear",
+     "kind": "boss",
+     "name": "Loop",
+     "sex": "f",
+     "draw": "woman, 29, very short pink hair, large plain hoop earrings, navy bomber jacket, cheeky half smile"
+    },
+    {
+     "id": "person-boss-northtrail",
+     "kind": "boss",
+     "name": "Northtrail",
+     "sex": "m",
+     "draw": "man, 48, weathered face, full dark beard with grey in it, red knitted hat, brown outdoor jacket, coil of climbing rope over one shoulder"
+    },
+    {
+     "id": "person-boss-kanto",
+     "kind": "boss",
+     "name": "Kanto",
+     "sex": "f",
+     "draw": "woman, 52, East Asian, sleek black hair in a low bun, thin silver glasses, bright blue blazer, very precise look"
+    },
+    {
+     "id": "person-boss-budgetron",
+     "kind": "boss",
+     "name": "Budgetron",
+     "sex": "m",
+     "draw": "man, 36, big grin with a gap between his front teeth, orange cap worn backwards, orange polo shirt, coiled black cables round his neck"
+    },
+    {
+     "id": "person-boss-new-1",
+     "kind": "boss",
+     "name": "Hello Otto",
+     "sex": "m",
+     "draw": "man, 33, round face, thick black glasses, curly moustache, yellow raincoat"
+    },
+    {
+     "id": "person-boss-new-2",
+     "kind": "boss",
+     "name": "Paper Moon",
+     "sex": "f",
+     "draw": "woman, 27, long straight silver-dyed hair, midnight blue dress, plain golden crescent moon as a hair clip"
+    },
+    {
+     "id": "person-boss-new-3",
+     "kind": "boss",
+     "name": "Kite & Co",
+     "sex": "m",
+     "draw": "man, 42, dark skin, short twisted hair, red and white striped shirt, small wooden spool of string in his hand"
+    },
+    {
+     "id": "person-boss-new-4",
+     "kind": "boss",
+     "name": "Fresh Paint",
+     "sex": "f",
+     "draw": "woman, 35, messy copper hair tied up in a yellow scarf, white overalls with splashes of paint, paint brush in her hand"
+    },
+    {
+     "id": "person-boss-new-5",
+     "kind": "boss",
+     "name": "Second Street",
+     "sex": "m",
+     "draw": "man, 57, Latino, grey ponytail, short grey beard, brown leather jacket, relaxed smile"
+    },
+    {
+     "id": "person-boss-new-6",
+     "kind": "boss",
+     "name": "Plum",
+     "sex": "f",
+     "draw": "woman, 61, dark skin, short white hair, large round purple glasses, plum-colored coat"
+    },
+    {
+     "id": "person-boss-new-7",
+     "kind": "boss",
+     "name": "Tin Roof",
+     "sex": "m",
+     "draw": "man, 45, stocky, shaved head, long red beard, grey work shirt, folding wooden ruler in his chest pocket"
+    },
+    {
+     "id": "person-boss-new-8",
+     "kind": "boss",
+     "name": "Norra",
+     "sex": "f",
+     "draw": "woman, 39, white-blond hair in a crown plait, thick cream knitted jumper, calm look"
+    },
+    {
+     "id": "person-boss-new-9",
+     "kind": "boss",
+     "name": "Big Tomorrow",
+     "sex": "m",
+     "draw": "man, 30, South Asian, swept-back wavy hair, plain white jacket with a high collar, very sure of himself"
+    },
+    {
+     "id": "person-boss-new-10",
+     "kind": "boss",
+     "name": "Yes Please",
+     "sex": "f",
+     "draw": "woman, 24, dark skin, hair in two round buns, bright orange dungarees over a white shirt, big laugh"
+    }
+   ]
   }
  ]
 }
