@@ -1,6 +1,6 @@
 # Pictures for Business Empire, to make in Gemini
 
-8 sheets with 50 pictures each (200 products, 100 people, 50 famous names, 50 buildings and other things) and one small sheet with 15 rival bosses. **Sheets 1 to 8 are in the game; only sheet 9 is still to be made.**
+8 sheets with 50 pictures each (200 products, 100 people, 50 famous names, 50 buildings and other things) and one small sheet with 15 rival bosses. **All 9 sheets are in the game.** The prompts stay here in case a sheet has to be made again.
 
 | Sheet | File name | What is on it |
 |---|---|---|

@@ -7,6 +7,8 @@ import { faces } from "../src/game/sim/faces";
 import { openProduct, openingSays, openingsFor, OPENINGS, reactions } from "../src/game/sim/launch";
 import { PLAYS, askGroups, faceCost, faceSays, flashSale, learn, setClub, partsSay, takeCost, takeNow, takeover, teardown } from "../src/game/sim/playbook";
 import { maybeEvent } from "../src/game/sim/events";
+import { NEWCOMERS } from "../src/game/sim/newcomer";
+import { hasBoss } from "../src/game/render/thumbs";
 import { SEASON, bolder, makePlans, choosePlan, handOver, moveDue, partStars, payMove, runStars, setup, startBoard, takeGift, type Move } from "../src/game/sim/season";
 import { facesFor, isWoman, newGame, type S } from "../src/game/sim/state";
 import { tick } from "../src/game/sim/tick";
@@ -72,6 +74,9 @@ describe("fair plans, and no trap when the account is empty", () => {
   it("a surprise costs a small company less than a big one", () => { const cost = (sales: number) => { const [s] = live(); s.cash = 10_000; s.months.at(-1)!.books.sales = sales; let top = 0; for (let i = 0; i < 60; i++) { s.event = null; s.nextEvent = 0; maybeEvent(s); top = Math.max(top, (s.event as { data: { cost?: number } } | null)?.data.cost ?? 0); } return top; }; expect(cost(20_000)).toBeLessThanOrEqual(5_000); expect(cost(200_000)).toBeGreaterThan(20_000); });
   it("a launch people love lifts the reputation, a flop does not, and business cases stay as they were", () => { for (const [q, up] of [[95, true], [5, false]] as const) { const s = start(); s.stage = 2; s.cash = 1e6; add(s); const p = ready(s); p.quality = q; const b = s.brands[0], was = b.rep; openProduct(s, "quiet", null); const pts = p.verdict!.hearts.reduce((a, x) => a + x, 0); expect(pts >= 10).toBe(up); if (up) expect(b.rep).toBeGreaterThan(was + .5); else expect(b.rep).toBeLessThanOrEqual(was); } const s = start(); s.season = undefined as never; add(s); const p = ready(s); if (s.opening) { p.quality = 95; const was = s.brands[0].rep; openProduct(s, "quiet", null); expect(s.brands[0].rep).toBe(was); } });
   it("aiming higher always asks for more, and every goal lies ahead", () => { const [s] = live(); for (const m of s.months) m.books.sales = 60_000; const kinds = new Set<string>(); for (let i = 0; i < 60; i++) { s.stage = 1 + (i % 4); for (const o of makePlans(s)) { kinds.add(o.kind); expect([o.kind, bolder(o).goal > o.goal]).toEqual([o.kind, true]); expect(o.goal).toBeGreaterThan(o.base ?? o.from); expect(bolder({ ...o, base: undefined }).goal).toBeGreaterThan(o.goal); } } for (const k of ["hit", "sales", "profit", "share", "rep", "places"]) expect(kinds).toContain(k); });
+});
+describe("rivals have a face", () => {
+  it("every rival and every newcomer has a portrait, a stranger has none", () => { for (const r of RIVALS) expect([r.id, hasBoss(r.id, r.name)]).toEqual([r.id, true]); for (const n of NEWCOMERS) expect([n, hasBoss("new42", n)]).toEqual([n, true]); expect(hasBoss("new42", "Nobody")).toBe(false); });
 });
 describe("famous names and versions", () => {
   it("50 names, each with a crowd for and against", () => { expect(faces()).toHaveLength(50); expect(new Set(faces().map((f) => f.name)).size).toBe(50); for (const f of faces()) expect(Math.max(...f.fit)).toBeGreaterThan(.2); });

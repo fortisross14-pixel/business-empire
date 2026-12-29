@@ -4,7 +4,7 @@ The turquoise background is taken out, so glass becomes see-through and shadows 
 The magenta parts leave the picture and become a second, grey "paint" image: the game fills it
 with the brand's color and logo, with the original light and shade.
 People and characters have no brand parts: they are only cut out. On places only the player's own buildings are painted.
-By hand, in art/fixes.json (per picture): in sheet pixels "clean" [[x, y, w, h]] wipes a mark away, "wipe" 1 wipes the magenta away, "fill" [[r, g, b], [x, y], ...] covers an area with one color, "copy" [x, y, w, h, middle] mirrors a piece to the other side of the middle, "bare" [[x, y, w, h]] is background, "paint" [[x, y], ...] makes an
+By hand, in art/fixes.json (per picture): in sheet pixels "clean" [[x, y, w, h]] wipes a mark away, "wipe" 1 wipes the magenta away, "fill" [[r, g, b], [x, y], ...] covers an area with one color (or several: a list of points for each), "copy" [x, y, w, h, middle] mirrors a piece to the other side of the middle, "bare" [[x, y, w, h]] is background, "paint" [[x, y], ...] makes an
 area magenta ("shade" 1 keeps its light); "tint" [r, g, b] paints everything of that color, "hue" also its lights and darks ("in" [[x, y, w, h]] only there); "own" [[x, y, w, h]] is turquoise that belongs to a person; "skip" 1 leaves the picture out; "solid" 1: nothing in it is glass; "body" [[x, y], ...] belongs to the object; "area" [x0, y0, x1, y1] is all of it;
 in pixels of the cut picture "label", "twin" and "tag" say where to print (0 = not).
 Result, all in src/game/render/pictures: <sheet>.webp, <sheet>-paint.webp and <sheet>.json (where each picture and its label is)
@@ -25,7 +25,7 @@ for i, c in enumerate(sheet["cells"]):  # what to take away or to paint before a
     f = fixes.get(c["id"], {})
     for x, y, w, h in f.get("bare", []): C[y:y + h, x:x + w] = np.median(C[:20].reshape(-1, 3), 0)
     if "copy" in f: x, y, w, h, m = f["copy"]; to = np.s_[y:y + h, 2 * m - x - w:2 * m - x]; e = np.minimum(np.linspace(0, w / 7, w), 1)[None, :, None] * np.minimum(np.linspace(h / 14, 0, h), 1)[:, None, None]; C[to] = (C[y:y + h, x:x + w][:, ::-1] * e + C[to] * (1 - e)).round()
-    if "fill" in f: cv2.fillPoly(C, [np.array(f["fill"][1:], np.int32)], f["fill"][0], cv2.LINE_AA)
+    if "fill" in f: q = f["fill"][1:]; cv2.fillPoly(C, [np.array(z, np.int32) for z in (q if isinstance(q[0][0], list) else [q])], f["fill"][0], cv2.LINE_AA)
     for x, y, w, h in f.get("clean", []): wipe[y:y + h, x:x + w] = 1
     if f.get("wipe"): hsv = cv2.cvtColor(C[cell(i)], cv2.COLOR_RGB2HSV); wipe[cell(i)] |= cv2.dilate(((hsv[..., 0] > 145) & (hsv[..., 0] < 172) & (hsv[..., 1] > 40)).astype(np.uint8), np.ones((5, 5), np.uint8), iterations=2)
 if wipe.any(): C = cv2.inpaint(C, wipe, 4, cv2.INPAINT_TELEA)
