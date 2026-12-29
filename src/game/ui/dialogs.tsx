@@ -33,7 +33,7 @@ export function Dialogs() {
   if (!d) return null;
   switch (d.kind) {
     case "takeover": return <Takeover s={s} id={d.id} />;
-    case "brand": return <BrandDialog s={s} id={d.id} />; case "build": return <Build s={s} plot={d.plot} only={d.only} />; case "hire": return <Hire s={s} role={d.role} factory={d.factory} />; case "product": return <ProductWizard key={d.id ?? "new"} s={s} line={d.line} edit={d.id} />; case "goals": return <Goals s={s} />; case "news": return <News s={s} />; case "menu": return <Menu />; case "brief": return <Brief s={s} />; case "rename": return <Rename id={d.id} name={d.name} />;
+    case "brand": return <BrandDialog s={s} id={d.id} />; case "build": return <Build s={s} plot={d.plot} only={d.only} />; case "hire": return <Hire s={s} role={d.role} factory={d.factory} />; case "product": return <ProductWizard key={d.id ?? "new"} s={s} line={d.line} edit={d.id} brand={d.brandId} />; case "goals": return <Goals s={s} />; case "news": return <News s={s} />; case "menu": return <Menu />; case "brief": return <Brief s={s} />; case "rename": return <Rename id={d.id} name={d.name} />;
   } return null;
 }
 

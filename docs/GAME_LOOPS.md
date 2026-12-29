@@ -224,6 +224,13 @@ Same kinds of simulated players and seeds, 40 companies over five years unless n
 - **Buying a rival:** compared with the same company not buying (16 cases), it earned about $40,000 to $90,000 more a month a year later, for a price of about $1M. None went broke through it.
 - The player used for the "after" numbers also works on the "groups like" plan, so part of that gain comes from better play.
 
+# Seeing the money (version 19)
+
+- **Products are grouped by brand.** A brand's name opens all its products together: its own chart, and which product brings the money.
+- **Revenue and margin over time**, by day (30), week (26) or month (24), for a product, a brand and, under Finance, the whole company. Margin is what is left after the goods, the stores' share and freight. Only finished weeks and months are drawn, because a running one always looks like a fall.
+- **The day book** (`daily` in the save, `src/game/sim/timeline.ts`) keeps 27 weeks. A test checks it against the accounts in every business case. Older saves show their months at once and collect days from now on.
+- Pre-orders, paid shelves and exclusive deals now count in a product's margin. Before, they only reached the company's accounts.
+
 # Fair plans, and no more trap at zero (version 17)
 
 **What was wrong**

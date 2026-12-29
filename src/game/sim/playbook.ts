@@ -5,7 +5,7 @@ import { marketSize, match } from "./market";
 import { unitCostOf } from "./rules";
 import { newWish } from "./launch";
 import { ROYALTY, faceCost, faceOf } from "./faces";
-import { clamp, nid, pick, say, type Listing, type Product, type Rival, type S } from "./state";
+import { clamp, earn, nid, pick, say, type Listing, type Product, type Rival, type S } from "./state";
 import { listingFee } from "./actions";
 
 export interface Play { id: string; row: number; name: string; line: string; where: string; ideas: number; stage: number; icon: string }
@@ -53,7 +53,7 @@ export { faceCost };
 
 // ---------- shelves ----------
 export const safeCost = (s: S, l: Listing) => Math.round((8_000 + chain(l.chain).fee * 1.5) * [1, 1, 1.5, 2.5, 4][s.stage] / 500) * 500;
-export function makeSafe(s: S, l: Listing): string | null { if (!knowsPlay(s, "shelf")) return "Learn it in Ideas first"; if (l.safe) return "Already safe"; const c = safeCost(s, l); if (s.cash < c) return NO_MONEY; s.cash -= c; s.month.books.fees += c; l.safe = true; say(s, "good", `${chain(l.chain).name} in ${city(l.city).name}: the shelf is yours.`); return null; }
+export function makeSafe(s: S, l: Listing): string | null { if (!knowsPlay(s, "shelf")) return "Learn it in Ideas first"; if (l.safe) return "Already safe"; const c = safeCost(s, l); if (s.cash < c) return NO_MONEY; s.cash -= c; s.month.books.fees += c; earn(s, l.product, 0, -c); l.safe = true; say(s, "good", `${chain(l.chain).name} in ${city(l.city).name}: the shelf is yours.`); return null; }
 
 // ---------- rivals ----------
 export function teardown(s: S, rivalId: string): string | null {

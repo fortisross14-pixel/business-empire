@@ -6,7 +6,7 @@ import { STAGES } from "./growth";
 import { dealWishes, newWish, partyCost, wishName } from "./launch";
 import { funnel, knows, shares } from "./market";
 import { chief, repGoal, repHelp } from "./rules";
-import { clamp, makePerson, nid, pick, profitOf, rand, say, type Product, type Rival, type S } from "./state";
+import { clamp, earn, makePerson, nid, pick, profitOf, rand, say, type Product, type Rival, type S } from "./state";
 import { newcomer } from "./newcomer";
 
 export const SEASON = 90;
@@ -133,7 +133,7 @@ function planMoves(s: S, calm: boolean) {
   }
 }
 const sales30 = (p: Product) => p.days.slice(-30).reduce((a, d) => a + d.u, 0) * p.price;
-export function payMove(s: S, id: string): string | null { const m = s.moves!.find((x) => x.id === id); if (!m || m.kind !== "shelf") return "Too late"; const c = payShelf(s, m); if (s.cash < c) return "Not enough cash"; s.cash -= c; s.month.books.fees += c; stop(s, m, `${chain(m.chain!).name} stays with you`); return null; }
+export function payMove(s: S, id: string): string | null { const m = s.moves!.find((x) => x.id === id); if (!m || m.kind !== "shelf") return "Too late"; const c = payShelf(s, m); if (s.cash < c) return "Not enough cash"; s.cash -= c; s.month.books.fees += c; earn(s, m.product!, 0, -c); stop(s, m, `${chain(m.chain!).name} stays with you`); return null; }
 function stop(s: S, m: Move, why: string) { m.state = "stopped"; const z = s.season; const pays = !z?.ready; if (z) z.ready = true; if (pays) s.ideas! += 1; say(s, "good", `${why}. You were ready${pays ? ": 1 idea" : ""}.`); }
 /** Moves that are already answered are settled at once, so the player sees that it worked. */
 function runMoves(s: S) {

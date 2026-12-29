@@ -64,6 +64,7 @@ export interface S {
   people: Person[]; candidates: Person[]; chiefs: Partial<Record<ChiefRole, string>>; loans: Loan[];
   rivals: Rival[]; rivalShops: { lot: string; rival: string }[]; knowhow: Record<string, number>; projects: Project[]; studies: string[];
   mood: { cat: string | null; mult: number; until: number }; costs: { mult: number; until: number };
+  /** The day book, today last: revenue and margin by product, "*" is making for others and lending our name. */ daily?: Record<string, [number, number]>[];
   month: Month; months: Month[]; news: News[]; event: EventCard | null; nextEvent: number; goals: string[];
   mode: Mode; stage: number; /** a stage just reached, until the player has seen the card */ grew: number; /** sales of months no longer kept */ earlier: number; perk: string; angel: Backer | null;
   caseId: string; /** the step of the lesson in this case; none when missing or below zero */ lesson?: number; /** stars won in a business case, 0 while it runs */ won: number; lost: boolean;
@@ -89,6 +90,10 @@ export const zeroKnow = (): Record<CityId, number[]> => Object.fromEntries(CITIE
 export const emptyBooks = (): Books => ({ sales: 0, cogs: 0, fees: 0, freight: 0, rent: 0, shopStaff: 0, salaries: 0, upkeep: 0, marketing: 0, research: 0, interest: 0, tax: 0, deals: 0, licences: 0, other: 0, invested: 0, borrowed: 0, stock: 0, units: 0 });
 export const emptyMonth = (m: number): Month => ({ m, books: emptyBooks(), cash: 0, value: 0, byProduct: {}, byCity: {}, byChannel: {}, profitByProduct: {} });
 export const addTo = (o: Record<string, number>, k: string, v: number) => { o[k] = (o[k] ?? 0) + v; };
+/** Money a product (or "*") brings in: what customers paid, and what is left after the goods, the stores' share and freight. */
+export function earn(s: S, id: string, revenue: number, margin: number) { const all = (s.daily ??= []); if (!all.length) all.push({}); const d = (all.at(-1)![id] ??= [0, 0]); d[0] += revenue; d[1] += margin; if (id !== "*") { addTo(s.month.byProduct, id, revenue); addTo(s.month.profitByProduct, id, margin); } }
+/** 27 weeks of days are kept, in whole dollars. */
+export function newPage(s: S) { const all = (s.daily ??= []), last = all.at(-1); if (last) for (const k in last) last[k] = [Math.round(last[k][0]), Math.round(last[k][1])]; all.push({}); if (all.length > 189) all.shift(); }
 export const profitOf = (b: Books) => b.sales + b.deals + b.licences - b.cogs - b.fees - b.freight - b.rent - b.shopStaff - b.salaries - b.upkeep - b.marketing - b.research - b.interest - b.tax - b.other;
 export const say = (s: S, tone: News["tone"], text: string) => { s.news.unshift({ day: s.day, tone, text }); if (s.news.length > 80) s.news.length = 80; };
 

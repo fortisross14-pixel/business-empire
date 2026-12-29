@@ -2,7 +2,7 @@
 import { EXTRAS, FORMATS, INDUSTRIES, SEGS, STYLES, cat, chain, cityGroup, industryOf, shapeFit, type IndustryId } from "./data";
 import { match, position1, priceRatio, priceScore, rivalPull, seen, targetFit, wantScore } from "./market";
 import { faceOf } from "./faces";
-import { addTo, clamp, pick, rand, say, type Brand, type Product, type S, type Verdict } from "./state";
+import { addTo, clamp, earn, pick, rand, say, type Brand, type Product, type S, type Verdict } from "./state";
 
 // ---------- wishes ----------
 export interface Wish { /** "style:playful", "extra:refill" or "format:2" */ k: string; known: boolean; /** season in which somebody answered it */ met?: number }
@@ -107,8 +107,8 @@ export function openProduct(s: S, how: string, guess: number | null = null): str
   // A launch people love is talked about: it lifts the brand at once, a flop hurts it. Long games only.
   const fame = !s.season ? 0 : pts >= 15 ? (100 - b.rep) * .06 : pts >= 10 ? (100 - b.rep) * .025 : pts < 6 ? -1.5 : 0; const was = b.rep; b.rep = clamp(b.rep + fame, 0, 100);
   let cash = 0;
-  if (how === "preorder") { if (pts >= 10) { cash = preorderCash(s); p.owed = cash / p.price; s.cash += cash; s.month.books.sales += cash; addTo(s.month.byProduct, p.id, cash); addTo(s.month.byChannel, "Pre-orders", cash); } else b.rep = clamp(b.rep - 6, 0, 100); }
-  if (how === "only") { const c = onlyChain(s, p)!; cash = onlyCash(s); s.cash += cash; s.month.books.licences += cash; p.only = { chain: c.id, until: s.day + 90 }; }
+  if (how === "preorder") { if (pts >= 10) { cash = preorderCash(s); p.owed = cash / p.price; s.cash += cash; s.month.books.sales += cash; earn(s, p.id, cash, cash); addTo(s.month.byChannel, "Pre-orders", cash); } else b.rep = clamp(b.rep - 6, 0, 100); }
+  if (how === "only") { const c = onlyChain(s, p)!; cash = onlyCash(s); s.cash += cash; s.month.books.licences += cash; earn(s, p.id, cash, cash); p.only = { chain: c.id, until: s.day + 90 }; }
   // What we learn: every answered wish, and one or two new ones, target groups first.
   const answered = list ? r.filter((x) => answers(p, list[x.seg].k)) : []; const news = answered.filter((x) => list![x.seg].met === undefined);
   answered.forEach((x) => { list![x.seg].known = true; list![x.seg].met ??= s.season?.n ?? 0; });

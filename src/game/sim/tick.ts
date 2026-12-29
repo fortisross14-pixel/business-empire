@@ -1,5 +1,5 @@
 import { CATEGORIES, FACTORY, INDUSTRIES, SEGS, SHOPS, MATERIALS, cat, city, chain, cityGroup, industryOf, lotRent, parseLot, position } from "./data";
-import { addTo, clamp, DAYS, emptyMonth, nid, pick, profitOf, rand, refreshCandidates, say, type Deal, type S } from "./state";
+import { addTo, clamp, DAYS, earn, emptyMonth, newPage, nid, pick, profitOf, rand, refreshCandidates, say, type Deal, type S } from "./state";
 import { dayDemand, freightRate } from "./market";
 import { FORGET, avgWanted, chief, companyValue, labSpeed, lineOf, lineOutput, monthlyCosts, person, pushPerDay, qualityOf, ready, repGoal, stockGoal, storageCap, storageUsed, unitCostOf, unitsPerDay, usual } from "./rules";
 import { maybeEvent } from "./events";
@@ -15,7 +15,7 @@ import { faceOf } from "./faces";
 /** One day of business. */
 export function tick(s: S) {
   if (s.over || s.event || s.won || s.lost || s.opening || s.board) return;
-  s.day++;
+  s.day++; newPage(s);
   const bk = s.month.books;
 
   // ---- finished building work ----
@@ -40,7 +40,7 @@ export function tick(s: S) {
       if (p.made.kind === "factory") { lineOf(s, p.made.line)!.f.made += n; s.knowhow[p.cat] = Math.min(60, Math.max(s.knowhow[p.cat], s.knowhow[p.cat] + .045)); }
     }
     // Goods people have already paid for leave the shelf first.
-    if (p.owed) { const n = Math.min(p.owed, p.stock), c = n * p.unitCost; p.stock -= n; p.owed = p.owed - n < .5 ? 0 : p.owed - n; bk.cogs += c; bk.stock -= c; bk.units += n; p.sold += n; }
+    if (p.owed) { const n = Math.min(p.owed, p.stock), c = n * p.unitCost; p.stock -= n; p.owed = p.owed - n < .5 ? 0 : p.owed - n; bk.cogs += c; bk.stock -= c; bk.units += n; p.sold += n; earn(s, p.id, 0, -c); }
     if (p.push && s.day >= p.push.until) { if (p.push.kind === "limited") say(s, "info", `The limited edition of ${p.name} is over. It has its old price again.`); endPush(p); }
     if (p.sale && s.day >= p.sale.until) { p.price = p.sale.was; p.sale = undefined; }
     if (p.only && s.day >= p.only.until) { say(s, "info", `Every chain can sell ${p.name} now.`); p.only = undefined; }
@@ -52,7 +52,7 @@ export function tick(s: S) {
     const n = l && ready(s, l.f) ? Math.min(d.perDay, lineOutput(s, l.f) / cat(d.cat).price) : 0;
     if (n > 0 && l) {
       const c = unitCostOf(s, { made: { kind: "factory", line: l.line.id }, material: 1, cat: d.cat });
-      s.cash += n * (d.price - c); bk.deals += n * d.price; bk.cogs += n * c; d.earned += n * (d.price - c); d.made += n; l.f.made += n;
+      s.cash += n * (d.price - c); bk.deals += n * d.price; bk.cogs += n * c; earn(s, "*", n * d.price, n * (d.price - c)); d.earned += n * (d.price - c); d.made += n; l.f.made += n;
       s.knowhow[d.cat] = Math.min(60, Math.max(s.knowhow[d.cat], s.knowhow[d.cat] + .03));
     }
     if (n < d.perDay * .98) { const fine = (d.perDay - n) * d.price * .15; d.missed += d.perDay - n; s.cash -= fine; bk.other += fine; }
@@ -72,10 +72,10 @@ export function tick(s: S) {
       const gross = u * p.price, cut = gross * (w.cut + royaltyOf(p)), fr = w.kind === "web" ? 0 : gross * freightRate(s, x.city), cg = u * p.unitCost;
       s.cash += gross - cut - fr; sold += u; profit += gross - cut - fr - cg;
       bk.sales += gross; bk.fees += cut; bk.freight += fr; bk.cogs += cg; bk.stock -= cg; bk.units += u;
-      addTo(s.month.byCity, x.city, gross); addTo(s.month.byProduct, p.id, gross); addTo(s.month.byChannel, w.kind === "shop" ? "Own shops" : w.kind === "web" ? "Web shop" : chain(key.slice(6)).name, gross);
+      addTo(s.month.byCity, x.city, gross); addTo(s.month.byChannel, w.kind === "shop" ? "Own shops" : w.kind === "web" ? "Web shop" : chain(key.slice(6)).name, gross);
       if (w.shop) { const h = s.shops.find((k) => k.id === w.shop); if (h) { h.takings += gross; h.month += gross; h.profit += gross - fr - cg; } }
     }
-    p.stock = Math.max(0, p.stock - sold); p.sold += sold; p.revenue += sold * p.price; p.profit += profit; addTo(s.month.profitByProduct, p.id, profit);
+    p.stock = Math.max(0, p.stock - sold); p.sold += sold; p.revenue += sold * p.price; p.profit += profit; if (sold > 0) earn(s, p.id, sold * p.price, profit);
     p.days.push({ u: sold, lost: want - sold }); if (p.days.length > 60) p.days.shift();
     // People who buy it tell others.
     for (const x of mine) if (x.units > 0) { const pop = city(x.city).people; const talk = Math.min(.004, x.units * part * 3 / pop) * (p.quality / 50); for (let g = 0; g < SEGS.length; g++) p.know[x.city][g] = clamp(p.know[x.city][g] + talk * (1 - p.know[x.city][g])); }
@@ -108,7 +108,7 @@ export function tick(s: S) {
   const run = monthlyCosts(s); const day = (i: number) => run[i].amount / DAYS;
   s.cash -= day(0) + day(1) + day(2) + day(3) + day(5) + day(6); bk.marketing += day(6);
   bk.salaries += day(0); bk.upkeep += day(1); bk.rent += day(2); bk.shopStaff += day(3); bk.interest += day(5);
-  for (const l of s.licences) { const m = l.perMonth / DAYS; s.cash += m; bk.licences += m; l.earned += m; l.daysLeft--; }
+  for (const l of s.licences) { const m = l.perMonth / DAYS; s.cash += m; bk.licences += m; earn(s, "*", m, m); l.earned += m; l.daysLeft--; }
   s.licences.filter((l) => l.daysLeft <= 0).forEach((l) => say(s, "info", `The ${l.partner} licence ends.`));
   s.licences = s.licences.filter((l) => l.daysLeft > 0);
   // Loans are paid back over three years.
