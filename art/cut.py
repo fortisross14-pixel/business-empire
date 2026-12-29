@@ -4,9 +4,8 @@ The turquoise background is taken out, so glass becomes see-through and shadows 
 The magenta parts leave the picture and become a second, grey "paint" image: the game fills it
 with the brand's color and logo, with the original light and shade.
 People and characters have no brand parts: they are only cut out. On places only the player's own buildings are painted.
-people-2 came with every person in a box of its own: that is evened out first.
 By hand, in art/fixes.json (per picture): in sheet pixels "clean" [[x, y, w, h]] wipes a mark away, "wipe" 1 wipes the magenta away, "fill" [[r, g, b], [x, y], ...] covers an area with one color, "copy" [x, y, w, h, middle] mirrors a piece to the other side of the middle, "bare" [[x, y, w, h]] is background, "paint" [[x, y], ...] makes an
-area magenta ("shade" 1 keeps its light); "tint" [r, g, b] paints everything of that color, "hue" also its lights and darks ("in" [[x, y, w, h]] only there); "skip" 1 leaves the picture out; "solid" 1: nothing in it is glass; "body" [[x, y], ...] belongs to the object; "area" [x0, y0, x1, y1] is all of it;
+area magenta ("shade" 1 keeps its light); "tint" [r, g, b] paints everything of that color, "hue" also its lights and darks ("in" [[x, y, w, h]] only there); "own" [[x, y, w, h]] is turquoise that belongs to a person; "skip" 1 leaves the picture out; "solid" 1: nothing in it is glass; "body" [[x, y], ...] belongs to the object; "area" [x0, y0, x1, y1] is all of it;
 in pixels of the cut picture "label", "twin" and "tag" say where to print (0 = not).
 Result, all in src/game/render/pictures: <sheet>.webp, <sheet>-paint.webp and <sheet>.json (where each picture and its label is)
 """
@@ -19,13 +18,6 @@ spec = json.load(open(f"{root}/art/pictures.json")); sheet = next(s for s in spe
 plain = name.startswith(("people", "characters")); drawn = not name.startswith("products"); OWN = ("hq", "factory", "warehouse", "lab", "studio", "shop")
 C = np.array(Image.open(file).convert("RGB")); H, W, _ = C.shape
 def cell(i): return np.s_[i // 10 * H // 5:(i // 10 + 1) * H // 5, i % 10 * W // 10:(i % 10 + 1) * W // 10]
-if name == "people-2":
-    src = C.astype(float); C = np.empty_like(C); C[:] = (133, 213, 204)
-    for i in range(50):
-        x, y = round(49.5 + i % 10 * 249.55) + 2, round(49.5 + i // 10 * 274) + 2; b = src[y:y + 252, x:x + 228]; v, u = np.mgrid[0:252, 0:228] / 252; F = np.stack([np.ones_like(u), u, v, u * u, v * v, u * v], -1)
-        near = np.abs(b - np.median(b[:12].reshape(-1, 3), 0)).max(-1) < 16
-        for _ in range(3): fit = F @ np.linalg.lstsq(F[near], b[near], rcond=None)[0]; near = np.abs(b - fit).max(-1) < 8
-        C[y:y + 252, x:x + 228] = np.clip(b - fit + (133, 213, 204), 0, 255).round()
 wipe = np.zeros((H, W), np.uint8)
 for i, c in enumerate(sheet["cells"]):  # what to take away or to paint before anything else
     f = fixes.get(c["id"], {})
@@ -77,11 +69,23 @@ core = nearest(cv2.erode(obj, k3, iterations=2)); mix, strong = share(C, C.resha
 fuzzy = (cv2.erode(obj, k3, iterations=4) == 0) & (obj > 0) & (strong > 90 ** 2) & (mix < .93) & (t > .08) & (Y1 > 75) & (like > .1); a = np.where((cv2.erode(obj, k3, iterations=2) > 0) & ~fuzzy, 1, np.where(fuzzy, np.clip(mix * 1.1, 0, 1), np.where(cv2.dilate(obj, k3) > 0, a, 0))); rim = (a < 1) & (a > 0); pre[rim] = pre.reshape(-1, 3)[core][rim]; pre = pre * a[..., None]; a = a + (1 - a) * shadow
 
 if drawn:  # Dark outlines: the strongest color close by tells how much background is mixed into the edge.
-    d = np.linalg.norm(C - bg, axis=-1); top = cv2.dilate(np.where(obj > 0, d, 0).astype(np.float32), np.ones((5, 5))); cover = np.clip(d / np.maximum(top, 40), 0, 1); wide = 5 if name == "people-2" else 3
-    edge = (cv2.dilate(obj, k3) > 0) & ((cv2.erode(obj, k3) == 0) | ((cv2.erode(obj, k3, iterations=wide) == 0) & (like > .15) & (t > .15)))
+    d = np.linalg.norm(C - bg, axis=-1); top = cv2.dilate(np.where(obj > 0, d, 0).astype(np.float32), np.ones((5, 5))); cover = np.clip(d / np.maximum(top, 40), 0, 1)
+    edge = (cv2.dilate(obj, k3) > 0) & ((cv2.erode(obj, k3) == 0) | ((cv2.erode(obj, k3, iterations=3) == 0) & (like > .15) & (t > .15)))
     a = np.where(edge, cover, obj)
     if name[:6] != "people": a = np.where(haze, np.minimum(a, 1 - t), a)
     pre = np.where(a[..., None] > 0, np.clip(C - (1 - a[..., None]) * bg, 0, 255 * a[..., None]), 0); a = a + (1 - a) * shadow * (cv2.dilate(obj, k3) == 0) + (1 - a) * shadow * edge
+
+if name.startswith("people"):  # Painted people: gaps between strands of hair are open, and the noise of the jpg along the outlines goes.
+    safe = np.zeros((H, W), bool)
+    for i, c in enumerate(sheet["cells"]):
+        for x, y, w, h in fixes.get(c["id"], {}).get("own", []): safe[y:y + h, x:x + w] = True
+    d = np.abs(cv2.medianBlur(C.astype(np.uint8), 3).astype(float) - bg).max(-1); near = (d < 26) & ~safe; n, lb, st, _ = cv2.connectedComponentsWithStats(near.astype(np.uint8), connectivity=4); far = np.linalg.norm(C - bg, axis=-1)
+    back = (st[:, 4] >= 14)[lb] & near; body = (~back).astype(np.uint8); n, lb, st, _ = cv2.connectedComponentsWithStats(body); body = ((st[:, 4] > 400)[lb] & (lb > 0)).astype(np.uint8)
+    top = cv2.dilate(np.where(body > 0, far, 0).astype(np.float32), np.ones((9, 9))); cover = np.clip((far - 26) / np.maximum(.85 * top - 26, 30), 0, 1)
+    edge = (cv2.dilate(1 - body, k3, iterations=3) > 0) & (body > 0) & ~safe; a = np.where(edge, cover, body).astype(float); full = nearest((a > .92) & (body > 0)); col = C.reshape(-1, 3)[full]
+    thin = (cv2.morphologyEx(body, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))) == 0); zone = ((cv2.dilate(1 - body, k3, iterations=2) > 0) | thin) & (body > 0) & ~safe; tint = np.clip(t, 0, 1) * np.clip((20 - miss) / 6, 0, 1); a = np.where(zone, np.minimum(a, 1 - np.clip((tint - .3) / .45, 0, 1)), a); full = nearest((a > .92) & (body > 0) & ((tint < .12) | safe)); col = C.reshape(-1, 3)[full]
+    un = np.clip((C - (1 - a[..., None]) * bg) / np.maximum(a[..., None], .05), 0, 255); trust = np.clip((a[..., None] - .55) / .4, 0, 1); un = un * trust + col * (1 - trust)
+    yu, tu = split(un); q = np.clip((tu * T0).sum(-1) / (T0 * T0).sum(-1), 0, 1) * zone * np.clip((18 - miss) / 6, thin * .7, 1); un = np.clip(un - q[..., None] * (bg - Y0[..., None]) - (q * 60)[..., None], 0, 255); pre = un * a[..., None]
 
 # 4. The magenta parts, with the edge around them worked out the same way.
 rest, p, big = pre, np.zeros((H, W)), np.zeros((H, W), bool)
@@ -118,7 +122,7 @@ A = np.zeros((H, W)); keep = np.zeros((H, W))
 for i, (x0, y0, x1, y1) in enumerate(boxes):
     c = sheet["cells"][i]
     if fixes.get(c["id"], {}).get("skip"): continue
-    right = min([b[0] for j, b in enumerate(boxes) if j // 10 == i // 10 and j > i] + [W]); x0, y0, x1, y1 = max(0, x0 - 5), max(0, y0 - 5), min(x1 + (4 if name.startswith("people") else 42), right - (0 if name == "people-2" else 8), W), min(H, y1 + 9)
+    right = min([b[0] for j, b in enumerate(boxes) if j // 10 == i // 10 and j > i] + [W]); x0, y0, x1, y1 = max(0, x0 - 5), max(0, y0 - 5), min(x1 + (4 if name.startswith("people") else 42), right - 8, W), min(H, y1 + 9)
     fade = np.ones((y1 - y0, x1 - x0)); m = min(3 if name.startswith("people") else 30, x1 - x0); shade = np.isin(lb[y0:y1, x0:x1], cells[i]); fade[:, -m:] = np.linspace(1, 0, m) ; fade[-6:] *= np.linspace(1, 0, 6)[:, None]; fade[shade] = 1; keep[y0:y1, x0:x1] = np.maximum(keep[y0:y1, x0:x1], fade)
     # The label: the largest painted piece, as a middle and two half sides.
     s = (big[y0:y1, x0:x1] & shade).astype(np.uint8); s = cv2.morphologyEx(s, cv2.MORPH_CLOSE, np.ones((5, 5))); k, l2, s2, _ = cv2.connectedComponentsWithStats(s); it = dict(box=[int(x0), int(y0), int(x1 - x0), int(y1 - y0)])

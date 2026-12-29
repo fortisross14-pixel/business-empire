@@ -164,14 +164,7 @@ Check before you finish: 5 rows, 10 pictures in each row, 50 in total, in exactl
 
 File name: `people-2.png`
 
-**Do this again: the first version came out as photos, while People 1 is painted.**
-
-1. Open a **new chat** in Gemini. An old one keeps drawing in the old style.
-2. Attach **People 1** (`art/sheets/people-1.jpg`), and no other sheet.
-3. Copy the prompt below and send it.
-4. If the people still look like photos, answer: *“These are photos. Paint them as cartoon illustrations with thin dark outlines, exactly like the attached sheet. Same people, same order.”*
-
-The order stays as it was, so the new sheet simply replaces the old one.
+**Done: this sheet is in the game.** Should you ever make it again: open a new chat, attach **People 1** (`art/sheets/people-1.jpg`) and no other sheet, and keep the order.
 
 ```text
 The attached picture is sheet A. Make sheet B: 50 NEW people, painted by the same artist, in exactly the same style as sheet A. Put side by side, nobody could tell that they are two different sheets.

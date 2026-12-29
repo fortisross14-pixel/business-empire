@@ -93,7 +93,7 @@ export const say = (s: S, tone: News["tone"], text: string) => { s.news.unshift(
 
 /** Which portrait a person gets: by job, by name, by number. The counts are those of the picture sheets. */
 export const isWoman = (name: string) => WOMEN.has(name.split(" ")[0]);
-export const facesFor = (role: Role, woman: boolean) => (role === "factory" ? 10 : role === "cto" ? (woman ? 4 : 3) : 5);
+export const facesFor = (role: Role, woman: boolean) => (role === "factory" ? 10 : role === "cto" ? 4 : 5);
 const faceNo = (p: Person) => `${p.role}${isWoman(p.name)}${p.look % facesFor(p.role, isWoman(p.name))}`;
 export function makePerson(s: S, role: Role, bonus = 0): Person {
   const star = () => clamp(Math.round((1 + rand(s) * 2.4 + (rand(s) < .25 ? 1.3 : 0) + bonus) * 2) / 2, 1, 5);
