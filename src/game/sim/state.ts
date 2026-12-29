@@ -30,16 +30,17 @@ export interface Product {
   verdict?: Verdict; again?: boolean;
   /** goods already paid for by pre-orders */ owed?: number; /** one chain only */ only?: { chain: string; until: number };
   /** a famous name on it */ face?: { id: string; until: number }; /** a flash sale, and the price before it */ sale?: { until: number; was: number }; lastSale?: number;
-  /** a rival sells the same idea */ copied?: boolean;
+  /** how the last new version came out, while it still works: "trade", "bet" on one group or a "limited" edition with its old price */ push?: { kind: "trade" | "bet" | "limited"; until: number; segs: number[]; was?: number };
+  /** a rival sells the same idea */ copied?: boolean; /** came with a bought rival, and so did its workshop */ works?: boolean;
 }
 export interface Line { id: string; job: { kind: "product"; id: string } | { kind: "deal"; id: string } | null }
 export interface Building { id: string; plot: number; kind: ParkKind; level: number; name: string; ready: number; director: string | null; lines: Line[]; made: number }
 export interface Shop { id: string; lot: string; brandId: string; format: number; products: string[]; ready: number; takings: number; profit: number; month: number; last: number; lastProfit: number; /** no rent until */ free?: number }
 export interface Listing { chain: string; product: string; city: CityId; since: number; /** nobody can push us out */ safe?: boolean }
-export interface Campaign { id: string; name: string; city: CityId; brandId: string; productId: string | null; groups: number[]; medium: string; message: number; perDay: number; daysLeft: number; days: number; spent: number; won: number }
+export interface Campaign { id: string; name: string; city: CityId; brandId: string; productId: string | null; groups: number[]; medium: string; message: number; perDay: number; daysLeft: number; days: number; spent: number; won: number; /** day it was started */ begun?: number }
 export interface Deal { id: string; client: string; color: string; cat: string; perDay: number; price: number; minQuality: number; days: number; daysLeft: number; expires: number; made: number; missed: number; earned: number }
 export interface Licence { id: string; partner: string; item: string; brandId: string; perMonth: number; drain: number; daysLeft: number; days: number; expires: number; earned: number }
-export interface Loan { id: string; amount: number; left: number; rate: number }
+export interface Loan { id: string; amount: number; left: number; rate: number; /** owed to somebody else than the bank */ to?: string }
 export interface Rival { id: string; name: string; industry: IndustryId; color: string; position: string; quality: number; price: number; design: number[]; know: number; mood: string; /** price war until */ war?: number; /** we took one apart */ open?: boolean }
 export interface Books {
   sales: number; cogs: number; fees: number; freight: number; rent: number; shopStaff: number; salaries: number; upkeep: number; marketing: number; research: number; interest: number; tax: number; deals: number; licences: number; other: number;

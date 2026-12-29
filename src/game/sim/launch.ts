@@ -62,30 +62,48 @@ export const OPENINGS: Opening[] = [
   { id: "preorder", name: "Pre-orders", line: "Cash today. A bad launch means refunds and lost trust", play: "preorder" },
   { id: "only", name: "Exclusive", line: "One chain pays and pushes it. The others wait 90 days", play: "only" },
 ];
+/** A new version is no news. It has ways of its own, in the long games. */
+export const RENEWALS: Opening[] = [
+  { id: "quiet", name: "Just swap it", line: "The new one takes the old one's place" },
+  { id: "trade", name: "Old for new", line: "Bring the old one back. Your target groups buy more for 60 days" },
+  { id: "bet", name: "Bet on one group", line: "Made for the group you guess, for a year. Wasted if they do not like it" },
+  { id: "limited", name: "Limited edition", line: "A quarter more expensive for 60 days, for all who like it. A weak launch costs trust" },
+];
+export const PUSH_IDEAS: Record<string, number> = { bet: 1, limited: 2 };
+const renewal = (s: S, p: Product) => !!s.season && p.launched !== null;
+export const openingsFor = (s: S, p: Product) => (renewal(s, p) ? RENEWALS : OPENINGS.filter((o) => !o.play || !!s.season));
+/** The push is over, or the next version is here: the price goes back. */
+export function endPush(p: Product) { if (p.push?.was !== undefined) p.price = p.push.was; p.push = undefined; }
 export const partyCost = (s: S) => [2_500, 12_000, 35_000, 80_000, 150_000][s.stage];
 const REACH = [.045, .09, .16, .22, .28];
 /** Chains that already sell it and could have it for themselves. */
 export const onlyChain = (s: S, p: Product) => s.listings.filter((l) => l.product === p.id && chain(l.chain).kind !== "online").map((l) => chain(l.chain)).sort((a, b) => b.reach - a.reach)[0];
-export const openingCost = (s: S, id: string) => (id === "party" || id === "samples" ? partyCost(s) : 0);
+export const openingCost = (s: S, id: string) => (id === "party" || id === "samples" ? partyCost(s) : id === "trade" ? Math.round(partyCost(s) * .3 / 500) * 500 : 0);
 export const preorderCash = (s: S) => Math.round(partyCost(s) * 1.6 / 500) * 500;
 export const onlyCash = (s: S) => Math.round(partyCost(s) * 1.2 / 500) * 500;
 /** Why this opening is not possible, or null. */
 export function openingSays(s: S, p: Product, id: string): string | null {
-  const o = OPENINGS.find((x) => x.id === id)!; if (o.play && !s.book?.includes(o.play)) return "Learn it in Ideas first";
+  const o = openingsFor(s, p).find((x) => x.id === id); if (!o) return renewal(s, p) ? "Only for something new" : "Only for a new version"; const need = PUSH_IDEAS[id]; if (need && (s.ideas ?? 0) < need) return `Needs ${need} idea${need > 1 ? "s" : ""}`; if (id === "limited" && p.sale) return "Not during the sale";
+  if (o.play && !s.book?.includes(o.play)) return "Learn it in Ideas first";
   if (openingCost(s, id) > s.cash) return "Not enough cash"; if (id === "only" && !onlyChain(s, p)) return "No store chain sells it yet"; return null;
 }
 const places = (s: S, p: Product) => s.web > 0 || s.listings.some((l) => l.product === p.id) || s.shops.some((h) => h.ready <= s.day && h.products.includes(p.id));
 /** Stops the clock when a product is made, on sale somewhere and has not met its customers yet. */
 export function checkOpening(s: S) { if (s.opening) return; const p = s.products.find((x) => x.active && x.dev <= 0 && (x.launched === null ? x.stock > 0 : !!x.again) && places(s, x)); if (p) s.opening = p.id; }
 
+const best0 = (r: Reaction[]) => r.reduce((a, x) => (x.score > a.score ? x : a)).seg;
 export function openProduct(s: S, how: string, guess: number | null = null): string | null {
   const p = s.products.find((x) => x.id === s.opening); if (!p) { s.opening = null; return "Nothing to launch"; }
-  const no = openingSays(s, p, how); if (no) return no;
+  const no = openingSays(s, p, how); if (no) return no; if (how === "bet" && guess === null) return "Choose the group first"; endPush(p);
   const b = s.brands.find((x) => x.id === p.brandId)!, ind = cat(p.cat).industry, list = s.wishes?.[ind], first = p.launched === null;
   const r = reactions(s, p, b), h = r.map((x) => x.heart), pts = points(h), cost = openingCost(s, how);
   if (cost) { s.cash -= cost; s.month.books.marketing += cost; }
   // People who like what they see tell others; the opening decides how many see it.
   const by = REACH[s.stage]; for (const c of s.cities) r.forEach((x) => { const base = [0, .003, .012, .03][x.heart], push = how === "party" && p.targets.includes(x.seg) ? by * [0, .5, 1, 1.35][x.heart] : how === "samples" ? by * [.05, .3, .55, .75][x.heart] : 0; p.know[c][x.seg] = clamp(p.know[c][x.seg] + (base + push) * (1 - p.know[c][x.seg])); });
+  if (PUSH_IDEAS[how]) s.ideas! -= PUSH_IDEAS[how];
+  if (how === "trade") p.push = { kind: "trade", until: s.day + 60, segs: p.targets.length ? [...p.targets] : [best0(r)] };
+  if (how === "bet" && r[guess!].heart > 1) { p.push = { kind: "bet", until: s.day + 360, segs: [guess!] }; for (const c of s.cities) p.know[c][guess!] += .3 * (1 - p.know[c][guess!]); }
+  if (how === "limited") { if (pts >= 10) { p.push = { kind: "limited", until: s.day + 60, segs: r.filter((x) => x.heart > 1).map((x) => x.seg), was: p.price }; p.price = Math.round(p.price * 125) / 100; } else b.rep = clamp(b.rep - 4, 0, 100); }
   let cash = 0;
   if (how === "preorder") { if (pts >= 10) { cash = preorderCash(s); p.owed = cash / p.price; s.cash += cash; s.month.books.sales += cash; addTo(s.month.byProduct, p.id, cash); addTo(s.month.byChannel, "Pre-orders", cash); } else b.rep = clamp(b.rep - 6, 0, 100); }
   if (how === "only") { const c = onlyChain(s, p)!; cash = onlyCash(s); s.cash += cash; s.month.books.licences += cash; p.only = { chain: c.id, until: s.day + 90 }; }

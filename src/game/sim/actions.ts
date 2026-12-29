@@ -5,7 +5,7 @@ import { PROJECT_DAYS, devCost, devDays, extraSlots, redesignCost, studyCost, ch
 import { locked } from "./growth";
 import { faceCost } from "./faces";
 import { faceSays, putFace } from "./playbook";
-import { checkOpening } from "./launch";
+import { checkOpening, endPush } from "./launch";
 
 export type Done = string | null;
 const NO_MONEY = "Not enough cash";
@@ -41,7 +41,7 @@ export function createProduct(s: S, d: Draft): Done {
   if (!d.name.trim()) return "Give the product a name";
   if (s.products.filter((p) => p.active).length >= productLimit(s)) return s.stage < 2 ? "Your company is too small for another product. Grow first." : "Your headquarters cannot run more products. Upgrade it.";
   const no = locked(s, "tier:" + tierOf(d.cat)) ?? makerSays(s, d.made) ?? extrasSay(s, d.cat, d.extras); if (no) return no;
-  if (!d.made) return "Choose who makes it";
+  if (!d.made) return "Choose who makes it"; if (d.made.kind === "supplier" && d.made.id === "works") return "That workshop works for another brand";
   if (d.made.kind === "factory") { const l = lineOf(s, d.made.line); if (!l || l.line.job) return "That production line is taken"; }
   const nf = faceSays(s, d.face); if (nf) return nf; const days = devDays(s, d.cat, d.effort, d.extras.length); const fee = d.face ? faceCost(s) : 0, dev = devCost(s, d.cat, d.effort, d.extras.length);
   if (s.cash < fee + dev) return NO_MONEY; spend(s, dev, "research"); if (fee) spend(s, fee, "marketing"); const { face, ...rest } = d;
@@ -57,17 +57,17 @@ export function createProduct(s: S, d: Draft): Done {
 export function redesign(s: S, id: string, o: { design: number[]; material: number; targets: number[]; style: string; extras: string[]; model?: number; face?: string }): Done {
   const p = s.products.find((x) => x.id === id)!; const no = extrasSay(s, p.cat, o.extras); if (no) return no;
   const face = o.face && o.face !== p.face?.id ? o.face : undefined, nf = faceSays(s, face); if (nf) return nf; const fee = face ? faceCost(s) : 0; if (s.cash < fee + redesignCost(s)) return NO_MONEY;
-  spend(s, redesignCost(s), "research"); if (fee) spend(s, fee, "marketing"); const { face: _, ...rest } = o; Object.assign(p, rest); if (face) putFace(s, p, face); p.version++; p.fresh = 1; p.copied = undefined; if (p.launched !== null) p.again = true;
+  spend(s, redesignCost(s), "research"); endPush(p); if (fee) spend(s, fee, "marketing"); const { face: _, ...rest } = o; Object.assign(p, rest); if (face) putFace(s, p, face); p.version++; p.fresh = 1; p.copied = undefined; if (p.launched !== null) p.again = true;
   say(s, "good", `${p.name} version ${p.version} is out.`);
   return null;
 }
-export function setPrice(s: S, id: string, price: number): Done { if (s.products.find((x) => x.id === id)!.sale) return "Not during the sale"; s.products.find((x) => x.id === id)!.price = Math.max(.1, price); return null; }
+export function setPrice(s: S, id: string, price: number): Done { if (s.products.find((x) => x.id === id)!.sale) return "Not during the sale"; if (s.products.find((x) => x.id === id)!.push?.was !== undefined) return "Not during the limited edition"; s.products.find((x) => x.id === id)!.price = Math.max(.1, price); return null; }
 export function setCover(s: S, id: string, days: number): Done { s.products.find((x) => x.id === id)!.cover = days; return null; }
 function freeLine(s: S, productId: string) { for (const f of s.buildings) for (const l of f.lines) if (l.job?.kind === "product" && l.job.id === productId) l.job = null; }
 export function setMaker(s: S, id: string, made: MadeBy): Done {
   const p = s.products.find((x) => x.id === id)!;
   if (made?.kind === "factory") { const l = lineOf(s, made.line); if (!l) return "No such line"; if (l.line.job) return "That production line is taken"; }
-  const no = makerSays(s, made); if (no) return no;
+  const no = made?.kind === "supplier" && made.id === "works" ? (p.works ? null : "That workshop works for another brand") : makerSays(s, made); if (no) return no;
   freeLine(s, id); p.made = made;
   if (made?.kind === "factory") lineOf(s, made.line)!.line.job = { kind: "product", id };
   return null;
@@ -240,7 +240,7 @@ export function startCampaign(s: S, o: { city: CityId; brandId: string; productI
   if (s.cash < o.perDay * 7) return "You need at least a week of budget in cash";
   if (s.campaigns.length >= 12) return "Twelve campaigns at once is plenty";
   const p = s.products.find((x) => x.id === o.productId); const b = s.brands.find((x) => x.id === o.brandId)!;
-  s.campaigns.push({ id: nid(s, "c"), name: p ? p.name : b.name, ...o, groups: [...o.groups], daysLeft: o.days, spent: 0, won: 0 });
+  s.campaigns.push({ id: nid(s, "c"), name: p ? p.name : b.name, ...o, groups: [...o.groups], daysLeft: o.days, spent: 0, won: 0, begun: s.day });
   return null;
 }
 export function stopCampaign(s: S, id: string): Done { s.campaigns = s.campaigns.filter((c) => c.id !== id); return null; }

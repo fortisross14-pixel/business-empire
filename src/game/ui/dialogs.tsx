@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { BRAND_COLORS, BRAND_MARKS, COLOR_NAMES, SECOND_COLORS, secondFor, CATEGORIES, FACTORY, PARK, POSITIONS, ROLES, SEGS, TRAITS, type BrandMark, type ParkKind, type Role } from "../sim/data";
+import { BRAND_COLORS, BRAND_MARKS, COLOR_NAMES, SECOND_COLORS, secondFor, CATEGORIES, FACTORY, PARK, POSITIONS, ROLES, SEGS, TRAITS, type BrandMark, type ParkKind, type Role, cat, rivalSecond } from "../sim/data";
 import { SEARCH_COST, build, buildDays, createBrand, hire, redress, rename, search } from "../sim/actions";
 import { CHAPTERS, GOALS, rewardOf } from "../sim/goals";
 import { STAGES, locked } from "../sim/growth";
 import { companyValue, person } from "../sim/rules";
 import type { S } from "../sim/state";
+import { PARTS, offerOf, partsSay, shopsOf, takeCost, takeNow, takeover } from "../sim/playbook";
 import { EVENT_PIC, parkShot, personShot, placeShot, productShot, shopShot } from "../render/thumbs";
 import { lookKey } from "../render/logo";
 import { G, act, choose, closeCase, leave, openCase, saveNow, set, setting, takeOver, useG } from "../store";
@@ -15,7 +16,7 @@ import { Board, Report, seasonName } from "./board";
 import { contact } from "../sim/contacts";
 import { toFile } from "../save";
 import { sfx } from "../sfx";
-import { Btn, Choice, Dialog, Field, Icon, Mark, Pic, Stars, companyLook, dateOf, money } from "./kit";
+import { Btn, Choice, Dialog, Field, Icon, Mark, Pic, Stars, Stat, companyLook, dateOf, money, price } from "./kit";
 
 const close = () => set({ dialog: null });
 export function Dialogs() {
@@ -31,8 +32,18 @@ export function Dialogs() {
   if (s.board === "plan" && s.season) return <Board s={s} />;
   if (!d) return null;
   switch (d.kind) {
+    case "takeover": return <Takeover s={s} id={d.id} />;
     case "brand": return <BrandDialog s={s} id={d.id} />; case "build": return <Build s={s} plot={d.plot} only={d.only} />; case "hire": return <Hire s={s} role={d.role} factory={d.factory} />; case "product": return <ProductWizard key={d.id ?? "new"} s={s} line={d.line} edit={d.id} />; case "goals": return <Goals s={s} />; case "news": return <News s={s} />; case "menu": return <Menu />; case "brief": return <Brief s={s} />; case "rename": return <Rename id={d.id} name={d.name} />;
   } return null;
+}
+
+/** Buying a rival: what comes along, and how to pay. */
+function Takeover({ s, id }: { s: S; id: string }) {
+  const [parts, setParts] = useState(false); const r = s.rivals.find((x) => x.id === id); if (!r) return null; const cost = takeCost(s, id), now = takeNow(s, id), p = offerOf(s, r), n = shopsOf(s, id), wait = partsSay(s); const pay = parts ? now : cost, rest = cost - now;
+  return <Dialog title={`Buy ${r.name}?`} sub="It stops being a rival. A newcomer takes its place after a while." wide={720} onClose={close} foot={<><span className="grow note">{s.cash < pay ? `You have ${money(s.cash)}` : `${money(s.cash - pay)} left afterwards`}</span><Btn onClick={close}>Not now</Btn><Btn kind="main" disabled={s.cash < pay || (parts && !!wait)} onClick={() => { if (act((x) => takeover(x, id, parts), "good")) close(); }}>Buy for {money(pay)}{parts ? " now" : ""}</Btn></>}>
+    <div className="cols" style={{ gridTemplateColumns: "170px 1fr", gap: 22, alignItems: "center" }}><Pic id={"offer" + p.cat + lookKey({ name: r.name, color: r.color, second: rivalSecond(r), mark: "square" })} make={() => productShot(p.cat, { name: r.name, color: r.color, second: rivalSecond(r), mark: "square" }, p)} w={170} h={130} />
+      <div className="stack" style={{ gap: 14 }}><div className="stats"><Stat k="Best seller" v={cat(p.cat).name} sub={`Quality ${Math.round(p.quality)}`} /><Stat k="Shops" v={n || "None"} /><Stat k="Workshop" v={`${price(p.unitCost)} each`} sub="Keeps making it" /></div>
+        <Field label="How do you pay?"><div className="cols c2" style={{ gap: 10 }}><button type="button" className={`pick ${parts ? "" : "on"}`} aria-pressed={!parts} onClick={() => { sfx("click"); setParts(false); }}><span><strong>{money(cost)} at once</strong><small>And nothing more</small></span></button><button type="button" className={`pick ${parts ? "on" : ""}`} aria-pressed={parts} disabled={!!wait} onClick={() => { sfx("click"); setParts(true); }}><span><strong>{money(now)} now</strong><small>{wait ?? `Then about ${money(rest / 36 + rest * PARTS.rate / 12)} a month for three years`}</small></span></button></div></Field></div></div></Dialog>;
 }
 
 const Colors = ({ list, v, on, off }: { list: string[]; v: string; on: (c: string) => void; off?: string }) => <div className="swatches">{list.map((c) => <button type="button" key={c} aria-label={COLOR_NAMES[c] ?? c} title={COLOR_NAMES[c]} aria-pressed={c === v} disabled={c === off} className={c === v ? "on" : ""} style={{ background: c }} onClick={() => on(c)} />)}</div>;

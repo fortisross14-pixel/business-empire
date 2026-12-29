@@ -45,7 +45,7 @@ A business case is its own short session with its own task, so cases have no boa
 | Resource | Kind | Comes from | Goes to |
 |---|---|---|---|
 | **Cash** | soft | sales, contracts, name lending, loans, backers | goods, development, openings, ads, shops, factories, people, famous names, shelf deals, buying rivals |
-| **Ideas** | scarce | a right guess, a launch many groups love, a kept plan, a rival you were ready for | plays (once each); test groups and rival teardowns (again and again) |
+| **Ideas** | scarce | a right guess, a launch many groups love, a kept plan, the first rival you stop each season | plays (once each); openings of new versions, test groups and rival teardowns (again and again) |
 | **Known wishes** | scarce, goes stale | launches, customer studies, test groups | used up by designing for them; groups move on to something new |
 | **Reputation** | slow | quality that customers experience, flagships | lending your name, sales, failed pre-orders; opens stores and talent |
 | **Know-how** | slow | making things, research, teardowns | opens specials; costs cash and lab time |
@@ -76,7 +76,7 @@ Rivals no longer improve by themselves. Each season they **announce moves aimed 
 |---|---|---|
 | Copy | your best product | bring out a new version |
 | Shelf war | your best store chain | a shelf deal, or pay the chain to stay |
-| Ad attack | the group that buys most from you | have a campaign for that group running |
+| Ad attack | the group that buys most from you | start a new campaign for that group alone, still running that day |
 | Price war | your main category | take part with a lower price, or sit it out |
 
 One move in a start-up's season, up to three for a group. Bought rivals are replaced by a newcomer who aims at the customers you serve worst.
@@ -111,11 +111,11 @@ Reasons to come back that are part of the game, with no daily gifts and nothing 
 
 | Risk | Answer |
 |---|---|
-| New versions as upkeep | A new version now answers a wish or beats a copy. Ageing stays, but slower, and a club stops it for one group |
+| New versions as upkeep | A new version now answers a wish or beats a copy, and has four ways to open. Ageing stays, but slower, and a club stops it for one group |
 | Rivals' quality creeping up | Removed from long games |
 | Goals paying cash | Removed from long games; plans replace them |
 | Wishes that change for ever | Only one group a season moves on, and it is announced. *Watch this one* |
-| Ideas once the playbook is full | Test groups and teardowns keep using them. *Watch this one:* a simulated rich company that never uses them piles ideas up |
+| Ideas once the playbook is full | Every new version can use one or two on launch day; test groups and teardowns too. Measured after version 16: 3 left over after five years |
 | **Stars once every contact is bought** | **Accepted.** They become a record. Adding things to buy only to use up stars would be a treadmill |
 | **Cash very late** | Takeovers absorb it, but a company that has bought most rivals has little left to buy. That is the moment to hand it over |
 
@@ -182,7 +182,7 @@ The first part of this file is a design. This is the check that the built game d
 | Is there one best season reward? | No. Each of the seven was the best one in 13 to 29% of the cases where it was offered |
 | Can the plans be kept? | Sales, places, groups, profit: about half the time by a player who works on them. Market share: a third |
 
-## What does not work yet
+## What did not work (repaired in version 16, see below)
 
 | Finding | Measured | Suggested repair |
 |---|---|---|
@@ -191,3 +191,41 @@ The first part of this file is a design. This is the check that the built game d
 | **3. On a new version the opening hardly matters** | Party or samples: 3 to 5% more sales. From the second year most launches are new versions | Openings of their own for a new version |
 | **4. Buying a rival almost never happens** | 2 purchases in 40 companies in five years. They have about $640k in cash then; the cheapest rivals cost about $2M | Small rivals for sale earlier, or paying in parts |
 | **5. Two plans are too hard** | "Launch something many groups like" 21%, "lift the reputation" 14% | Lower goals |
+
+# The five repairs (version 16)
+
+| Repair | Rule now |
+|---|---|
+| **Ideas** | Only the first rival stopped in a season brings one. A missed plan only does so when it was at least two thirds done. New versions spend them |
+| **Ad attack** | Only a campaign counts that was started after the warning, for that group alone |
+| **New versions** | Four openings: *just swap it* (free), *old for new* (cash; target groups buy more for 60 days), *bet on one group* (1 idea; that group for a year, lost if it does not like it), *limited edition* (2 ideas; 25% more expensive for 60 days, a weak launch costs reputation) |
+| **Buying a rival** | Costs about half as much, can be paid in parts (40% now, the rest over three years at 7%, one at a time). Its best seller, its shelves and its workshop come along |
+| **Plans** | "Launch something N groups like" starts from the company's own last launches (3 to 6). "Reputation" asks for most of what the brand is heading for, and is only offered when it is rising |
+
+## Measured again
+
+Same kinds of simulated players and seeds, 40 companies over five years unless noted.
+
+| Question | Before | After |
+|---|---|---|
+| Ideas left after five years (median) | 26 | 3 |
+| Ideas earned in five years | about 47 | about 36 |
+| Ad attacks stopped by a player who ignores rivals | 88% | 0% |
+| Ad attacks stopped by a player who watches them | 96% | 88% |
+| New version, best opening against just swapping it (sales in 90 days) | +3 to 5% | +15 to 17% |
+| Companies that buy a rival | 2 purchases | 31 purchases in 23 companies, first one around day 1290 |
+| "Launch something N groups like" kept (steady, three years, 50 companies) | 21% | 59% |
+| "Reputation" kept (same) | 14% | 36% |
+| Last stage reached, listening player | 19 of 40 | 22 of 40 |
+| Last stage reached, player who repeats | 0 of 40 | 0 of 40 |
+| Companies that go broke, listening player | 1 to 3 of 40 | 4 of 40 |
+
+- **New versions:** a limited edition is best when people already like the product (+17%), old for new when they do not (+15%). There a limited edition brings nothing and costs reputation.
+- **Buying a rival:** compared with the same company not buying (16 cases), it earned about $40,000 to $90,000 more a month a year later, for a price of about $1M. None went broke through it.
+- The player used for the "after" numbers also works on the "groups like" plan, so part of that gain comes from better play.
+
+## Still to watch
+
+- **Reputation plan:** the weakest one. A player who does nothing special keeps it more often (60%) than one who takes risks (37%).
+- **Aiming higher** on profit and market share is rarely kept (12 to 15%).
+- Whether it is fun: simulated players cannot say.

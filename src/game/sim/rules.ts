@@ -1,8 +1,8 @@
 // Numbers derived from the state: quality, costs, capacity, limits, company value, campaign estimates.
-import { EFFORT, PLAIN, TIER, shapeCost, tierOf, usualPrice, type Shape, FACTORY, HOUSE_STORAGE, HQ_CHIEFS, HQ_PRODUCTS, LAB_SPEED, MATERIALS, MEDIA, SEGS, STUDIO_POWER, SUPPLIERS, WAREHOUSE_STORAGE, WEB, SHOPS, PARK, cat, cityGroup, industryOf, lotRent, medium, type CityId } from "./data";
+import { EFFORT, PLAIN, TIER, shapeCost, tierOf, usualPrice, type Shape, FACTORY, HOUSE_STORAGE, HQ_CHIEFS, HQ_PRODUCTS, LAB_SPEED, MATERIALS, MEDIA, SEGS, STUDIO_POWER, supplierOf, WAREHOUSE_STORAGE, WEB, SHOPS, PARK, cat, cityGroup, industryOf, lotRent, medium, type CityId } from "./data";
 import { SMALL } from "./growth";
 import { clubCost } from "./playbook";
-import { clamp, profitOf, type Building, type Line, type MadeBy, type Person, type Product, type S } from "./state";
+import { clamp, profitOf, type Brand, type Building, type Line, type MadeBy, type Person, type Product, type S } from "./state";
 
 export const person = (s: S, id: string | null | undefined): Person | undefined => (id ? s.people.find((p) => p.id === id) : undefined);
 export const chief = (s: S, r: "cfo" | "cmo" | "coo" | "cto") => person(s, s.chiefs[r]);
@@ -24,7 +24,7 @@ export function qualityParts(s: S, o: Spec): QualityPart[] {
   const know: QualityPart = { name: "Know-how", pts: Math.round(s.knowhow[o.cat] * .12), max: 12, hint: "Research, and time spent making it" };
   const e = EFFORT[o.effort ?? 1]; const dev: QualityPart[] = e.quality ? [{ name: "Development", pts: e.quality, max: 6, hint: e.name }] : [];
   if (o.made?.kind === "supplier") {
-    const sup = SUPPLIERS.find((x) => x.id === (o.made as any).id)!;
+    const sup = supplierOf((o.made as any).id);
     return [{ name: sup.name, pts: sup.quality, max: 60, hint: "Fixed by the supplier" }, ...dev];
   }
   const f = madeByFactory(s, o);
@@ -41,7 +41,7 @@ export const qualityOf = (s: S, o: Spec) => clamp(qualityParts(s, o).reduce((a, 
 export function unitCostOf(s: S, o: Spec): number {
   const base = cat(o.cat).cost * shapeCost(shaped(o));
   const mood = s.costs.until > s.day ? s.costs.mult : 1;
-  if (o.made?.kind === "supplier") return base * SUPPLIERS.find((x) => x.id === (o.made as any).id)!.cost * mood;
+  if (o.made?.kind === "supplier") return base * supplierOf((o.made as any).id).cost * mood;
   const f = madeByFactory(s, o);
   if (!f) return base * MATERIALS[o.material].cost;
   const d = person(s, f.director);
@@ -53,7 +53,7 @@ export function lineOutput(s: S, f: Building): number {
   return FACTORY[f.level].out * (d ? .78 + d.drive * .1 : .5) * (d?.trait === "pacesetter" ? 1.15 : 1) * (d?.trait === "perfectionist" ? .9 : 1);
 }
 export function unitsPerDay(s: S, o: { made: MadeBy; cat: string; format?: number }): number {
-  if (o.made?.kind === "supplier") return SUPPLIERS.find((x) => x.id === (o.made as any).id)!.out / usual(o);
+  if (o.made?.kind === "supplier") return supplierOf((o.made as any).id).out / usual(o);
   const f = madeByFactory(s, o);
   return f && ready(s, f) ? lineOutput(s, f) / usual(o) : 0;
 }
@@ -149,3 +149,11 @@ export function forecast(s: S, o: Push, days: number): { people: number; byGroup
 }
 export const FORGET = .0022;
 export const mediaFor = (groups: number[]) => [...MEDIA].map((m) => ({ m, score: groups.reduce((a, g) => a + m.aff[g], 0) / Math.max(1, groups.length) * m.precise ** .5 / m.cost })).sort((a, b) => b.score - a.score);
+/** Where a brand's reputation is heading: what its customers experience, flagships, empty shelves, lent names. */
+export function repGoal(s: S, b: Brand): number | null {
+  const prods = s.products.filter((p) => p.brandId === b.id && p.active && p.launched !== null); if (!prods.length) return null;
+  const w = prods.map((p) => avgWanted(p) * p.price + 1), ws = w.reduce((a, x) => a + x, 0), q = prods.reduce((a, p, i) => a + p.quality * w[i], 0) / ws;
+  const empty = prods.filter((p) => p.days.slice(-7).reduce((a, d) => a + d.lost, 0) > p.days.slice(-7).reduce((a, d) => a + d.u, 0) * .3).length;
+  const flag = Math.min(18, s.shops.filter((h) => h.brandId === b.id && h.ready <= s.day && h.format === 2).length * 9), drain = s.licences.filter((x) => x.brandId === b.id).reduce((a, x) => a + x.drain, 0);
+  return clamp(q * 1.02 + flag - empty * 6 - drain, 0, 100);
+}

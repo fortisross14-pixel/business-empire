@@ -91,7 +91,7 @@ export const cat = (id: string) => CATEGORIES.find((c) => c.id === id)!;
 /** Three sizes of the same thing. price and cost are compared with the regular one. */
 export interface Format { name: Record<IndustryId, string>; price: number; cost: number; fit: number[] }
 export const FORMATS: Format[] = [
-  { name: { beauty: "Travel size", toys: "Mini", food: "Single", fashion: "Basic cut", tech: "Lite" }, price: .6, cost: .64, fit: [.24, .08, .1, -.25, -.12, -.12, .16, 0] },
+  { name: { beauty: "Travel size", toys: "Mini", food: "Single pack", fashion: "Basic cut", tech: "Lite" }, price: .6, cost: .64, fit: [.24, .08, .1, -.25, -.12, -.12, .16, 0] },
   { name: { beauty: "Regular", toys: "Regular", food: "Regular", fashion: "Regular", tech: "Standard" }, price: 1, cost: 1, fit: [0, 0, 0, 0, 0, 0, 0, 0] },
   { name: { beauty: "Family size", toys: "Deluxe", food: "Family pack", fashion: "Tailored", tech: "Pro" }, price: 1.5, cost: 1.4, fit: [-.22, -.04, .04, .24, .12, .16, -.08, -.06] },
 ];
@@ -251,6 +251,9 @@ export const SUPPLIERS: Supplier[] = [
   { id: "makewell", name: "Makewell & Sons", line: "Decent, dependable", quality: 42, cost: 1.62, out: 10_000 },
   { id: "atelier9", name: "Atelier Nine", line: "Fine work, small runs", quality: 60, cost: 2.15, out: 5_000 },
 ];
+/** The workshop that comes along with a bought rival. It only works for that product. */
+export const WORKS: Supplier = { id: "works", name: "The old workshop", line: "Came with the brand, works only for it", quality: 54, cost: 1.15, out: 10_000 };
+export const supplierOf = (id: string) => (id === WORKS.id ? WORKS : SUPPLIERS.find((x) => x.id === id)!);
 
 export type ParkKind = "hq" | "factory" | "warehouse" | "lab" | "studio";
 export interface ParkLevel { name: string; cost: number; upkeep: number; gives: string }

@@ -1,13 +1,13 @@
 import { CATEGORIES, FACTORY, INDUSTRIES, SEGS, SHOPS, MATERIALS, cat, city, chain, cityGroup, industryOf, lotRent, parseLot, position } from "./data";
 import { addTo, clamp, DAYS, emptyMonth, nid, pick, profitOf, rand, refreshCandidates, say, type Deal, type S } from "./state";
 import { dayDemand, freightRate } from "./market";
-import { FORGET, avgWanted, chief, companyValue, labSpeed, lineOf, lineOutput, monthlyCosts, person, pushPerDay, qualityOf, ready, stockGoal, storageCap, storageUsed, unitCostOf, unitsPerDay, usual } from "./rules";
+import { FORGET, avgWanted, chief, companyValue, labSpeed, lineOf, lineOutput, monthlyCosts, person, pushPerDay, qualityOf, ready, repGoal, stockGoal, storageCap, storageUsed, unitCostOf, unitsPerDay, usual } from "./rules";
 import { maybeEvent } from "./events";
 import { checkGoals } from "./goals";
 import { checkStage, locked, STAGES } from "./growth";
 import { PROMISES } from "./starts";
 import { checkCase } from "./cases";
-import { checkOpening } from "./launch";
+import { checkOpening, endPush } from "./launch";
 import { royaltyOf } from "./playbook";
 import { seasonDay } from "./season";
 import { faceOf } from "./faces";
@@ -39,6 +39,7 @@ export function tick(s: S) {
     }
     // Goods people have already paid for leave the shelf first.
     if (p.owed) { const n = Math.min(p.owed, p.stock), c = n * p.unitCost; p.stock -= n; p.owed = p.owed - n < .5 ? 0 : p.owed - n; bk.cogs += c; bk.stock -= c; bk.units += n; p.sold += n; }
+    if (p.push && s.day >= p.push.until) { if (p.push.kind === "limited") say(s, "info", `The limited edition of ${p.name} is over. It has its old price again.`); endPush(p); }
     if (p.sale && s.day >= p.sale.until) { p.price = p.sale.was; p.sale = undefined; }
     if (p.only && s.day >= p.only.until) { say(s, "info", `Every chain can sell ${p.name} now.`); p.only = undefined; }
     if (p.face && s.day >= p.face.until) { say(s, "info", `The year with ${faceOf(p.face.id)?.name ?? "the famous name"} on ${p.name} is over.`); p.face = undefined; }
@@ -97,15 +98,7 @@ export function tick(s: S) {
       const k = b.know[cid][g]; b.know[cid][g] = clamp(k + lift * (1 - k) - k * FORGET * .7);
     }
     // Reputation drifts towards what customers experience.
-    const prods = s.products.filter((p) => p.brandId === b.id && p.active && p.launched !== null);
-    const w = prods.map((p) => avgWanted(p) * p.price + 1); const ws = w.reduce((a, x) => a + x, 0);
-    if (prods.length) {
-      const q = prods.reduce((a, p, i) => a + p.quality * w[i], 0) / ws;
-      const empty = prods.filter((p) => p.days.slice(-7).reduce((a, d) => a + d.lost, 0) > p.days.slice(-7).reduce((a, d) => a + d.u, 0) * .3).length;
-      const flag = Math.min(18, shops.filter((h) => h.format === 2).length * 9);
-      const drain = s.licences.filter((x) => x.brandId === b.id).reduce((a, x) => a + x.drain, 0);
-      b.rep += (clamp(q * 1.02 + flag - empty * 6 - drain, 0, 100) - b.rep) * .006;
-    }
+    const goal = repGoal(s, b); if (goal !== null) b.rep += (goal - b.rep) * .006;
   }
   for (const p of s.products) if (p.active) for (const cid of s.cities) p.know[cid] = p.know[cid].map((k, g) => (s.brands.find((b) => b.id === p.brandId)?.club === g ? k : k * (1 - FORGET)));
 
