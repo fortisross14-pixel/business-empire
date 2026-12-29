@@ -5,6 +5,7 @@ import { CASES, OPENS, caseOpen } from "../src/game/sim/cases";
 import { CATEGORIES, EXTRAS, FORMATS, INDUSTRIES, PLAIN, STYLES, shapeFit, usualPrice } from "../src/game/sim/data";
 import { dayDemand, funnel } from "../src/game/sim/market";
 import { devCost, devDays, productLimit, qualityOf } from "../src/game/sim/rules";
+import { resolveEvent } from "../src/game/sim/events";
 import { newGame, profitOf, type S } from "../src/game/sim/state";
 import { tick } from "../src/game/sim/tick";
 import { SOLVE, grow, make, play, start, type Way } from "./players";
@@ -20,6 +21,16 @@ describe("business cases", () => {
   });
   test("the first two are open, and enough can be opened to reach both long games", () => { const done: Record<string, number> = {}; expect(CASES.map((_, i) => caseOpen(done, i))).toEqual([true, true, false, false, false, false]); for (const c of CASES) { expect(caseOpen(done, CASES.indexOf(c))).toBe(true); done[c.id] = 1; } expect(Math.max(...Object.values(OPENS))).toBeLessThanOrEqual(CASES.length); });
   test("the same case is always the same", () => { for (const c of CASES) expect(JSON.stringify(c.make())).toBe(JSON.stringify(c.make())); });
+});
+
+describe("lessons", () => {
+  // What the guide tells a new player to do, then only what the yellow card asks for: one campaign after the other.
+  const ads = (s: S, targets: number[], medium: string, message: number, perDay: number) => { if (!s.campaigns.length && s.cash > perDay * 60) A.startCampaign(s, { city: "aurelia", brandId: s.brands[0].id, productId: s.products[0].id, groups: targets, medium: medium as "social", message, perDay, days: 60 }); if (s.event) resolveEvent(s, 0); };
+  test("first batch: following the lesson solves the case with a star to spare", () => {
+    const s = CASES[0].make(); A.createBrand(s, { name: "Nine", color: "#e8912d", mark: "circle", position: "everyday" }); expect(make(s, { ...COOKIES, targets: [3] }, "cookies")).toBeNull(); expect(A.toggleListing(s, "bazaar", s.products[0].id, "aurelia")).toBeNull();
+    play(s, 280, (x) => { if (x.products[0].launched !== null) ads(x, [3], "social", 1, 150); }); expect(s.won).toBeGreaterThanOrEqual(2);
+  });
+  test("the cream: following the lesson solves the case", () => { const s = CASES[1].make(); A.toggleListing(s, "valuemart", s.products[0].id, "aurelia"); play(s, 310, (x) => ads(x, [2, 5], "press", 0, 1300)); expect(s.won).toBeGreaterThanOrEqual(1); });
 });
 
 describe("entrepreneur", () => {

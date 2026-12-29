@@ -1,0 +1,2572 @@
+{
+ "columns": 10,
+ "rows": 5,
+ "background": "#7FD6CF",
+ "brand": "#FF00B4",
+ "sheets": [
+  {
+   "file": "products-1",
+   "title": "Products 1",
+   "what": "face cleanser, moisturizer, sunscreen, face serum, shampoo, face masks, lipstick, perfume, plush toy and board game",
+   "type": "product",
+   "cells": [
+    {
+     "id": "cleanser-1",
+     "kind": "cleanser",
+     "name": "Foaming wash",
+     "draw": "white pump bottle, a little foam on top"
+    },
+    {
+     "id": "cleanser-2",
+     "kind": "cleanser",
+     "name": "Cream cleanser",
+     "draw": "soft standing squeeze tube"
+    },
+    {
+     "id": "cleanser-3",
+     "kind": "cleanser",
+     "name": "Cleansing oil",
+     "draw": "clear bottle with golden oil"
+    },
+    {
+     "id": "cleanser-4",
+     "kind": "cleanser",
+     "name": "Micellar water",
+     "draw": "tall clear bottle with flip cap"
+    },
+    {
+     "id": "cleanser-5",
+     "kind": "cleanser",
+     "name": "Clay scrub",
+     "draw": "open low jar with grey clay"
+    },
+    {
+     "id": "moisturizer-1",
+     "kind": "moisturizer",
+     "name": "Day cream",
+     "draw": "low white jar, lid beside it, swirl of cream"
+    },
+    {
+     "id": "moisturizer-2",
+     "kind": "moisturizer",
+     "name": "Night cream",
+     "draw": "heavy dark blue glass jar with silver lid"
+    },
+    {
+     "id": "moisturizer-3",
+     "kind": "moisturizer",
+     "name": "Gel cream",
+     "draw": "frosted glass jar with clear gel"
+    },
+    {
+     "id": "moisturizer-4",
+     "kind": "moisturizer",
+     "name": "Body lotion",
+     "draw": "large white pump bottle"
+    },
+    {
+     "id": "moisturizer-5",
+     "kind": "moisturizer",
+     "name": "Hand cream",
+     "draw": "small metal tube with screw cap"
+    },
+    {
+     "id": "sunscreen-1",
+     "kind": "sunscreen",
+     "name": "Sun milk",
+     "draw": "flat yellow bottle with flip cap"
+    },
+    {
+     "id": "sunscreen-2",
+     "kind": "sunscreen",
+     "name": "Sun spray",
+     "draw": "yellow bottle with trigger spray"
+    },
+    {
+     "id": "sunscreen-3",
+     "kind": "sunscreen",
+     "name": "Sun stick",
+     "draw": "chunky twist-up stick"
+    },
+    {
+     "id": "sunscreen-4",
+     "kind": "sunscreen",
+     "name": "Kids' sun cream",
+     "draw": "round yellow tube with a cap shaped like a sun"
+    },
+    {
+     "id": "sunscreen-5",
+     "kind": "sunscreen",
+     "name": "Tinted sun fluid",
+     "draw": "slim small beige bottle"
+    },
+    {
+     "id": "serum-1",
+     "kind": "serum",
+     "name": "Vitamin serum",
+     "draw": "amber glass dropper bottle"
+    },
+    {
+     "id": "serum-2",
+     "kind": "serum",
+     "name": "Hydrating serum",
+     "draw": "clear glass dropper bottle, drop on the pipette"
+    },
+    {
+     "id": "serum-3",
+     "kind": "serum",
+     "name": "Firming ampoules",
+     "draw": "open box with five small glass ampoules"
+    },
+    {
+     "id": "serum-4",
+     "kind": "serum",
+     "name": "Eye serum",
+     "draw": "slim silver roll-on tube"
+    },
+    {
+     "id": "serum-5",
+     "kind": "serum",
+     "name": "Night oil",
+     "draw": "dark brown dropper bottle"
+    },
+    {
+     "id": "shampoo-1",
+     "kind": "shampoo",
+     "name": "Everyday shampoo",
+     "draw": "rounded flip-top bottle"
+    },
+    {
+     "id": "shampoo-2",
+     "kind": "shampoo",
+     "name": "Shampoo bar",
+     "draw": "round solid bar in an open metal tin"
+    },
+    {
+     "id": "shampoo-3",
+     "kind": "shampoo",
+     "name": "Repair shampoo",
+     "draw": "two matching tall bottles side by side"
+    },
+    {
+     "id": "shampoo-4",
+     "kind": "shampoo",
+     "name": "Herbal shampoo",
+     "draw": "brown bottle with a sprig of rosemary"
+    },
+    {
+     "id": "shampoo-5",
+     "kind": "shampoo",
+     "name": "Dry shampoo",
+     "draw": "slim spray can"
+    },
+    {
+     "id": "facemask-1",
+     "kind": "facemask",
+     "name": "Sheet mask",
+     "draw": "flat sachet with a white face-shaped mask in front"
+    },
+    {
+     "id": "facemask-2",
+     "kind": "facemask",
+     "name": "Clay mask",
+     "draw": "jar of grey clay with a flat brush"
+    },
+    {
+     "id": "facemask-3",
+     "kind": "facemask",
+     "name": "Sleeping mask",
+     "draw": "round pot with a small spatula"
+    },
+    {
+     "id": "facemask-4",
+     "kind": "facemask",
+     "name": "Eye patches",
+     "draw": "open jar with golden half-moon patches"
+    },
+    {
+     "id": "facemask-5",
+     "kind": "facemask",
+     "name": "Peel-off mask",
+     "draw": "tube with a shiny black smear"
+    },
+    {
+     "id": "lipstick-1",
+     "kind": "lipstick",
+     "name": "Classic lipstick",
+     "draw": "open gold case with red bullet"
+    },
+    {
+     "id": "lipstick-2",
+     "kind": "lipstick",
+     "name": "Liquid lipstick",
+     "draw": "clear tube of dark red with its wand beside it"
+    },
+    {
+     "id": "lipstick-3",
+     "kind": "lipstick",
+     "name": "Lip gloss",
+     "draw": "slim clear tube with peach gloss"
+    },
+    {
+     "id": "lipstick-4",
+     "kind": "lipstick",
+     "name": "Lip balm",
+     "draw": "small round open tin"
+    },
+    {
+     "id": "lipstick-5",
+     "kind": "lipstick",
+     "name": "Lip palette",
+     "draw": "open case with six small red and brown shades"
+    },
+    {
+     "id": "perfume-1",
+     "kind": "perfume",
+     "name": "Eau de parfum",
+     "draw": "square heavy glass bottle, amber liquid"
+    },
+    {
+     "id": "perfume-2",
+     "kind": "perfume",
+     "name": "Fresh cologne",
+     "draw": "tall ribbed clear bottle"
+    },
+    {
+     "id": "perfume-3",
+     "kind": "perfume",
+     "name": "Flower perfume",
+     "draw": "round bottle with a glass flower as stopper"
+    },
+    {
+     "id": "perfume-4",
+     "kind": "perfume",
+     "name": "Travel spray",
+     "draw": "slim metal pocket spray"
+    },
+    {
+     "id": "perfume-5",
+     "kind": "perfume",
+     "name": "Gift set",
+     "draw": "open box with a small bottle and a candle"
+    },
+    {
+     "id": "plush-1",
+     "kind": "plush",
+     "name": "Teddy bear",
+     "draw": "brown, sitting"
+    },
+    {
+     "id": "plush-2",
+     "kind": "plush",
+     "name": "Bunny",
+     "draw": "cream, long floppy ears, sitting"
+    },
+    {
+     "id": "plush-3",
+     "kind": "plush",
+     "name": "Dinosaur",
+     "draw": "soft green long-neck, sitting"
+    },
+    {
+     "id": "plush-4",
+     "kind": "plush",
+     "name": "Unicorn",
+     "draw": "white with a yellow mane, sitting"
+    },
+    {
+     "id": "plush-5",
+     "kind": "plush",
+     "name": "Sloth",
+     "draw": "grey-brown, long arms, smiling"
+    },
+    {
+     "id": "boardgame-1",
+     "kind": "boardgame",
+     "name": "Family game",
+     "draw": "open box, colorful path board, pawns"
+    },
+    {
+     "id": "boardgame-2",
+     "kind": "boardgame",
+     "name": "Strategy game",
+     "draw": "hexagon board with small wooden towers"
+    },
+    {
+     "id": "boardgame-3",
+     "kind": "boardgame",
+     "name": "Party cards",
+     "draw": "card box with a fan of blank cards"
+    },
+    {
+     "id": "boardgame-4",
+     "kind": "boardgame",
+     "name": "Detective game",
+     "draw": "dark board with magnifying glass"
+    },
+    {
+     "id": "boardgame-5",
+     "kind": "boardgame",
+     "name": "First game",
+     "draw": "big wooden dice and chunky fruit tokens"
+    }
+   ]
+  },
+  {
+   "file": "products-2",
+   "title": "Products 2",
+   "what": "action figure, building set, jigsaw puzzle, craft kit, doll, remote-control toys, chips, breakfast cereal, cookies and ready meal",
+   "type": "product",
+   "cells": [
+    {
+     "id": "actionfig-1",
+     "kind": "actionfig",
+     "name": "Space hero",
+     "draw": "figure in white space armor, cape"
+    },
+    {
+     "id": "actionfig-2",
+     "kind": "actionfig",
+     "name": "Robot",
+     "draw": "boxy blue robot"
+    },
+    {
+     "id": "actionfig-3",
+     "kind": "actionfig",
+     "name": "Knight",
+     "draw": "silver knight with shield"
+    },
+    {
+     "id": "actionfig-4",
+     "kind": "actionfig",
+     "name": "Ninja",
+     "draw": "black-clad ninja in a crouch"
+    },
+    {
+     "id": "actionfig-5",
+     "kind": "actionfig",
+     "name": "Monster",
+     "draw": "friendly orange horned monster"
+    },
+    {
+     "id": "buildingset-1",
+     "kind": "buildingset",
+     "name": "City house",
+     "draw": "small house from toy bricks"
+    },
+    {
+     "id": "buildingset-2",
+     "kind": "buildingset",
+     "name": "Spaceship",
+     "draw": "grey toy-brick spaceship"
+    },
+    {
+     "id": "buildingset-3",
+     "kind": "buildingset",
+     "name": "Castle",
+     "draw": "toy-brick castle with two towers"
+    },
+    {
+     "id": "buildingset-4",
+     "kind": "buildingset",
+     "name": "Race car",
+     "draw": "toy-brick race car"
+    },
+    {
+     "id": "buildingset-5",
+     "kind": "buildingset",
+     "name": "Marble run",
+     "draw": "colorful tower with ramps and marbles"
+    },
+    {
+     "id": "puzzle-1",
+     "kind": "puzzle",
+     "name": "Landscape puzzle",
+     "draw": "box and half-finished mountain picture"
+    },
+    {
+     "id": "puzzle-2",
+     "kind": "puzzle",
+     "name": "Animal puzzle",
+     "draw": "wooden board with chunky animal pieces"
+    },
+    {
+     "id": "puzzle-3",
+     "kind": "puzzle",
+     "name": "World map puzzle",
+     "draw": "half-finished map"
+    },
+    {
+     "id": "puzzle-4",
+     "kind": "puzzle",
+     "name": "3D puzzle",
+     "draw": "tower built from foam pieces"
+    },
+    {
+     "id": "puzzle-5",
+     "kind": "puzzle",
+     "name": "Floor puzzle",
+     "draw": "four very large pieces with a train"
+    },
+    {
+     "id": "craftkit-1",
+     "kind": "craftkit",
+     "name": "Bead kit",
+     "draw": "tray of colorful beads and a bracelet"
+    },
+    {
+     "id": "craftkit-2",
+     "kind": "craftkit",
+     "name": "Pottery kit",
+     "draw": "small clay wheel with a bowl"
+    },
+    {
+     "id": "craftkit-3",
+     "kind": "craftkit",
+     "name": "Painting kit",
+     "draw": "small easel, brushes, paint pots"
+    },
+    {
+     "id": "craftkit-4",
+     "kind": "craftkit",
+     "name": "Candle kit",
+     "draw": "three candles in jars and wax"
+    },
+    {
+     "id": "craftkit-5",
+     "kind": "craftkit",
+     "name": "Sewing kit",
+     "draw": "round box with threads and a felt animal"
+    },
+    {
+     "id": "doll-1",
+     "kind": "doll",
+     "name": "Fashion doll",
+     "draw": "standing in a yellow dress"
+    },
+    {
+     "id": "doll-2",
+     "kind": "doll",
+     "name": "Baby doll",
+     "draw": "sitting in a romper"
+    },
+    {
+     "id": "doll-3",
+     "kind": "doll",
+     "name": "Rag doll",
+     "draw": "cloth doll with woollen plaits"
+    },
+    {
+     "id": "doll-4",
+     "kind": "doll",
+     "name": "House dolls",
+     "draw": "tiny family of three wooden dolls"
+    },
+    {
+     "id": "doll-5",
+     "kind": "doll",
+     "name": "Doctor doll",
+     "draw": "standing in a white coat with a tiny bag"
+    },
+    {
+     "id": "rccar-1",
+     "kind": "rccar",
+     "name": "Racer",
+     "draw": "low sports car and a controller"
+    },
+    {
+     "id": "rccar-2",
+     "kind": "rccar",
+     "name": "Monster truck",
+     "draw": "big wheels"
+    },
+    {
+     "id": "rccar-3",
+     "kind": "rccar",
+     "name": "Beach buggy",
+     "draw": "open frame, long antenna"
+    },
+    {
+     "id": "rccar-4",
+     "kind": "rccar",
+     "name": "Drone",
+     "draw": "small four-rotor drone"
+    },
+    {
+     "id": "rccar-5",
+     "kind": "rccar",
+     "name": "Speedboat",
+     "draw": "small racing boat"
+    },
+    {
+     "id": "chips-1",
+     "kind": "chips",
+     "name": "Salted chips",
+     "draw": "standing bag, golden chips in front"
+    },
+    {
+     "id": "chips-2",
+     "kind": "chips",
+     "name": "Ridged paprika chips",
+     "draw": "standing bag, orange ridged chips"
+    },
+    {
+     "id": "chips-3",
+     "kind": "chips",
+     "name": "Tortilla chips",
+     "draw": "triangles with a bowl of salsa"
+    },
+    {
+     "id": "chips-4",
+     "kind": "chips",
+     "name": "Vegetable chips",
+     "draw": "bag, red, orange and brown crisps"
+    },
+    {
+     "id": "chips-5",
+     "kind": "chips",
+     "name": "Popcorn",
+     "draw": "open striped tub, full"
+    },
+    {
+     "id": "cereal-1",
+     "kind": "cereal",
+     "name": "Corn flakes",
+     "draw": "box and full bowl"
+    },
+    {
+     "id": "cereal-2",
+     "kind": "cereal",
+     "name": "Honey rings",
+     "draw": "box and bowl of golden rings"
+    },
+    {
+     "id": "cereal-3",
+     "kind": "cereal",
+     "name": "Chocolate balls",
+     "draw": "box and bowl of dark balls"
+    },
+    {
+     "id": "cereal-4",
+     "kind": "cereal",
+     "name": "Fruit muesli",
+     "draw": "paper bag and bowl with berries"
+    },
+    {
+     "id": "cereal-5",
+     "kind": "cereal",
+     "name": "Porridge",
+     "draw": "single cup with a spoon and banana slices"
+    },
+    {
+     "id": "cookies-1",
+     "kind": "cookies",
+     "name": "Chocolate chip",
+     "draw": "open box, big cookies with chips"
+    },
+    {
+     "id": "cookies-2",
+     "kind": "cookies",
+     "name": "Butter cookies",
+     "draw": "open round tin"
+    },
+    {
+     "id": "cookies-3",
+     "kind": "cookies",
+     "name": "Sandwich cookies",
+     "draw": "stack of dark cookies with cream"
+    },
+    {
+     "id": "cookies-4",
+     "kind": "cookies",
+     "name": "Oat cookies",
+     "draw": "paper bag, rough oat cookies"
+    },
+    {
+     "id": "cookies-5",
+     "kind": "cookies",
+     "name": "Macarons",
+     "draw": "row of pastel green, yellow and brown macarons"
+    },
+    {
+     "id": "readymeal-1",
+     "kind": "readymeal",
+     "name": "Curry bowl",
+     "draw": "bowl with rice and yellow curry"
+    },
+    {
+     "id": "readymeal-2",
+     "kind": "readymeal",
+     "name": "Pizza",
+     "draw": "round pizza, one slice lifted"
+    },
+    {
+     "id": "readymeal-3",
+     "kind": "readymeal",
+     "name": "Lasagne",
+     "draw": "oven tray with a cut corner"
+    },
+    {
+     "id": "readymeal-4",
+     "kind": "readymeal",
+     "name": "Noodle cup",
+     "draw": "open cup with noodles, chopsticks"
+    },
+    {
+     "id": "readymeal-5",
+     "kind": "readymeal",
+     "name": "Salad bowl",
+     "draw": "clear bowl with colorful salad"
+    }
+   ]
+  },
+  {
+   "file": "products-3",
+   "title": "Products 3",
+   "what": "chocolate, fruit juice, coffee, ice cream, t-shirt, jeans, activewear, handbag, cap and sunglasses",
+   "type": "product",
+   "cells": [
+    {
+     "id": "chocolate-1",
+     "kind": "chocolate",
+     "name": "Milk chocolate",
+     "draw": "bar half out of its wrapper"
+    },
+    {
+     "id": "chocolate-2",
+     "kind": "chocolate",
+     "name": "Dark chocolate",
+     "draw": "slim dark bar, broken pieces"
+    },
+    {
+     "id": "chocolate-3",
+     "kind": "chocolate",
+     "name": "Pralines",
+     "draw": "open box with nine pralines"
+    },
+    {
+     "id": "chocolate-4",
+     "kind": "chocolate",
+     "name": "Caramel bar",
+     "draw": "snapped bar with caramel inside"
+    },
+    {
+     "id": "chocolate-5",
+     "kind": "chocolate",
+     "name": "Truffles",
+     "draw": "small pile of cocoa-dusted truffles on paper"
+    },
+    {
+     "id": "juice-1",
+     "kind": "juice",
+     "name": "Orange juice",
+     "draw": "glass bottle, half an orange"
+    },
+    {
+     "id": "juice-2",
+     "kind": "juice",
+     "name": "Apple juice",
+     "draw": "carton, green apple"
+    },
+    {
+     "id": "juice-3",
+     "kind": "juice",
+     "name": "Berry smoothie",
+     "draw": "small bottle, dark berries"
+    },
+    {
+     "id": "juice-4",
+     "kind": "juice",
+     "name": "Green juice",
+     "draw": "slim bottle, spinach and kiwi"
+    },
+    {
+     "id": "juice-5",
+     "kind": "juice",
+     "name": "Lemonade",
+     "draw": "can with a lemon slice"
+    },
+    {
+     "id": "coffee-1",
+     "kind": "coffee",
+     "name": "Coffee beans",
+     "draw": "standing bag, beans in front"
+    },
+    {
+     "id": "coffee-2",
+     "kind": "coffee",
+     "name": "Ground coffee",
+     "draw": "metal tin, scoop with ground coffee"
+    },
+    {
+     "id": "coffee-3",
+     "kind": "coffee",
+     "name": "Capsules",
+     "draw": "open sleeve with golden capsules"
+    },
+    {
+     "id": "coffee-4",
+     "kind": "coffee",
+     "name": "Instant coffee",
+     "draw": "glass jar with brown lid"
+    },
+    {
+     "id": "coffee-5",
+     "kind": "coffee",
+     "name": "Iced coffee",
+     "draw": "slim can with ice cubes"
+    },
+    {
+     "id": "icecream-1",
+     "kind": "icecream",
+     "name": "Family tub",
+     "draw": "open tub, two scoops"
+    },
+    {
+     "id": "icecream-2",
+     "kind": "icecream",
+     "name": "Ice cream cones",
+     "draw": "two wrapped cones, one open"
+    },
+    {
+     "id": "icecream-3",
+     "kind": "icecream",
+     "name": "Ice cream bar",
+     "draw": "chocolate bar on a stick, one bite taken"
+    },
+    {
+     "id": "icecream-4",
+     "kind": "icecream",
+     "name": "Fruit ice",
+     "draw": "orange and yellow ice lolly"
+    },
+    {
+     "id": "icecream-5",
+     "kind": "icecream",
+     "name": "Sundae cup",
+     "draw": "clear cup with cream, sauce and cherry"
+    },
+    {
+     "id": "tshirt-1",
+     "kind": "tshirt",
+     "name": "Plain tee",
+     "draw": "white"
+    },
+    {
+     "id": "tshirt-2",
+     "kind": "tshirt",
+     "name": "Print tee",
+     "draw": "black, abstract sun print"
+    },
+    {
+     "id": "tshirt-3",
+     "kind": "tshirt",
+     "name": "Striped tee",
+     "draw": "navy and white stripes"
+    },
+    {
+     "id": "tshirt-4",
+     "kind": "tshirt",
+     "name": "Polo",
+     "draw": "dark green with collar"
+    },
+    {
+     "id": "tshirt-5",
+     "kind": "tshirt",
+     "name": "Long sleeve",
+     "draw": "grey with buttons at the neck"
+    },
+    {
+     "id": "denim-1",
+     "kind": "denim",
+     "name": "Slim jeans",
+     "draw": "dark blue, folded once"
+    },
+    {
+     "id": "denim-2",
+     "kind": "denim",
+     "name": "Baggy jeans",
+     "draw": "light blue, wide legs"
+    },
+    {
+     "id": "denim-3",
+     "kind": "denim",
+     "name": "Flared jeans",
+     "draw": "mid blue, high waist"
+    },
+    {
+     "id": "denim-4",
+     "kind": "denim",
+     "name": "Denim shorts",
+     "draw": "light blue, turned-up legs"
+    },
+    {
+     "id": "denim-5",
+     "kind": "denim",
+     "name": "Denim jacket",
+     "draw": "mid blue, front view"
+    },
+    {
+     "id": "activewear-1",
+     "kind": "activewear",
+     "name": "Leggings and top",
+     "draw": "black set"
+    },
+    {
+     "id": "activewear-2",
+     "kind": "activewear",
+     "name": "Running set",
+     "draw": "yellow shirt and black shorts"
+    },
+    {
+     "id": "activewear-3",
+     "kind": "activewear",
+     "name": "Tracksuit",
+     "draw": "navy jacket and trousers"
+    },
+    {
+     "id": "activewear-4",
+     "kind": "activewear",
+     "name": "Yoga set",
+     "draw": "sand-colored set beside a rolled mat"
+    },
+    {
+     "id": "activewear-5",
+     "kind": "activewear",
+     "name": "Swimsuit",
+     "draw": "dark blue one-piece"
+    },
+    {
+     "id": "handbag-1",
+     "kind": "handbag",
+     "name": "Tote",
+     "draw": "large tan leather"
+    },
+    {
+     "id": "handbag-2",
+     "kind": "handbag",
+     "name": "Shoulder bag",
+     "draw": "small black with gold chain"
+    },
+    {
+     "id": "handbag-3",
+     "kind": "handbag",
+     "name": "Clutch",
+     "draw": "flat dark green envelope shape"
+    },
+    {
+     "id": "handbag-4",
+     "kind": "handbag",
+     "name": "Backpack",
+     "draw": "brown leather"
+    },
+    {
+     "id": "handbag-5",
+     "kind": "handbag",
+     "name": "Weekender",
+     "draw": "large canvas travel bag with leather handles"
+    },
+    {
+     "id": "cap-1",
+     "kind": "cap",
+     "name": "Baseball cap",
+     "draw": "navy"
+    },
+    {
+     "id": "cap-2",
+     "kind": "cap",
+     "name": "Beanie",
+     "draw": "chunky knit, mustard"
+    },
+    {
+     "id": "cap-3",
+     "kind": "cap",
+     "name": "Bucket hat",
+     "draw": "beige"
+    },
+    {
+     "id": "cap-4",
+     "kind": "cap",
+     "name": "Sun hat",
+     "draw": "wide straw hat with ribbon"
+    },
+    {
+     "id": "cap-5",
+     "kind": "cap",
+     "name": "Trucker cap",
+     "draw": "white front, mesh back"
+    },
+    {
+     "id": "sunglasses-1",
+     "kind": "sunglasses",
+     "name": "Pilot style",
+     "draw": "thin gold frame"
+    },
+    {
+     "id": "sunglasses-2",
+     "kind": "sunglasses",
+     "name": "Square",
+     "draw": "thick black frame"
+    },
+    {
+     "id": "sunglasses-3",
+     "kind": "sunglasses",
+     "name": "Round",
+     "draw": "thin silver frame, brown glass"
+    },
+    {
+     "id": "sunglasses-4",
+     "kind": "sunglasses",
+     "name": "Cat-eye",
+     "draw": "tortoiseshell"
+    },
+    {
+     "id": "sunglasses-5",
+     "kind": "sunglasses",
+     "name": "Sport",
+     "draw": "wraparound, mirrored orange glass"
+    }
+   ]
+  },
+  {
+   "file": "products-4",
+   "title": "Products 4",
+   "what": "sneakers, winter jacket, earbuds, headphones, smartwatch, smart speaker, game controller, tablet, camera and smartphone",
+   "type": "product",
+   "cells": [
+    {
+     "id": "sneakers-1",
+     "kind": "sneakers",
+     "name": "Low canvas",
+     "draw": "white"
+    },
+    {
+     "id": "sneakers-2",
+     "kind": "sneakers",
+     "name": "Running shoe",
+     "draw": "grey and lime, thick sole"
+    },
+    {
+     "id": "sneakers-3",
+     "kind": "sneakers",
+     "name": "High-top",
+     "draw": "black and white"
+    },
+    {
+     "id": "sneakers-4",
+     "kind": "sneakers",
+     "name": "Chunky",
+     "draw": "cream, large layered sole"
+    },
+    {
+     "id": "sneakers-5",
+     "kind": "sneakers",
+     "name": "Slip-on",
+     "draw": "checked black and white"
+    },
+    {
+     "id": "jacket-1",
+     "kind": "jacket",
+     "name": "Puffer",
+     "draw": "short, black"
+    },
+    {
+     "id": "jacket-2",
+     "kind": "jacket",
+     "name": "Parka",
+     "draw": "olive, fur-trimmed hood"
+    },
+    {
+     "id": "jacket-3",
+     "kind": "jacket",
+     "name": "Wool coat",
+     "draw": "camel, long"
+    },
+    {
+     "id": "jacket-4",
+     "kind": "jacket",
+     "name": "Fleece",
+     "draw": "cream, zip"
+    },
+    {
+     "id": "jacket-5",
+     "kind": "jacket",
+     "name": "Raincoat",
+     "draw": "yellow, hooded"
+    },
+    {
+     "id": "earbuds-1",
+     "kind": "earbuds",
+     "name": "Everyday earbuds",
+     "draw": "white, in open charging case"
+    },
+    {
+     "id": "earbuds-2",
+     "kind": "earbuds",
+     "name": "Sport earbuds",
+     "draw": "black with ear hooks"
+    },
+    {
+     "id": "earbuds-3",
+     "kind": "earbuds",
+     "name": "Wired earphones",
+     "draw": "white, neatly coiled cable"
+    },
+    {
+     "id": "earbuds-4",
+     "kind": "earbuds",
+     "name": "Open-ear set",
+     "draw": "thin band behind the head, black"
+    },
+    {
+     "id": "earbuds-5",
+     "kind": "earbuds",
+     "name": "Sleep buds",
+     "draw": "tiny, beige, on a small fabric pouch"
+    },
+    {
+     "id": "headphones-1",
+     "kind": "headphones",
+     "name": "Over-ear",
+     "draw": "matte black"
+    },
+    {
+     "id": "headphones-2",
+     "kind": "headphones",
+     "name": "On-ear",
+     "draw": "light, white, folded"
+    },
+    {
+     "id": "headphones-3",
+     "kind": "headphones",
+     "name": "Gaming headset",
+     "draw": "black with microphone and green light"
+    },
+    {
+     "id": "headphones-4",
+     "kind": "headphones",
+     "name": "Studio headphones",
+     "draw": "silver with coiled cable"
+    },
+    {
+     "id": "headphones-5",
+     "kind": "headphones",
+     "name": "Kids' headphones",
+     "draw": "yellow with small bear ears"
+    },
+    {
+     "id": "smartwatch-1",
+     "kind": "smartwatch",
+     "name": "Round watch",
+     "draw": "silver, leather strap"
+    },
+    {
+     "id": "smartwatch-2",
+     "kind": "smartwatch",
+     "name": "Square watch",
+     "draw": "black, silicone strap"
+    },
+    {
+     "id": "smartwatch-3",
+     "kind": "smartwatch",
+     "name": "Fitness band",
+     "draw": "slim, black"
+    },
+    {
+     "id": "smartwatch-4",
+     "kind": "smartwatch",
+     "name": "Kids' watch",
+     "draw": "chunky, blue and yellow"
+    },
+    {
+     "id": "smartwatch-5",
+     "kind": "smartwatch",
+     "name": "Outdoor watch",
+     "draw": "rugged, orange strap"
+    },
+    {
+     "id": "smartspeaker-1",
+     "kind": "smartspeaker",
+     "name": "Tall speaker",
+     "draw": "grey fabric cylinder"
+    },
+    {
+     "id": "smartspeaker-2",
+     "kind": "smartspeaker",
+     "name": "Mini speaker",
+     "draw": "small round puck"
+    },
+    {
+     "id": "smartspeaker-3",
+     "kind": "smartspeaker",
+     "name": "Screen speaker",
+     "draw": "wedge with a screen showing a plain sunset"
+    },
+    {
+     "id": "smartspeaker-4",
+     "kind": "smartspeaker",
+     "name": "Soundbar",
+     "draw": "long, low, black"
+    },
+    {
+     "id": "smartspeaker-5",
+     "kind": "smartspeaker",
+     "name": "Party speaker",
+     "draw": "big box with carrying handle"
+    },
+    {
+     "id": "gamepad-1",
+     "kind": "gamepad",
+     "name": "Classic pad",
+     "draw": "white"
+    },
+    {
+     "id": "gamepad-2",
+     "kind": "gamepad",
+     "name": "Pocket console",
+     "draw": "small device with screen between two grips"
+    },
+    {
+     "id": "gamepad-3",
+     "kind": "gamepad",
+     "name": "Arcade stick",
+     "draw": "flat box with ball stick and round buttons"
+    },
+    {
+     "id": "gamepad-4",
+     "kind": "gamepad",
+     "name": "Racing wheel",
+     "draw": "small steering wheel on a base"
+    },
+    {
+     "id": "gamepad-5",
+     "kind": "gamepad",
+     "name": "Retro pad",
+     "draw": "small flat rectangular pad"
+    },
+    {
+     "id": "tablet-1",
+     "kind": "tablet",
+     "name": "Slim tablet",
+     "draw": "silver, plain colorful screen"
+    },
+    {
+     "id": "tablet-2",
+     "kind": "tablet",
+     "name": "Drawing tablet",
+     "draw": "with pen and a sketched leaf"
+    },
+    {
+     "id": "tablet-3",
+     "kind": "tablet",
+     "name": "Kids' tablet",
+     "draw": "thick green bumper frame with handle"
+    },
+    {
+     "id": "tablet-4",
+     "kind": "tablet",
+     "name": "E-reader",
+     "draw": "small, grey, page of grey lines"
+    },
+    {
+     "id": "tablet-5",
+     "kind": "tablet",
+     "name": "Work tablet",
+     "draw": "standing on a keyboard cover"
+    },
+    {
+     "id": "camera-1",
+     "kind": "camera",
+     "name": "Mirrorless",
+     "draw": "black body, large lens"
+    },
+    {
+     "id": "camera-2",
+     "kind": "camera",
+     "name": "Instant camera",
+     "draw": "cream and rounded, photo coming out"
+    },
+    {
+     "id": "camera-3",
+     "kind": "camera",
+     "name": "Action camera",
+     "draw": "tiny cube on a mount"
+    },
+    {
+     "id": "camera-4",
+     "kind": "camera",
+     "name": "Retro compact",
+     "draw": "silver and brown leather"
+    },
+    {
+     "id": "camera-5",
+     "kind": "camera",
+     "name": "Video camera",
+     "draw": "handheld with flip-out screen"
+    },
+    {
+     "id": "smartphone-1",
+     "kind": "smartphone",
+     "name": "Flagship",
+     "draw": "thin, black, three lenses, seen from the back"
+    },
+    {
+     "id": "smartphone-2",
+     "kind": "smartphone",
+     "name": "Compact",
+     "draw": "small, white, front with plain colorful screen"
+    },
+    {
+     "id": "smartphone-3",
+     "kind": "smartphone",
+     "name": "Foldable",
+     "draw": "half open, standing"
+    },
+    {
+     "id": "smartphone-4",
+     "kind": "smartphone",
+     "name": "Rugged",
+     "draw": "thick, dark with orange corners"
+    },
+    {
+     "id": "smartphone-5",
+     "kind": "smartphone",
+     "name": "Easy phone",
+     "draw": "large round buttons and small screen"
+    }
+   ]
+  },
+  {
+   "file": "people-1",
+   "title": "People 1",
+   "what": "factory directors and chiefs",
+   "type": "people",
+   "cells": [
+    {
+     "id": "person-factory-1",
+     "kind": "factory",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 50s, grey bun, yellow hard hat, orange safety vest"
+    },
+    {
+     "id": "person-factory-2",
+     "kind": "factory",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 40s, dark skin, short beard, white hard hat, blue overalls"
+    },
+    {
+     "id": "person-factory-3",
+     "kind": "factory",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 30s, East Asian, ponytail, safety glasses on her head, grey work jacket"
+    },
+    {
+     "id": "person-factory-4",
+     "kind": "factory",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 60s, white moustache, flat cap, brown work coat"
+    },
+    {
+     "id": "person-factory-5",
+     "kind": "factory",
+     "name": "",
+     "sex": "f",
+     "draw": "young woman, black curly hair tied back, orange hard hat, green overalls"
+    },
+    {
+     "id": "person-factory-6",
+     "kind": "factory",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 50s, bald, stocky, check shirt, pencil behind his ear"
+    },
+    {
+     "id": "person-factory-7",
+     "kind": "factory",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 40s, headscarf, white hard hat, navy work jacket"
+    },
+    {
+     "id": "person-factory-8",
+     "kind": "factory",
+     "name": "",
+     "sex": "m",
+     "draw": "young man, red hair, freckles, yellow safety vest"
+    },
+    {
+     "id": "person-factory-9",
+     "kind": "factory",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 60s, short white hair, reading glasses on a cord, grey overalls"
+    },
+    {
+     "id": "person-factory-10",
+     "kind": "factory",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 30s, South Asian, neat beard, yellow hard hat, grey shirt"
+    },
+    {
+     "id": "person-factory-11",
+     "kind": "factory",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 40s, broad shoulders, blond stubble, welding goggles on his forehead"
+    },
+    {
+     "id": "person-factory-12",
+     "kind": "factory",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 30s, Latina, long braid, blue work shirt with rolled sleeves"
+    },
+    {
+     "id": "person-factory-13",
+     "kind": "factory",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 50s, East Asian, grey temples, white lab-style work coat"
+    },
+    {
+     "id": "person-factory-14",
+     "kind": "factory",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 50s, dark skin, short grey curls, orange vest"
+    },
+    {
+     "id": "person-factory-15",
+     "kind": "factory",
+     "name": "",
+     "sex": "m",
+     "draw": "young man, tall and thin, round glasses, green overalls"
+    },
+    {
+     "id": "person-factory-16",
+     "kind": "factory",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 40s, red bob, brown leather apron"
+    },
+    {
+     "id": "person-factory-17",
+     "kind": "factory",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 60s, dark skin, grey beard, blue hard hat"
+    },
+    {
+     "id": "person-factory-18",
+     "kind": "factory",
+     "name": "",
+     "sex": "f",
+     "draw": "young woman, blond, short hair, ear protectors round her neck"
+    },
+    {
+     "id": "person-factory-19",
+     "kind": "factory",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 40s, Middle Eastern, moustache, grey work jacket"
+    },
+    {
+     "id": "person-factory-20",
+     "kind": "factory",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 60s, silver plait, yellow hard hat, denim shirt"
+    },
+    {
+     "id": "person-cmo-1",
+     "kind": "cmo",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 30s, bright yellow blazer, short black bob"
+    },
+    {
+     "id": "person-cmo-2",
+     "kind": "cmo",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 30s, dark skin, round orange glasses, white tee and blazer"
+    },
+    {
+     "id": "person-cmo-3",
+     "kind": "cmo",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 40s, wild red curls, green jumpsuit"
+    },
+    {
+     "id": "person-cmo-4",
+     "kind": "cmo",
+     "name": "",
+     "sex": "m",
+     "draw": "young man, East Asian, bleached hair, patterned shirt"
+    },
+    {
+     "id": "person-cmo-5",
+     "kind": "cmo",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 50s, silver pixie cut, large earrings, black turtleneck"
+    },
+    {
+     "id": "person-cmo-6",
+     "kind": "cmo",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 40s, beard, red bow tie, light suit"
+    },
+    {
+     "id": "person-cmo-7",
+     "kind": "cmo",
+     "name": "",
+     "sex": "f",
+     "draw": "young woman, dark skin, long braids, orange jacket"
+    },
+    {
+     "id": "person-cmo-8",
+     "kind": "cmo",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 50s, grey slicked-back hair, blue velvet jacket"
+    },
+    {
+     "id": "person-cmo-9",
+     "kind": "cmo",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 30s, blond bun, striped shirt, headset"
+    },
+    {
+     "id": "person-cmo-10",
+     "kind": "cmo",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 30s, curly brown hair, mustard jumper"
+    },
+    {
+     "id": "person-coo-1",
+     "kind": "coo",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 40s, short grey hair, rolled sleeves, tie, clipboard under his arm"
+    },
+    {
+     "id": "person-coo-2",
+     "kind": "coo",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 40s, dark ponytail, navy suit, walkie-talkie"
+    },
+    {
+     "id": "person-coo-3",
+     "kind": "coo",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 50s, dark skin, bald, brown suit"
+    },
+    {
+     "id": "person-coo-4",
+     "kind": "coo",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 30s, South Asian, plait, olive blazer"
+    },
+    {
+     "id": "person-coo-5",
+     "kind": "coo",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 60s, white hair, strong eyebrows, grey waistcoat"
+    },
+    {
+     "id": "person-coo-6",
+     "kind": "coo",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 50s, blond bob, glasses, dark green suit"
+    },
+    {
+     "id": "person-coo-7",
+     "kind": "coo",
+     "name": "",
+     "sex": "m",
+     "draw": "young man, black hair, blue shirt, tablet in hand"
+    },
+    {
+     "id": "person-coo-8",
+     "kind": "coo",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 60s, short grey curls, burgundy jacket"
+    },
+    {
+     "id": "person-coo-9",
+     "kind": "coo",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 40s, ginger beard, checked suit"
+    },
+    {
+     "id": "person-coo-10",
+     "kind": "coo",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 40s, East Asian, chin-length hair, beige trench coat"
+    },
+    {
+     "id": "person-cfo-1",
+     "kind": "cfo",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 50s, grey chignon, pearl earrings, charcoal suit"
+    },
+    {
+     "id": "person-cfo-2",
+     "kind": "cfo",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 60s, round gold glasses, bow tie, tweed"
+    },
+    {
+     "id": "person-cfo-3",
+     "kind": "cfo",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 40s, dark skin, cropped hair, navy suit"
+    },
+    {
+     "id": "person-cfo-4",
+     "kind": "cfo",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 40s, East Asian, neat side parting, black suit"
+    },
+    {
+     "id": "person-cfo-5",
+     "kind": "cfo",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 30s, brown bun, thin glasses, white blouse"
+    },
+    {
+     "id": "person-cfo-6",
+     "kind": "cfo",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 50s, Middle Eastern, grey beard, dark blue suit"
+    },
+    {
+     "id": "person-cfo-7",
+     "kind": "cfo",
+     "name": "",
+     "sex": "f",
+     "draw": "older woman, white bob, green jacket with brooch"
+    },
+    {
+     "id": "person-cfo-8",
+     "kind": "cfo",
+     "name": "",
+     "sex": "m",
+     "draw": "young man, blond, slim tie, light grey suit"
+    },
+    {
+     "id": "person-cfo-9",
+     "kind": "cfo",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 40s, black hair in a low ponytail, brown suit"
+    },
+    {
+     "id": "person-cfo-10",
+     "kind": "cfo",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 50s, heavy build, moustache, pinstripe suit"
+    }
+   ]
+  },
+  {
+   "file": "people-2",
+   "title": "People 2",
+   "what": "researchers, customers, founders, backers and rivals",
+   "type": "people",
+   "cells": [
+    {
+     "id": "person-cto-1",
+     "kind": "cto",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 30s, lab coat, safety glasses, messy bun"
+    },
+    {
+     "id": "person-cto-2",
+     "kind": "cto",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 60s, wild white hair, lab coat"
+    },
+    {
+     "id": "person-cto-3",
+     "kind": "cto",
+     "name": "",
+     "sex": "f",
+     "draw": "young woman, South Asian, long dark hair, lab coat over a hoodie"
+    },
+    {
+     "id": "person-cto-4",
+     "kind": "cto",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 40s, dark skin, short dreadlocks, lab coat"
+    },
+    {
+     "id": "person-cto-5",
+     "kind": "cto",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 50s, East Asian, grey streak, turtleneck, lab coat"
+    },
+    {
+     "id": "person-cto-6",
+     "kind": "cto",
+     "name": "",
+     "sex": "m",
+     "draw": "young man, big glasses, curly hair, soldering iron"
+    },
+    {
+     "id": "person-cto-7",
+     "kind": "cto",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 60s, short grey hair, magnifier glasses on her forehead"
+    },
+    {
+     "id": "person-cto-8",
+     "kind": "cto",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 30s, long blond hair tied back, lab coat"
+    },
+    {
+     "id": "person-cto-9",
+     "kind": "cto",
+     "name": "",
+     "sex": "f",
+     "draw": "woman, 40s, headscarf, lab coat, tablet"
+    },
+    {
+     "id": "person-cto-10",
+     "kind": "cto",
+     "name": "",
+     "sex": "m",
+     "draw": "man, 50s, bald, brown beard, blue lab apron"
+    },
+    {
+     "id": "person-customer-1",
+     "kind": "customer",
+     "name": "Student",
+     "sex": "f",
+     "draw": "young woman, 19, backpack straps, hoodie, headphones round her neck"
+    },
+    {
+     "id": "person-customer-2",
+     "kind": "customer",
+     "name": "Trendsetter",
+     "sex": "m",
+     "draw": "young man, 25, pierced ear, colorful jacket, dyed hair"
+    },
+    {
+     "id": "person-customer-3",
+     "kind": "customer",
+     "name": "Young professional",
+     "sex": "f",
+     "draw": "woman, 31, smart jacket, wireless earbuds"
+    },
+    {
+     "id": "person-customer-4",
+     "kind": "customer",
+     "name": "Young family",
+     "sex": "m",
+     "draw": "man, 35, baby in a carrier on his chest"
+    },
+    {
+     "id": "person-customer-5",
+     "kind": "customer",
+     "name": "Settled household",
+     "sex": "f",
+     "draw": "woman, 54, cardigan, warm smile"
+    },
+    {
+     "id": "person-customer-6",
+     "kind": "customer",
+     "name": "Affluent",
+     "sex": "m",
+     "draw": "man, 50, silk scarf, camel coat"
+    },
+    {
+     "id": "person-customer-7",
+     "kind": "customer",
+     "name": "Bargain hunter",
+     "sex": "f",
+     "draw": "woman, 42, shopping bags, coupons in hand"
+    },
+    {
+     "id": "person-customer-8",
+     "kind": "customer",
+     "name": "Senior",
+     "sex": "m",
+     "draw": "older man, 72, flat cap, knitted vest"
+    },
+    {
+     "id": "person-customer-9",
+     "kind": "customer",
+     "name": "Student",
+     "sex": "m",
+     "draw": "young man, 20, dark skin, glasses, bicycle helmet"
+    },
+    {
+     "id": "person-customer-10",
+     "kind": "customer",
+     "name": "Trendsetter",
+     "sex": "f",
+     "draw": "young woman, 24, oversized sunglasses on her head, bold earrings"
+    },
+    {
+     "id": "person-customer-11",
+     "kind": "customer",
+     "name": "Young professional",
+     "sex": "m",
+     "draw": "man, 29, East Asian, light suit, coffee cup"
+    },
+    {
+     "id": "person-customer-12",
+     "kind": "customer",
+     "name": "Young family",
+     "sex": "f",
+     "draw": "woman, 33, dark skin, toddler on her arm"
+    },
+    {
+     "id": "person-customer-13",
+     "kind": "customer",
+     "name": "Settled household",
+     "sex": "m",
+     "draw": "man, 58, check shirt, reading glasses"
+    },
+    {
+     "id": "person-customer-14",
+     "kind": "customer",
+     "name": "Affluent",
+     "sex": "f",
+     "draw": "woman, 48, pearl necklace, elegant black dress"
+    },
+    {
+     "id": "person-customer-15",
+     "kind": "customer",
+     "name": "Bargain hunter",
+     "sex": "m",
+     "draw": "man, 39, denim jacket, folded shopping list"
+    },
+    {
+     "id": "person-customer-16",
+     "kind": "customer",
+     "name": "Senior",
+     "sex": "f",
+     "draw": "older woman, 70, white curls, lilac cardigan"
+    },
+    {
+     "id": "person-customer-17",
+     "kind": "customer",
+     "name": "Reporter",
+     "sex": "f",
+     "draw": "woman, 35, microphone in hand, trench coat"
+    },
+    {
+     "id": "person-customer-18",
+     "kind": "customer",
+     "name": "Star",
+     "sex": "m",
+     "draw": "man, 28, film star smile, white suit, sunglasses"
+    },
+    {
+     "id": "person-customer-19",
+     "kind": "customer",
+     "name": "Festival host",
+     "sex": "f",
+     "draw": "woman, 45, flower wreath, waving"
+    },
+    {
+     "id": "person-customer-20",
+     "kind": "customer",
+     "name": "Product tester",
+     "sex": "m",
+     "draw": "man, 50, magnifying glass held up, suspicious look"
+    },
+    {
+     "id": "person-backer-1",
+     "kind": "backer",
+     "name": "The maker",
+     "sex": "f",
+     "draw": "young woman, 30, work apron, sawdust on her sleeves, sure of herself"
+    },
+    {
+     "id": "person-backer-2",
+     "kind": "backer",
+     "name": "The seller",
+     "sex": "m",
+     "draw": "man, 34, open collar, winning smile, pointing at you"
+    },
+    {
+     "id": "person-backer-3",
+     "kind": "backer",
+     "name": "The saver",
+     "sex": "f",
+     "draw": "woman, 45, neat cardigan, small notebook, calm look"
+    },
+    {
+     "id": "person-backer-4",
+     "kind": "backer",
+     "name": "Vera Lindt",
+     "sex": "f",
+     "draw": "older woman, 65, banker, silver hair, sharp grey suit"
+    },
+    {
+     "id": "person-backer-5",
+     "kind": "backer",
+     "name": "Omar Castro",
+     "sex": "m",
+     "draw": "older man, 62, grey moustache, brown suit, gold watch chain"
+    },
+    {
+     "id": "person-backer-6",
+     "kind": "backer",
+     "name": "Ingrid Holm",
+     "sex": "f",
+     "draw": "woman, 58, engineer, short fair hair, navy boiler suit under a blazer"
+    },
+    {
+     "id": "person-backer-7",
+     "kind": "backer",
+     "name": "Mayor of Aurelia",
+     "sex": "m",
+     "draw": "man, 55, sea-blue suit, mayor's chain"
+    },
+    {
+     "id": "person-backer-8",
+     "kind": "backer",
+     "name": "Mayor of Norhaven",
+     "sex": "f",
+     "draw": "woman, 60, fur-collared dark coat, mayor's chain"
+    },
+    {
+     "id": "person-backer-9",
+     "kind": "backer",
+     "name": "Mayor of Costa Verde",
+     "sex": "m",
+     "draw": "man, 40, linen suit, mayor's chain, sun-tanned"
+    },
+    {
+     "id": "person-backer-10",
+     "kind": "backer",
+     "name": "Bank clerk",
+     "sex": "m",
+     "draw": "young man, 26, vest and tie, friendly"
+    },
+    {
+     "id": "person-rival-1",
+     "kind": "rival",
+     "name": "Lumière",
+     "sex": "f",
+     "draw": "woman, 50, ice-cold elegance, black dress, diamond earrings"
+    },
+    {
+     "id": "person-rival-2",
+     "kind": "rival",
+     "name": "Derma Daily",
+     "sex": "m",
+     "draw": "man, 45, white pharmacist coat, perfect teeth"
+    },
+    {
+     "id": "person-rival-3",
+     "kind": "rival",
+     "name": "Fern & Co",
+     "sex": "f",
+     "draw": "woman, 38, linen dress, leaf in her hair"
+    },
+    {
+     "id": "person-rival-4",
+     "kind": "rival",
+     "name": "Big Top Toys",
+     "sex": "m",
+     "draw": "man, 55, circus-striped waistcoat, round belly"
+    },
+    {
+     "id": "person-rival-5",
+     "kind": "rival",
+     "name": "Bright Minds",
+     "sex": "f",
+     "draw": "woman, 47, professor's glasses, tweed jacket"
+    },
+    {
+     "id": "person-rival-6",
+     "kind": "rival",
+     "name": "Zapco",
+     "sex": "m",
+     "draw": "young man, 27, neon hoodie, spiky hair"
+    },
+    {
+     "id": "person-rival-7",
+     "kind": "rival",
+     "name": "Crunch Co",
+     "sex": "m",
+     "draw": "man, 60, cowboy hat, loud laugh"
+    },
+    {
+     "id": "person-rival-8",
+     "kind": "rival",
+     "name": "Penny's",
+     "sex": "f",
+     "draw": "woman, 63, bright apron, price tags on a string"
+    },
+    {
+     "id": "person-rival-9",
+     "kind": "rival",
+     "name": "Maison Vert",
+     "sex": "m",
+     "draw": "man, 52, dark green velvet suit, thin moustache"
+    },
+    {
+     "id": "person-rival-10",
+     "kind": "rival",
+     "name": "Orbit",
+     "sex": "m",
+     "draw": "man, 41, black turtleneck, rimless glasses, cool stare"
+    }
+   ]
+  },
+  {
+   "file": "characters-1",
+   "title": "Famous names",
+   "what": "50 invented characters and stars you can license for your products",
+   "type": "character",
+   "cells": [
+    {
+     "id": "character-cartoon-1",
+     "kind": "cartoon",
+     "name": "Moppet",
+     "draw": "small round fox in a big striped scarf"
+    },
+    {
+     "id": "character-cartoon-2",
+     "kind": "cartoon",
+     "name": "Pilo",
+     "draw": "penguin with a paper boat as a hat"
+    },
+    {
+     "id": "character-cartoon-3",
+     "kind": "cartoon",
+     "name": "Tumbleroot",
+     "draw": "walking turnip with thin legs and a cheeky grin"
+    },
+    {
+     "id": "character-cartoon-4",
+     "kind": "cartoon",
+     "name": "Dottie Drum",
+     "draw": "ladybird playing a drum"
+    },
+    {
+     "id": "character-cartoon-5",
+     "kind": "cartoon",
+     "name": "Grumbolt",
+     "draw": "small grumpy thundercloud with arms"
+    },
+    {
+     "id": "character-cartoon-6",
+     "kind": "cartoon",
+     "name": "Nana Noodle",
+     "draw": "grandmother snail in a chef's hat"
+    },
+    {
+     "id": "character-cartoon-7",
+     "kind": "cartoon",
+     "name": "Ziggle",
+     "draw": "three-eyed orange alien child"
+    },
+    {
+     "id": "character-cartoon-8",
+     "kind": "cartoon",
+     "name": "Old Boot Barnaby",
+     "draw": "sailor whose body is a boot"
+    },
+    {
+     "id": "character-cartoon-9",
+     "kind": "cartoon",
+     "name": "Fizzwick",
+     "draw": "laughing soda bubble with a straw"
+    },
+    {
+     "id": "character-cartoon-10",
+     "kind": "cartoon",
+     "name": "Kiki Kettle",
+     "draw": "whistling teapot with short arms"
+    },
+    {
+     "id": "character-film-1",
+     "kind": "film",
+     "name": "Commander Orin Vael",
+     "draw": "space captain in a worn red coat"
+    },
+    {
+     "id": "character-film-2",
+     "kind": "film",
+     "name": "The Copper Owl",
+     "draw": "masked night hero with a copper owl helmet"
+    },
+    {
+     "id": "character-film-3",
+     "kind": "film",
+     "name": "Inka Moor",
+     "draw": "detective in a rainy trench coat"
+    },
+    {
+     "id": "character-film-4",
+     "kind": "film",
+     "name": "Sunniva of the Frost",
+     "draw": "grey-haired ice queen with a crown of antlers"
+    },
+    {
+     "id": "character-film-5",
+     "kind": "film",
+     "name": "The Last Tinkerer",
+     "draw": "old inventor with a mechanical arm"
+    },
+    {
+     "id": "character-film-6",
+     "kind": "film",
+     "name": "Doctor Paradoxa",
+     "draw": "time traveller with clock-face glasses"
+    },
+    {
+     "id": "character-film-7",
+     "kind": "film",
+     "name": "Rook-9",
+     "draw": "dented guard robot with a flower in its chest"
+    },
+    {
+     "id": "character-film-8",
+     "kind": "film",
+     "name": "Mira and the Moon Whale",
+     "draw": "girl riding a small flying whale"
+    },
+    {
+     "id": "character-film-9",
+     "kind": "film",
+     "name": "Velvet Thief",
+     "draw": "elegant cat burglar in black gloves"
+    },
+    {
+     "id": "character-film-10",
+     "kind": "film",
+     "name": "Master Shen Lo",
+     "draw": "old tea master in a fighting pose"
+    },
+    {
+     "id": "character-game-1",
+     "kind": "game",
+     "name": "Sir Cubelot",
+     "draw": "knight made of blocks"
+    },
+    {
+     "id": "character-game-2",
+     "kind": "game",
+     "name": "Tilda Turbo",
+     "draw": "racing driver with goggles and green hair"
+    },
+    {
+     "id": "character-game-3",
+     "kind": "game",
+     "name": "Prince Gloop",
+     "draw": "jelly blob with a small crown"
+    },
+    {
+     "id": "character-game-4",
+     "kind": "game",
+     "name": "Embrix",
+     "draw": "baby fire dragon"
+    },
+    {
+     "id": "character-game-5",
+     "kind": "game",
+     "name": "Kuro",
+     "draw": "cat in samurai armor"
+    },
+    {
+     "id": "character-game-6",
+     "kind": "game",
+     "name": "Ranger Morel",
+     "draw": "mushroom with bow and arrow"
+    },
+    {
+     "id": "character-game-7",
+     "kind": "game",
+     "name": "Quartzor",
+     "draw": "golem of clear crystal"
+    },
+    {
+     "id": "character-game-8",
+     "kind": "game",
+     "name": "Rattle Bard",
+     "draw": "friendly skeleton with a lute"
+    },
+    {
+     "id": "character-game-9",
+     "kind": "game",
+     "name": "Big Rig Rosa",
+     "draw": "space truck driver with a wrench"
+    },
+    {
+     "id": "character-game-10",
+     "kind": "game",
+     "name": "Captain Pip",
+     "draw": "hamster in a pilot jacket"
+    },
+    {
+     "id": "character-sport-1",
+     "kind": "sport",
+     "name": "The Gulls",
+     "draw": "seagull mascot in a football shirt"
+    },
+    {
+     "id": "character-sport-2",
+     "kind": "sport",
+     "name": "The Bears",
+     "draw": "ice bear mascot with an ice hockey stick"
+    },
+    {
+     "id": "character-sport-3",
+     "kind": "sport",
+     "name": "The Iguanas",
+     "draw": "iguana mascot with a volleyball"
+    },
+    {
+     "id": "character-sport-4",
+     "kind": "sport",
+     "name": "Lena Volt",
+     "draw": "sprinter in a start pose"
+    },
+    {
+     "id": "character-sport-5",
+     "kind": "sport",
+     "name": "Tomas Reyes",
+     "draw": "footballer with the ball on his knee"
+    },
+    {
+     "id": "character-sport-6",
+     "kind": "sport",
+     "name": "Aya Mori",
+     "draw": "skateboarder in mid-jump"
+    },
+    {
+     "id": "character-sport-7",
+     "kind": "sport",
+     "name": "Big Joe Hammond",
+     "draw": "basketball player spinning a ball"
+    },
+    {
+     "id": "character-sport-8",
+     "kind": "sport",
+     "name": "Nadia Frost",
+     "draw": "tennis player in mid-serve"
+    },
+    {
+     "id": "character-sport-9",
+     "kind": "sport",
+     "name": "Marco Vento",
+     "draw": "racing driver holding his helmet"
+    },
+    {
+     "id": "character-sport-10",
+     "kind": "sport",
+     "name": "Freja Berg",
+     "draw": "climber with a rope"
+    },
+    {
+     "id": "character-star-1",
+     "kind": "star",
+     "name": "Luna Vay",
+     "draw": "pop singer in a silver jacket with microphone"
+    },
+    {
+     "id": "character-star-2",
+     "kind": "star",
+     "name": "The Tin Herons",
+     "draw": "rock guitarist with a wild mane of hair"
+    },
+    {
+     "id": "character-star-3",
+     "kind": "star",
+     "name": "DJ Thunderhair",
+     "draw": "DJ with huge lightning-shaped hair and headphones"
+    },
+    {
+     "id": "character-star-4",
+     "kind": "star",
+     "name": "Madame Coralie",
+     "draw": "opera singer in a grand red dress"
+    },
+    {
+     "id": "character-star-5",
+     "kind": "star",
+     "name": "Nova Five",
+     "draw": "young dancer in a white stage suit"
+    },
+    {
+     "id": "character-star-6",
+     "kind": "star",
+     "name": "Augustin Belle",
+     "draw": "fashion designer with a tape measure"
+    },
+    {
+     "id": "character-star-7",
+     "kind": "star",
+     "name": "Spray",
+     "draw": "street artist with hood and paint can"
+    },
+    {
+     "id": "character-star-8",
+     "kind": "star",
+     "name": "Chef Bruna",
+     "draw": "star chef with a flaming pan"
+    },
+    {
+     "id": "character-star-9",
+     "kind": "star",
+     "name": "Professor Wilder",
+     "draw": "nature presenter with a parrot on the shoulder"
+    },
+    {
+     "id": "character-star-10",
+     "kind": "star",
+     "name": "Zadie Bloom",
+     "draw": "garden influencer in a flower hat"
+    }
+   ]
+  },
+  {
+   "file": "places-1",
+   "title": "Buildings and more",
+   "what": "buildings, stores, cities, advertising, materials and events",
+   "type": "place",
+   "cells": [
+    {
+     "id": "place-hq-1",
+     "kind": "hq",
+     "name": "Home office",
+     "draw": "small house with an open garage full of boxes"
+    },
+    {
+     "id": "place-hq-2",
+     "kind": "hq",
+     "name": "Rented office",
+     "draw": "two-floor brick office"
+    },
+    {
+     "id": "place-hq-3",
+     "kind": "hq",
+     "name": "Office block",
+     "draw": "four-floor modern block"
+    },
+    {
+     "id": "place-hq-4",
+     "kind": "hq",
+     "name": "Head office",
+     "draw": "glass building with a fountain"
+    },
+    {
+     "id": "place-hq-5",
+     "kind": "hq",
+     "name": "Corporate tower",
+     "draw": "tall glass skyscraper"
+    },
+    {
+     "id": "place-factory-1",
+     "kind": "factory",
+     "name": "Workshop",
+     "draw": "small brick workshop, saw-tooth roof"
+    },
+    {
+     "id": "place-factory-2",
+     "kind": "factory",
+     "name": "Plant",
+     "draw": "medium factory, two chimneys"
+    },
+    {
+     "id": "place-factory-3",
+     "kind": "factory",
+     "name": "Modern plant",
+     "draw": "white factory with solar roof and robot arm at the gate"
+    },
+    {
+     "id": "place-factory-4",
+     "kind": "factory",
+     "name": "Gigafactory",
+     "draw": "huge long factory with many truck docks"
+    },
+    {
+     "id": "place-warehouse-1",
+     "kind": "warehouse",
+     "name": "Storage shed",
+     "draw": "corrugated metal shed"
+    },
+    {
+     "id": "place-warehouse-2",
+     "kind": "warehouse",
+     "name": "Distribution hub",
+     "draw": "large warehouse with trucks"
+    },
+    {
+     "id": "place-warehouse-3",
+     "kind": "warehouse",
+     "name": "Automated hub",
+     "draw": "high white warehouse with conveyor belts"
+    },
+    {
+     "id": "place-lab-1",
+     "kind": "lab",
+     "name": "Test bench",
+     "draw": "small garden-shed laboratory"
+    },
+    {
+     "id": "place-lab-2",
+     "kind": "lab",
+     "name": "Research lab",
+     "draw": "white building with big round windows"
+    },
+    {
+     "id": "place-lab-3",
+     "kind": "lab",
+     "name": "Innovation center",
+     "draw": "curved glass building with a dome"
+    },
+    {
+     "id": "place-studio-1",
+     "kind": "studio",
+     "name": "Studio",
+     "draw": "brick loft with a roof window"
+    },
+    {
+     "id": "place-studio-2",
+     "kind": "studio",
+     "name": "Creative agency",
+     "draw": "colorful angular building"
+    },
+    {
+     "id": "place-studio-3",
+     "kind": "studio",
+     "name": "Media house",
+     "draw": "tall building with a big satellite dish"
+    },
+    {
+     "id": "place-shop-1",
+     "kind": "shop",
+     "name": "Boutique",
+     "draw": "tiny corner shop, striped awning"
+    },
+    {
+     "id": "place-shop-2",
+     "kind": "shop",
+     "name": "Store",
+     "draw": "two-window shop with awning"
+    },
+    {
+     "id": "place-shop-3",
+     "kind": "shop",
+     "name": "Flagship",
+     "draw": "grand three-floor store, huge glass front"
+    },
+    {
+     "id": "place-shop-4",
+     "kind": "shop",
+     "name": "Web shop",
+     "draw": "laptop with a parcel coming out of the screen"
+    },
+    {
+     "id": "place-chain-1",
+     "kind": "chain",
+     "name": "Supermarket",
+     "draw": "wide low store with carts"
+    },
+    {
+     "id": "place-chain-2",
+     "kind": "chain",
+     "name": "Department store",
+     "draw": "grand old building with a dome"
+    },
+    {
+     "id": "place-chain-3",
+     "kind": "chain",
+     "name": "Beauty store",
+     "draw": "small elegant store with mirrors in the window"
+    },
+    {
+     "id": "place-chain-4",
+     "kind": "chain",
+     "name": "Toy store",
+     "draw": "store with a giant teddy bear on the roof"
+    },
+    {
+     "id": "place-chain-5",
+     "kind": "chain",
+     "name": "Grocer",
+     "draw": "store with crates of fruit outside"
+    },
+    {
+     "id": "place-chain-6",
+     "kind": "chain",
+     "name": "Fashion store",
+     "draw": "store with mannequins in the window"
+    },
+    {
+     "id": "place-chain-7",
+     "kind": "chain",
+     "name": "Electronics store",
+     "draw": "store with a wall of screens"
+    },
+    {
+     "id": "place-chain-8",
+     "kind": "chain",
+     "name": "Online marketplace",
+     "draw": "big parcel with small wheels and a flag"
+    },
+    {
+     "id": "place-city-1",
+     "kind": "city",
+     "name": "Aurelia",
+     "draw": "seaside town on a small round island, church and old harbor"
+    },
+    {
+     "id": "place-city-2",
+     "kind": "city",
+     "name": "Norhaven",
+     "draw": "northern city on a small round island, steel towers, snow on the roofs"
+    },
+    {
+     "id": "place-city-3",
+     "kind": "city",
+     "name": "Costa Verde",
+     "draw": "tropical city on a small round island, palm trees and beach"
+    },
+    {
+     "id": "place-media-1",
+     "kind": "media",
+     "name": "Social media",
+     "draw": "phone with hearts flying out"
+    },
+    {
+     "id": "place-media-2",
+     "kind": "media",
+     "name": "Influencer",
+     "draw": "ring light and a phone on a tripod"
+    },
+    {
+     "id": "place-media-3",
+     "kind": "media",
+     "name": "Television",
+     "draw": "television set on a stand with a blank bright picture"
+    },
+    {
+     "id": "place-media-4",
+     "kind": "media",
+     "name": "Billboard",
+     "draw": "large empty billboard on posts"
+    },
+    {
+     "id": "place-media-5",
+     "kind": "media",
+     "name": "Magazines",
+     "draw": "small stack of blank glossy magazines"
+    },
+    {
+     "id": "place-media-6",
+     "kind": "media",
+     "name": "In-store offers",
+     "draw": "full shopping basket with a big gift bow"
+    },
+    {
+     "id": "place-material-1",
+     "kind": "material",
+     "name": "Basic materials",
+     "draw": "rough grey fabric, plain plastic grains, cardboard"
+    },
+    {
+     "id": "place-material-2",
+     "kind": "material",
+     "name": "Good materials",
+     "draw": "clean cotton, wood and metal samples"
+    },
+    {
+     "id": "place-material-3",
+     "kind": "material",
+     "name": "Fine materials",
+     "draw": "leather, brushed steel and silk samples"
+    },
+    {
+     "id": "place-material-4",
+     "kind": "material",
+     "name": "Finest materials",
+     "draw": "gold, velvet and marble samples"
+    },
+    {
+     "id": "place-event-1",
+     "kind": "event",
+     "name": "Dearer materials",
+     "draw": "truck full of crates with a small price tag"
+    },
+    {
+     "id": "place-event-2",
+     "kind": "event",
+     "name": "Bad batch",
+     "draw": "cracked open box with a warning triangle"
+    },
+    {
+     "id": "place-event-3",
+     "kind": "event",
+     "name": "Craze",
+     "draw": "long queue in front of a tiny shop"
+    },
+    {
+     "id": "place-event-4",
+     "kind": "event",
+     "name": "Street festival",
+     "draw": "market stand with paper lanterns"
+    },
+    {
+     "id": "place-event-5",
+     "kind": "event",
+     "name": "Award",
+     "draw": "golden trophy with a star"
+    },
+    {
+     "id": "place-event-6",
+     "kind": "event",
+     "name": "Handshake",
+     "draw": "two hands shaking over a contract"
+    },
+    {
+     "id": "place-event-7",
+     "kind": "event",
+     "name": "Loan",
+     "draw": "small bank building beside a stack of coins"
+    }
+   ]
+  }
+ ]
+}

@@ -147,7 +147,7 @@ export function shares(s: S, catId: string, c: CityId): { id: string; name: stri
     const sum = own.reduce((a, b) => a + b, 0) + rv.reduce((a, b) => a + b[1], 0) + OUTSIDE;
     all += eat;
     const add = (id: string, name: string, color: string, v: number, m: boolean) => { const e = tot.get(id) ?? { name, color, v: 0, mine: m }; e.v += v; tot.set(id, e); };
-    mine.forEach((p, i) => { const b = s.brands.find((x) => x.id === p.brandId)!; add(p.id, `${b.name} ${p.name}`, b.color, eat * own[i] / sum, true); });
+    mine.forEach((p, i) => { const b = s.brands.find((x) => x.id === p.brandId)!; add(p.id, p.name.startsWith(b.name) ? p.name : `${b.name} ${p.name}`, b.color, eat * own[i] / sum, true); });
     rv.forEach(([r, v]) => add(r.id, r.name, r.color, eat * v / sum, false));
     add("none", "No-name goods", "#b9c2c4", eat * OUTSIDE / sum, false);
   }

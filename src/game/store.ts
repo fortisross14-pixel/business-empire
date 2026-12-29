@@ -15,7 +15,7 @@ export interface Settings { sound: boolean; calm: boolean; big: boolean }
 export const SETTINGS_KEY = "business-empire-3:settings";
 const loadSettings = (): Settings => { const d = { sound: true, calm: matchMedia("(prefers-reduced-motion: reduce)").matches, big: false }; try { return { ...d, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}") }; } catch { return d; } };
 export const G = {
-  s: null as S | null, ver: 0, speed: 1, paused: true, screen: "home" as "home" | "game", place: "park" as Place, sheet: null as string | null, dialog: null as Record<string, any> | null, select: null as string | null, lens: "none", product: null as string | null, toasts: [] as Toast[], saved: 0, saveState: "" as "" | "saving" | "ok" | "failed" | "newer", settings: loadSettings(), cases: {} as disk.Stars,
+  s: null as S | null, ver: 0, speed: 1, paused: true, screen: "home" as "home" | "game", place: "park" as Place, sheet: null as string | null, dialog: null as Record<string, any> | null, select: null as string | null, lens: "none", product: null as string | null, toasts: [] as Toast[], saved: 0, saveState: "" as "" | "saving" | "ok" | "failed" | "newer", settings: loadSettings(), cases: {} as disk.Stars, /** what the open product designer shows, for the lessons */ draft: null as null | { at: number; cat: string; targets: number[] },
 };
 const subs = new Set<() => void>(); let queued = false;
 export function bump() { G.ver++; if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; subs.forEach((f) => f()); }); }

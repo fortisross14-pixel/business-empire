@@ -5,7 +5,7 @@ Play it at https://fortisross14-pixel.github.io/business-empire/
 
 **Three ways to play**
 
-- **Business cases**: six short companies with one task each. They teach the game.
+- **Business cases**: six short companies with one task each. The first two are step-by-step lessons (`src/game/ui/lessons.ts`).
 - **Entrepreneur** (after two cases): $60k, one product, made by a supplier. Grow from kitchen table to company.
 - **Business angel** (after four cases): real money, factories and stores from day one, and promises to keep.
 
@@ -19,7 +19,7 @@ Play it at https://fortisross14-pixel.github.io/business-empire/
 | `tests` | Rules, simulated players for every case and start, and a balance report |
 | `src/ui`, `src/App.tsx` | The old 2.3 game, still playable as "Classic edition" |
 
-`npm run dev` to work on it, `npm test` to check the rules, `npm run build` to build. Every push to `main` is tested and published. The audit behind version 3 is in `docs/AUDIT_V3.md`.
+`npm run dev` to work on it, `npm test` to check the rules, `npm run build` to build. Every push to `main` is tested and published. The audit behind version 3 is in `docs/AUDIT_V3.md`. The prompts for the menu pictures are in `docs/GEMINI_PICTURES.md`, the same list for the computer in `art/pictures.json`.
 
 ---
 

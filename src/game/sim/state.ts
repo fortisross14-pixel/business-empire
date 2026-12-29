@@ -54,7 +54,7 @@ export interface S {
   mood: { cat: string | null; mult: number; until: number }; costs: { mult: number; until: number };
   month: Month; months: Month[]; news: News[]; event: EventCard | null; nextEvent: number; goals: string[];
   mode: Mode; stage: number; /** a stage just reached, until the player has seen the card */ grew: number; /** sales of months no longer kept */ earlier: number; perk: string; angel: Backer | null;
-  caseId: string; /** stars won in a business case, 0 while it runs */ won: number; lost: boolean;
+  caseId: string; /** the step of the lesson in this case; none when missing or below zero */ lesson?: number; /** stars won in a business case, 0 while it runs */ won: number; lost: boolean;
   broke: number; over: boolean; bailout: boolean; plots: number;
 }
 
