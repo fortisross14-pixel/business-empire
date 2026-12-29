@@ -10,12 +10,12 @@ import { priceScore, rivalPull, wantScore } from "../sim/market";
 import { devCost, devDays, extraSlots, lineOf, lineOutput, productLimit, qualityOf, qualityParts, ready, redesignCost, unitCostOf, type Spec } from "../sim/rules";
 import type { MadeBy, S } from "../sim/state";
 import { outfitKey, productShot, type Outfit } from "../render/thumbs";
-import type { Look } from "../render/logo";
+import { lookKey, type Look } from "../render/logo";
 import { G, act, set } from "../store";
 import { sfx } from "../sfx";
 import { Btn, Choice, Dialog, Field, Groups, Icon, Mark, Meter, Pic, Slider, Stat, brandLook, money, pct, price } from "./kit";
 
-export const Thumb = ({ c, look, o, w, h }: { c: string; look: Look; o?: Outfit; w: number; h: number }) => <Pic id={c + look.name + look.color + look.mark + outfitKey(o ?? {})} make={() => productShot(c, look, o)} w={w} h={h} />;
+export const Thumb = ({ c, look, o, w, h }: { c: string; look: Look; o?: Outfit; w: number; h: number }) => <Pic id={c + lookKey(look) + outfitKey(o ?? {})} make={() => productShot(c, look, o)} w={w} h={h} />;
 
 /** A guess of how each group would like this product next to what rivals sell: 0..1. */
 export function liking(s: S, o: Shape & { brandId: string; design: number[]; quality: number; price: number; targets: number[]; face?: string }) { const b = s.brands.find((x) => x.id === o.brandId)!; const k = cat(o.cat), face = faceOf(o.face)?.fit, wf = wishFit(s, o, true), fit = shapeFit(o).map((x, i) => x + wf[i] + (face?.[i] ?? 0)); const rivals = s.rivals.filter((r) => r.industry === k.industry); return SEGS.map((_, i) => { const m = Math.exp(wantScore({ design: o.design, quality: o.quality, rep: b.rep, position: b.position, targets: o.targets, fresh: 1, fit }, k.industry, i) + priceScore(o.price / usualPrice(o.cat, o.format), i)); return m / (m + rivals.reduce((a, r) => a + rivalPull(r, i), 0) / rivals.length * 2); }); }

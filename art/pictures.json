@@ -1612,7 +1612,7 @@
      "kind": "cto",
      "name": "",
      "sex": "m",
-     "draw": "man, 60s, wild white hair, lab coat"
+     "draw": "man, 60s, neat side-parted white hair, short white beard, round belly, lab coat"
     },
     {
      "id": "person-cto-3",
@@ -1661,7 +1661,7 @@
      "kind": "cto",
      "name": "",
      "sex": "f",
-     "draw": "woman, 40s, headscarf, lab coat, tablet"
+     "draw": "woman, 40s, patterned headscarf, lab coat, plain grey tablet without any sign"
     },
     {
      "id": "person-cto-10",
@@ -1717,7 +1717,7 @@
      "kind": "customer",
      "name": "Bargain hunter",
      "sex": "f",
-     "draw": "woman, 42, shopping bags, coupons in hand"
+     "draw": "woman, 42, shopping bag, two blank paper coupons in hand"
     },
     {
      "id": "person-customer-8",
@@ -1794,7 +1794,7 @@
      "kind": "customer",
      "name": "Star",
      "sex": "m",
-     "draw": "man, 28, film star smile, white suit, sunglasses"
+     "draw": "man, 28, slicked-back dark hair, white suit, sunglasses, big smile"
     },
     {
      "id": "person-customer-19",
@@ -1899,7 +1899,7 @@
      "kind": "rival",
      "name": "Fern & Co",
      "sex": "f",
-     "draw": "woman, 38, linen dress, leaf in her hair"
+     "draw": "woman, 38, linen dress, white daisy in her hair"
     },
     {
      "id": "person-rival-4",
@@ -1948,7 +1948,7 @@
      "kind": "rival",
      "name": "Orbit",
      "sex": "m",
-     "draw": "man, 41, black turtleneck, rimless glasses, cool stare"
+     "draw": "man, 41, short red hair, silver bomber jacket, orange-tinted glasses, cool stare"
     }
    ]
   },

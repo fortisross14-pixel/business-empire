@@ -14,7 +14,12 @@ function invest(s: S, amount: number): boolean { if (s.cash < amount) return fal
 function spend(s: S, amount: number, k: "marketing" | "research" | "other" | "fees"): boolean { if (s.cash < amount) return false; s.cash -= amount; s.month.books[k] += amount; return true; }
 
 // ---------- brands and products ----------
-export function createBrand(s: S, o: { name: string; color: string; mark: BrandMark; position: string }): Done {
+/** New colors and logo for a brand. Free: it changes nothing but the looks. */
+export function redress(s: S, id: string, o: { color: string; second: string; mark: BrandMark }): Done {
+  const b = s.brands.find((x) => x.id === id); if (!b) return "No such brand"; if (o.color === o.second) return "Choose two different colors";
+  if (b === s.brands[0] && s.color === b.color) s.color = o.color; Object.assign(b, { color: o.color, second: o.second, mark: o.mark }); say(s, "info", `${b.name} has a new look.`); return null;
+}
+export function createBrand(s: S, o: { name: string; color: string; second?: string; mark: BrandMark; position: string }): Done {
   const name = o.name.trim();
   if (!name) return "Give the brand a name";
   if (s.brands.some((b) => b.name.toLowerCase() === name.toLowerCase())) return "You already have a brand with that name";

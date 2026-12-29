@@ -1,5 +1,5 @@
 // Ideas are the scarce resource. They buy plays: new ways to launch, to sell and to deal with rivals.
-import { SEGS, cat, chain, city, cityGroup, position, LOTS, parseLot } from "./data";
+import { SEGS, cat, chain, city, cityGroup, position, LOTS, parseLot, rivalSecond } from "./data";
 import { newWish } from "./launch";
 import { ROYALTY, faceCost, faceOf } from "./faces";
 import { clamp, nid, pick, say, type Listing, type Product, type S } from "./state";
@@ -63,7 +63,7 @@ export const takeCost = (s: S, id: string) => { const r = s.rivals.find((x) => x
 export function takeover(s: S, id: string): string | null {
   if (!knowsPlay(s, "take")) return "Learn it in Ideas first"; const r = s.rivals.find((x) => x.id === id)!, cost = takeCost(s, id); if (s.cash < cost) return NO_MONEY; s.cash -= cost; s.month.books.invested += cost;
   const know = Object.fromEntries(Object.entries(s.brands[0]?.know ?? {}).map(([c]) => [c, SEGS.map((_, g) => clamp(r.know * (.5 + position(r.position).fit[g] * .5), .02, .8))])) as Product["know"];
-  const b = { id: nid(s, "b"), name: r.name, color: r.color, mark: "square" as const, position: r.position, rep: 30 + r.quality * .35, know, born: s.day }; s.brands.push(b);
+  const b = { id: nid(s, "b"), name: r.name, color: r.color, second: rivalSecond(r), mark: "square" as const, position: r.position, rep: 30 + r.quality * .35, know, born: s.day }; s.brands.push(b);
   const lots = s.rivalShops.filter((x) => x.rival === id && s.cities.includes(parseLot(x.lot).city)); for (const x of lots) s.shops.push({ id: nid(s, "s"), lot: x.lot, brandId: b.id, format: LOTS[parseLot(x.lot).index], products: [], ready: s.day + 7, takings: 0, profit: 0, month: 0, last: 0, lastProfit: 0 });
   s.rivalShops = s.rivalShops.filter((x) => x.rival !== id); s.rivals = s.rivals.filter((x) => x !== r); s.moves = s.moves?.filter((m) => m.rival !== id); s.bought = (s.bought ?? 0) + 1; s.newcomer = (s.season?.n ?? 0) + 2;
   say(s, "good", `${r.name} is yours${lots.length ? `, with ${lots.length} shop${lots.length > 1 ? "s" : ""}. Put something on the shelves` : ""}.`); return null;

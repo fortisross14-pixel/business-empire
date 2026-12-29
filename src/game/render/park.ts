@@ -5,7 +5,7 @@ import { buildDays } from "../sim/actions";
 import { lineOf } from "../sim/rules";
 import { parkModel, siteModel } from "./buildings3d";
 import { Kit, dispose, rng, shade } from "./kit";
-import { signTexture, type Look } from "./logo";
+import { lookKey, signTexture, type Look } from "./logo";
 import type { View } from "./stage";
 const PX = 14, PZ = 12.4;
 /** Plots go down each column: 0 1 2 is the first column, 3 4 5 the second, and so on. */
@@ -28,10 +28,10 @@ export class ParkScene implements View {
   }
   private empty(owned: boolean, next: boolean, seed: number) { const k = new Kit(); const r = rng(seed); if (owned) { k.box(11, .06, 9, "#b3d694", 0, 0, 0); for (const [w, d, x, z] of [[11, .14, 0, 4.43], [11, .14, 0, -4.43], [.14, 9, 5.43, 0], [.14, 9, -5.43, 0]]) k.box(w, .1, d, "#f6f4ea", x, 0, z); k.box(1.8, .03, .42, "#ffffff", 0, .06, 0, { low: 1 }); k.box(.42, .03, 1.8, "#ffffff", 0, .061, 0, { low: 1 }); } else { k.box(11, .05, 9, "#86b86c", 0, 0, 0); for (let i = 0; i < 26; i++) { const x = -4.9 + r() * 9.8, z = -4 + r() * 7.4; if (next && Math.abs(x) < 2 && z > .5) continue; r() < .6 ? k.tree(x, z, .8 + r() * .8) : k.pine(x, z, 1 + r() * .8); } if (next) { for (const s of [-1, 1]) k.box(.1, 1.4, .1, "#8a6a45", s, 0, 3); k.sign(signTexture("LAND FOR SALE", "#d9402f", 3.4, "#fff8e6"), 2.6, .76, 0, 1.3, 3.07); } } return k.build(); }
   sync(s: S, look: Look) {
-    this.busy = []; if (this.truckColor !== look.color) { this.truckColor = look.color; this.trucks.forEach((t) => this.root.remove(t.o)); this.trucks = Array.from({ length: 9 }, (_, i) => { const k = new Kit(); k.truck(0, 0, 0, look.color); const o = k.build(); o.scale.setScalar(1.35); o.userData.skip = true; this.root.add(o); return { o, lane: i % 3, t: i * 31, v: 4.5 + (i % 3) * .6 }; }); }
+    this.busy = []; if (this.truckColor !== lookKey(look)) { this.truckColor = lookKey(look); this.trucks.forEach((t) => this.root.remove(t.o)); this.trucks = Array.from({ length: 9 }, (_, i) => { const k = new Kit(); k.truck(0, 0, 0, look.color, 0, look.second); const o = k.build(); o.scale.setScalar(1.35); o.userData.skip = true; this.root.add(o); return { o, lane: i % 3, t: i * 31, v: 4.5 + (i % 3) * .6 }; }); }
     for (let i = 0; i < 12; i++) {
       const b = s.buildings.find((x) => x.plot === i); let key = b ? "" : i < s.plots ? "free" : i < s.plots + 3 ? "sale" : "wood"; let ind: IndustryId = s.industry;
-      if (b) { const j = b.lines.map((l) => l.job).find((x) => x); if (j) ind = cat((j.kind === "product" ? s.products.find((x) => x.id === j.id) : s.deals.find((x) => x.id === j.id))?.cat ?? "cleanser").industry; const left = b.ready - s.day; key = left > 0 ? `site${Math.ceil((1 - left / buildDays(b.kind, b.level)) * 3)}` : `${b.kind}|${lv(s, b)}|${ind}|${look.name}|${look.color}|${look.mark}`; if (b.kind === "factory" && left <= 0 && b.lines.some((l) => l.job)) this.busy.push(i); }
+      if (b) { const j = b.lines.map((l) => l.job).find((x) => x); if (j) ind = cat((j.kind === "product" ? s.products.find((x) => x.id === j.id) : s.deals.find((x) => x.id === j.id))?.cat ?? "cleanser").industry; const left = b.ready - s.day; key = left > 0 ? `site${Math.ceil((1 - left / buildDays(b.kind, b.level)) * 3)}` : `${b.kind}|${lv(s, b)}|${ind}|${lookKey(look)}`; if (b.kind === "factory" && left <= 0 && b.lines.some((l) => l.job)) this.busy.push(i); }
       const old = this.plots[i]; if (old?.key === key) continue; if (old) { this.root.remove(old.o); dispose(old.o); if (b) this.pop.set(i, 0); } const o = !b ? this.empty(i < s.plots, i === s.plots + 1, i + 9) : key.startsWith("site") ? siteModel(Number(key[4]) / 3 || .2) : parkModel(b.kind, lv(s, b), look, ind); const p = plotPos(i); o.position.set(p.x, 0, p.z); o.userData.pick = b ? `building:${b.id}` : i < s.plots ? `plot:${i}` : i < s.plots + 3 ? "land" : undefined; this.root.add(o); this.plots[i] = { key, o };
     }
     this.level = s.buildings.filter((b) => b.kind === "factory").map((b) => [b.plot, b.level]) as [number, number][]; void lineOf; void shade;

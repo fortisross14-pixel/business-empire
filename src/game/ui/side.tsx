@@ -4,6 +4,7 @@ import { LAND_COST, buyLand, chainSays, closeShop, listingFee, moveBuilding, ren
 import { lineOutput, person, storageCap, storageUsed } from "../sim/rules";
 import { STAGES, locked } from "../sim/growth";
 import { lv } from "../render/park";
+import { lookKey } from "../render/logo";
 import type { Building, S } from "../sim/state";
 import { chainPic, parkShot, personShot, placeShot, shopShot } from "../render/thumbs";
 import { act, set, useG } from "../store";
@@ -26,7 +27,7 @@ export function Side() {
 function BuildingPanel({ s, b }: { s: S; b: Building }) {
   const [move, setMove] = useState(false); const [sure, setSure] = useState(false); const up = upgradeCost(b); const wait = b.ready - s.day; const d = person(s, b.director); const next = up === null ? null : b.kind === "factory" ? FACTORY[b.level + 1] : PARK[b.kind].levels[b.level + 1];
   const co = companyLook(s); const no = locked(s, b.kind === "factory" ? "factory:" + (b.level + 1) : b.kind);
-  return <><Pic id={`${b.kind}${lv(s, b)}${co.color}${co.name}`} make={() => parkShot(b.kind, lv(s, b), co, s.industry)} w={336} h={186} />
+  return <><Pic id={`${b.kind}${lv(s, b)}${lookKey(co)}`} make={() => parkShot(b.kind, lv(s, b), co, s.industry)} w={336} h={186} />
     {wait > 0 ? <div className="stack"><h3>Ready in {wait} days</h3><Meter v={1} max={Math.max(2, wait / 4)} tone="sun" /><p className="note">You can already hire its director and design what it will make.</p></div> : null}
     {b.kind === "factory" && <><div className="row"><span className="grow">{d ? <strong>{d.name}</strong> : <strong className="bad">No director</strong>}<br />{d ? <Stars v={d.craft} label="Quality" /> : <small>Half speed, no quality bonus</small>}</span>{d && <Pic id={d.id} make={() => personShot(d)} w={58} h={58} />}<Btn small kind={d ? "" : "main"} onClick={() => set({ dialog: { kind: "hire", role: "factory", factory: b.id } })}>{d ? "Replace" : "Hire one"}</Btn></div>
       <div className="stats"><Stat k="Machines" v={`${FACTORY[b.level].machines} quality`} /><Stat k="Each line makes" v={`${money(lineOutput(s, b))} a day`} /></div>
@@ -43,7 +44,7 @@ function BuildingPanel({ s, b }: { s: S; b: Building }) {
 const Profile = ({ c, d }: { c: CityId; d: number }) => { const pop = SEG_POP[c][d], all = pop.reduce((a, b) => a + b, 0); return <Bars rows={pop.map((v, i) => ({ name: SEGS[i].name, v, label: pct(v / all) })).sort((a, b) => b.v - a.v).slice(0, 5)} />; };
 function LotPanel({ s, lot }: { s: S; lot: string }) {
   const l = parseLot(lot), f = SHOPS[l.size]; const [b, setB] = useState(s.brands[0]?.id ?? ""); const look = brandLook(s, b); const no = locked(s, "shop:" + l.size);
-  return <><Pic id={lot[0] + l.size + look.name + look.color} make={() => shopShot(l.size, look)} w={336} h={186} /><div className="stats"><Stat k="Rent and staff" v={money(lotRent(lot) + f.staff)} sub="a month" /><Stat k="Shelves" v={f.slots} sub="products" /></div>
+  return <><Pic id={lot[0] + l.size + lookKey(look)} make={() => shopShot(l.size, look)} w={336} h={186} /><div className="stats"><Stat k="Rent and staff" v={money(lotRent(lot) + f.staff)} sub="a month" /><Stat k="Shelves" v={f.slots} sub="products" /></div>
     <div className="stack"><h3>Who lives here</h3><Profile c={l.city} d={l.district} /></div>
     <p className="note">{l.size === 2 ? "A flagship draws people from the whole city and builds your reputation." : l.size === 1 ? "Serves this district well and pulls some shoppers from around it." : "Cheap and small. Good for one district."}</p>
     {s.brands.length > 1 && <Choice label="Brand" value={b} onChange={setB} options={s.brands.map((x) => ({ v: x.id, t: <><Mark b={x} s={20} />{x.name}</> }))} />}

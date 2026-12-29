@@ -217,6 +217,13 @@ export const POSITIONS: Positioning[] = [
   { id: "luxury", name: "Luxury", line: "Rare, beautiful, expensive", fit: [-.35, .3, .15, -.35, -.05, .6, -.7, -.05] },
 ];
 export const position = (id: string) => POSITIONS.find((p) => p.id === id)!;
+/** A second color that goes with the first, for brands that have not chosen one. */
+const PARTNER: Record<string, string> = { "#e2557b": "#f0c02e", "#e8912d": "#2f6fd0", "#f0c02e": "#2b3a4a", "#4f9d4a": "#f0c02e", "#1f8f86": "#e8912d", "#2f6fd0": "#f0c02e", "#7a57c2": "#e2557b", "#b8433a": "#ffffff", "#2b3a4a": "#e8912d", "#8c6239": "#f0c02e",
+  // rivals
+  "#5a3a6e": "#e8c9a0", "#4aa3c7": "#ffffff", "#6fa35a": "#8c6239", "#d9402f": "#ffd25a", "#2f8fbf": "#e2557b", "#e0a020": "#b8433a", "#5a9a3c": "#ffffff", "#c9523f": "#2f6fd0", "#1f4a3f": "#d9b45a" };
+export const secondFor = (color: string) => PARTNER[color] ?? "#ffffff";
+export const COLOR_NAMES: Record<string, string> = { "#ffffff": "White", "#e2557b": "Pink", "#e8912d": "Orange", "#f0c02e": "Yellow", "#4f9d4a": "Green", "#1f8f86": "Teal", "#2f6fd0": "Blue", "#7a57c2": "Purple", "#b8433a": "Red", "#2b3a4a": "Navy", "#8c6239": "Brown" };
+export const SECOND_COLORS = ["#ffffff", "#e2557b", "#e8912d", "#f0c02e", "#4f9d4a", "#1f8f86", "#2f6fd0", "#7a57c2", "#b8433a", "#2b3a4a", "#8c6239"];
 export const BRAND_COLORS = ["#e2557b", "#e8912d", "#f0c02e", "#4f9d4a", "#1f8f86", "#2f6fd0", "#7a57c2", "#b8433a", "#2b3a4a", "#8c6239"];
 export const BRAND_MARKS = ["circle", "square", "diamond", "shield", "leaf", "star", "bolt", "drop"] as const;
 export type BrandMark = typeof BRAND_MARKS[number];
@@ -358,24 +365,25 @@ export const MEDIA: Medium[] = [
 export const medium = (id: string) => MEDIA.find((m) => m.id === id)!;
 
 // ---------- rivals ----------
-export interface RivalSeed { id: string; name: string; industry: IndustryId; color: string; position: string; quality: number; price: number; design: number[]; know: number }
+export interface RivalSeed { id: string; name: string; industry: IndustryId; color: string; second?: string; position: string; quality: number; price: number; design: number[]; know: number }
 export const RIVALS: RivalSeed[] = [
   { id: "lumiere", name: "Lumière", industry: "beauty", color: "#5a3a6e", position: "luxury", quality: 66, price: 1.5, design: [.35, .1, .5, .05], know: .7 },
   { id: "dermadaily", name: "Derma Daily", industry: "beauty", color: "#4aa3c7", position: "everyday", quality: 47, price: 1, design: [.4, .15, .1, .35], know: .72 },
   { id: "fern", name: "Fern & Co", industry: "beauty", color: "#6fa35a", position: "care", quality: 42, price: .92, design: [.15, .5, .1, .25], know: .45 },
   { id: "bigtop", name: "Big Top Toys", industry: "toys", color: "#d9402f", position: "everyday", quality: 46, price: 1, design: [.5, .15, .25, .1], know: .78 },
   { id: "brightmind", name: "Bright Minds", industry: "toys", color: "#2f8fbf", position: "premium", quality: 58, price: 1.3, design: [.15, .5, .25, .1], know: .5 },
-  { id: "zapco", name: "Zapco", industry: "toys", color: "#7a57c2", position: "young", quality: 36, price: .8, design: [.45, 0, .05, .5], know: .55 },
+  { id: "zapco", name: "Zapco", industry: "toys", color: "#7a57c2", second: "#4f9d4a", position: "young", quality: 36, price: .8, design: [.45, 0, .05, .5], know: .55 },
   { id: "crunchco", name: "Crunch Co", industry: "food", color: "#e0a020", position: "everyday", quality: 44, price: .98, design: [.5, .05, .2, .25], know: .85 },
   { id: "greenfield", name: "Greenfield", industry: "food", color: "#5a9a3c", position: "care", quality: 55, price: 1.28, design: [.25, .55, .1, .1], know: .5 },
   { id: "pennywise", name: "Penny's", industry: "food", color: "#c9523f", position: "value", quality: 30, price: .7, design: [.45, .05, .4, .1], know: .65 },
   { id: "maisonvert", name: "Maison Vert", industry: "fashion", color: "#1f4a3f", position: "luxury", quality: 68, price: 1.6, design: [.35, .05, .1, .5], know: .6 },
-  { id: "loopwear", name: "Loop", industry: "fashion", color: "#e2557b", position: "young", quality: 38, price: .75, design: [.6, .25, .05, .1], know: .75 },
-  { id: "northtrail", name: "Northtrail", industry: "fashion", color: "#8c6239", position: "everyday", quality: 52, price: 1.08, design: [.1, .4, .45, .05], know: .55 },
-  { id: "orbit", name: "Orbit", industry: "tech", color: "#2b3a4a", position: "premium", quality: 66, price: 1.42, design: [.3, .5, .1, .1], know: .8 },
-  { id: "kanto", name: "Kanto", industry: "tech", color: "#2f6fd0", position: "everyday", quality: 50, price: 1, design: [.35, .1, .2, .35], know: .72 },
-  { id: "budgetron", name: "Budgetron", industry: "tech", color: "#e8912d", position: "value", quality: 32, price: .66, design: [.4, .05, .25, .3], know: .45 },
+  { id: "loopwear", name: "Loop", industry: "fashion", color: "#e2557b", second: "#2b3a4a", position: "young", quality: 38, price: .75, design: [.6, .25, .05, .1], know: .75 },
+  { id: "northtrail", name: "Northtrail", industry: "fashion", color: "#8c6239", second: "#4f9d4a", position: "everyday", quality: 52, price: 1.08, design: [.1, .4, .45, .05], know: .55 },
+  { id: "orbit", name: "Orbit", industry: "tech", color: "#2b3a4a", second: "#4aa3c7", position: "premium", quality: 66, price: 1.42, design: [.3, .5, .1, .1], know: .8 },
+  { id: "kanto", name: "Kanto", industry: "tech", color: "#2f6fd0", second: "#ffffff", position: "everyday", quality: 50, price: 1, design: [.35, .1, .2, .35], know: .72 },
+  { id: "budgetron", name: "Budgetron", industry: "tech", color: "#e8912d", second: "#7a57c2", position: "value", quality: 32, price: .66, design: [.4, .05, .25, .3], know: .45 },
 ];
+export const rivalSecond = (r: { id: string; color: string }) => RIVALS.find((x) => x.id === r.id)?.second ?? secondFor(r.color);
 
 // ---------- people ----------
 export type ChiefRole = "cfo" | "cmo" | "coo" | "cto";

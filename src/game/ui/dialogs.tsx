@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { BRAND_COLORS, BRAND_MARKS, CATEGORIES, FACTORY, PARK, POSITIONS, ROLES, SEGS, TRAITS, type BrandMark, type ParkKind, type Role } from "../sim/data";
-import { SEARCH_COST, build, buildDays, createBrand, hire, rename, search } from "../sim/actions";
+import { BRAND_COLORS, BRAND_MARKS, COLOR_NAMES, SECOND_COLORS, secondFor, CATEGORIES, FACTORY, PARK, POSITIONS, ROLES, SEGS, TRAITS, type BrandMark, type ParkKind, type Role } from "../sim/data";
+import { SEARCH_COST, build, buildDays, createBrand, hire, redress, rename, search } from "../sim/actions";
 import { CHAPTERS, GOALS, rewardOf } from "../sim/goals";
 import { STAGES, locked } from "../sim/growth";
 import { companyValue, person } from "../sim/rules";
 import type { S } from "../sim/state";
-import { EVENT_PIC, parkShot, personShot, placeShot, productShot } from "../render/thumbs";
+import { EVENT_PIC, parkShot, personShot, placeShot, productShot, shopShot } from "../render/thumbs";
+import { lookKey } from "../render/logo";
 import { G, act, choose, closeCase, leave, openCase, saveNow, set, setting, takeOver, useG } from "../store";
 import { ProductWizard } from "./wizard";
 import { Aim, AngelCard, Brief, CaseEnd, Grown } from "./cases";
@@ -30,18 +31,25 @@ export function Dialogs() {
   if (s.board === "plan" && s.season) return <Board s={s} />;
   if (!d) return null;
   switch (d.kind) {
-    case "brand": return <NewBrand s={s} />; case "build": return <Build s={s} plot={d.plot} only={d.only} />; case "hire": return <Hire s={s} role={d.role} factory={d.factory} />; case "product": return <ProductWizard key={d.id ?? "new"} s={s} line={d.line} edit={d.id} />; case "goals": return <Goals s={s} />; case "news": return <News s={s} />; case "menu": return <Menu />; case "brief": return <Brief s={s} />; case "rename": return <Rename id={d.id} name={d.name} />;
+    case "brand": return <BrandDialog s={s} id={d.id} />; case "build": return <Build s={s} plot={d.plot} only={d.only} />; case "hire": return <Hire s={s} role={d.role} factory={d.factory} />; case "product": return <ProductWizard key={d.id ?? "new"} s={s} line={d.line} edit={d.id} />; case "goals": return <Goals s={s} />; case "news": return <News s={s} />; case "menu": return <Menu />; case "brief": return <Brief s={s} />; case "rename": return <Rename id={d.id} name={d.name} />;
   } return null;
 }
 
-function NewBrand({ s }: { s: S }) {
-  const [name, setName] = useState(s.brands.length ? "" : s.company); const [color, setColor] = useState(s.brands.length ? BRAND_COLORS[s.brands.length % 10] : s.color); const [mark, setMark] = useState<BrandMark>("circle"); const [pos, setPos] = useState("everyday"); const best = POSITIONS.find((p) => p.id === pos)!; const likes = best.fit.map((f, i) => [f, i] as const).sort((a, b) => b[0] - a[0]);
-  const demo = CATEGORIES.find((c) => c.industry === s.industry)!; const look = { name: name || "?", color, mark };
-  return <Dialog title={s.brands.length ? "New brand" : "Create your brand"} onClose={close} wide={900} foot={<><span className="grow note">{s.brands.length ? "A new brand costs $60k and starts unknown." : "Your first brand is free."}</span><Btn kind="main" disabled={!name.trim()} onClick={() => act((x) => createBrand(x, { name, color, mark, position: pos }), "good") && close()}>Create brand</Btn></>}>
-    <div className="cols" style={{ gridTemplateColumns: "230px 1fr", gap: 24 }}><div className="stack" style={{ background: "#e6efec", borderRadius: 14, padding: 14, justifyItems: "center" }}><Mark b={look} s={84} /><h3>{name || "Your brand"}</h3><Pic id={name.slice(0, 1) + color + mark} make={() => productShot(demo.id, look)} w={180} h={160} /></div>
-      <div className="stack" style={{ gap: 15 }}><Field label="Name"><input type="text" autoFocus maxLength={16} value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        <Field label="Logo"><div className="row wrap"><div className="swatches">{BRAND_MARKS.map((m) => <button type="button" key={m} aria-label={m} aria-pressed={m === mark} className={m === mark ? "on" : ""} onClick={() => setMark(m)}><Mark b={{ ...look, mark: m }} s={30} /></button>)}</div><div className="swatches">{BRAND_COLORS.map((c) => <button type="button" key={c} aria-label={`Color ${c}`} aria-pressed={c === color} className={c === color ? "on" : ""} style={{ background: c }} onClick={() => setColor(c)} />)}</div></div></Field>
-        <Field label="What it stands for" hint={<>Liked by {likes.slice(0, 2).map(([, i]) => SEGS[i].name.toLowerCase()).join(" and ")}, less by {SEGS[likes.at(-1)![1]].name.toLowerCase()}</>}><div className="grid3">{POSITIONS.map((p) => <button type="button" key={p.id} className={`pick ${pos === p.id ? "on" : ""}`} aria-pressed={pos === p.id} onClick={() => { sfx("click"); setPos(p.id); }}><span><strong>{p.name}</strong><small>{p.line}</small></span></button>)}</div></Field></div></div></Dialog>;
+const Colors = ({ list, v, on, off }: { list: string[]; v: string; on: (c: string) => void; off?: string }) => <div className="swatches">{list.map((c) => <button type="button" key={c} aria-label={COLOR_NAMES[c] ?? c} title={COLOR_NAMES[c]} aria-pressed={c === v} disabled={c === off} className={c === v ? "on" : ""} style={{ background: c }} onClick={() => on(c)} />)}</div>;
+/** A new brand, or new colors for one there is. */
+function BrandDialog({ s, id }: { s: S; id?: string }) {
+  const old = s.brands.find((b) => b.id === id); const first = old?.color ?? (s.brands.length ? BRAND_COLORS[s.brands.length % 10] : s.color);
+  const [name, setName] = useState(old?.name ?? (s.brands.length ? "" : s.company)); const [color, setColor] = useState(first); const [second, setSecond] = useState(old?.second ?? secondFor(first)); const [chosen, setChosen] = useState(!!old?.second); const [mark, setMark] = useState<BrandMark>(old?.mark ?? "circle"); const [pos, setPos] = useState("everyday"); const best = POSITIONS.find((p) => p.id === pos)!; const likes = best.fit.map((f, i) => [f, i] as const).sort((a, b) => b[0] - a[0]);
+  const mine = old && s.products.find((p) => p.active && p.brandId === old.id); const demo = mine?.cat ?? CATEGORIES.find((c) => c.industry === s.industry)!.id; const look = { name: name || "?", color, second, mark };
+  // The two colors are never the same: until the second is chosen by hand it follows the first, afterwards they swap.
+  const pick1 = (c: string) => { sfx("click"); if (!chosen) setSecond(secondFor(c)); else if (c === second) setSecond(color); setColor(c); }; const pick2 = (c: string) => { sfx("click"); setChosen(true); setSecond(c); };
+  const save = () => (old ? act((x) => redress(x, old.id, { color, second, mark }), "good") : act((x) => createBrand(x, { name, color, second, mark, position: pos }), "good")) && close();
+  return <Dialog title={old ? `The look of ${old.name}` : s.brands.length ? "New brand" : "Create your brand"} onClose={close} wide={900} foot={<><span className="grow note">{old ? "Free. Packs, signs and vans change at once." : s.brands.length ? "A new brand costs $60k and starts unknown." : "Your first brand is free."}</span><Btn kind="main" disabled={!name.trim()} onClick={save}>{old ? "Use this look" : "Create brand"}</Btn></>}>
+    <div className="cols" style={{ gridTemplateColumns: "230px 1fr", gap: 24 }}><div className="stack" style={{ background: "#e6efec", borderRadius: 14, padding: 14, justifyItems: "center" }}><Mark b={look} s={84} /><h3>{name || "Your brand"}</h3><Pic id={demo + name + lookKey(look)} make={() => productShot(demo, look, mine)} w={180} h={150} /><Pic id={"shop" + name + lookKey(look)} make={() => shopShot(1, look)} w={180} h={120} /></div>
+      <div className="stack" style={{ gap: 14 }}>{!old && <Field label="Name"><input type="text" autoFocus maxLength={16} value={name} onChange={(e) => setName(e.target.value)} /></Field>}
+        <Field label="Logo"><div className="swatches">{BRAND_MARKS.map((m) => <button type="button" key={m} aria-label={m} aria-pressed={m === mark} className={m === mark ? "on" : ""} onClick={() => setMark(m)}><Mark b={{ ...look, mark: m }} s={32} /></button>)}</div></Field>
+        <Field label="Main color"><Colors list={BRAND_COLORS} v={color} on={pick1} /></Field><Field label="Second color"><Colors list={SECOND_COLORS} v={second} on={pick2} off={color} /></Field>
+        {!old && <Field label="What it stands for" hint={<>Liked by {likes.slice(0, 2).map(([, i]) => SEGS[i].name.toLowerCase()).join(" and ")}, less by {SEGS[likes.at(-1)![1]].name.toLowerCase()}</>}><div className="grid3">{POSITIONS.map((p) => <button type="button" key={p.id} className={`pick ${pos === p.id ? "on" : ""}`} aria-pressed={pos === p.id} onClick={() => { sfx("click"); setPos(p.id); }}><span><strong>{p.name}</strong><small>{p.line}</small></span></button>)}</div></Field>}</div></div></Dialog>;
 }
 
 function Build({ s, plot, only }: { s: S; plot: number; only?: ParkKind }) {
@@ -50,7 +58,7 @@ function Build({ s, plot, only }: { s: S; plot: number; only?: ParkKind }) {
   const lockOf = (i: number) => locked(s, kind === "factory" ? "factory:" + i : kind); const L = levels[Math.min(lv, levels.length - 1)]; const no = lockOf(L.i); const poor = !no && s.cash < L.cost;
   return <Dialog title="What do you want to build here?" sub={kind === "factory" ? "How much you invest decides how good your products can be." : PARK[kind].line + "."} onClose={close} wide={1060} foot={<><span className="grow">{L.name}: {buildDays(kind, L.i)} days to build, then {money(L.up)} a month. <span className={poor ? "bad" : "note"}>{no ? no + "." : poor ? "Not enough cash." : `Leaves you ${money(s.cash - L.cost)}.`}</span></span><Btn kind="main" disabled={poor || !!no} onClick={() => act((x) => build(x, plot, kind, L.i), "build") && close()}>Invest {money(L.cost)}</Btn></>}>
     <div className="stack" style={{ gap: 16 }}><Choice value={kind} onChange={(k) => { setKind(k); setLv(0); }} options={(["factory", "warehouse", "lab", "studio"] as const).map((k) => ({ v: k, t: k === "factory" ? "Factory" : PARK[k].name, off: k !== "factory" && has(k), title: k !== "factory" && has(k) ? "You already have one: upgrade it" : undefined }))} />
-      <div className={kind === "factory" ? "grid4" : "grid3"}>{levels.map((l) => <button type="button" key={l.i} className={`pick v ${l.i === L.i ? "on" : ""}`} aria-pressed={l.i === L.i} onClick={() => { sfx("click"); setLv(l.i); }}><Pic id={kind + l.i + co.color + co.name} make={() => parkShot(kind, l.i, co, s.industry)} w={230} h={150} /><span><strong style={{ fontSize: 17 }}>{l.name}</strong><strong className={s.cash < l.cost ? "bad" : ""} style={{ fontSize: 20 }}>{money(l.cost)}</strong>{lockOf(l.i) && <small className="bad" style={{ display: "block" }}>{lockOf(l.i)}</small>}{l.lines.map((t) => <small key={t} style={{ display: "block", marginTop: 4 }}>{t}</small>)}</span></button>)}</div></div></Dialog>;
+      <div className={kind === "factory" ? "grid4" : "grid3"}>{levels.map((l) => <button type="button" key={l.i} className={`pick v ${l.i === L.i ? "on" : ""}`} aria-pressed={l.i === L.i} onClick={() => { sfx("click"); setLv(l.i); }}><Pic id={kind + l.i + lookKey(co)} make={() => parkShot(kind, l.i, co, s.industry)} w={230} h={150} /><span><strong style={{ fontSize: 17 }}>{l.name}</strong><strong className={s.cash < l.cost ? "bad" : ""} style={{ fontSize: 20 }}>{money(l.cost)}</strong>{lockOf(l.i) && <small className="bad" style={{ display: "block" }}>{lockOf(l.i)}</small>}{l.lines.map((t) => <small key={t} style={{ display: "block", marginTop: 4 }}>{t}</small>)}</span></button>)}</div></div></Dialog>;
 }
 
 export function Hire({ s, role, factory }: { s: S; role: Role; factory?: string }) {

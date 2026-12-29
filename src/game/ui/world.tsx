@@ -10,6 +10,7 @@ import { ParkScene, plotPos } from "../render/park";
 import { Stage } from "../render/stage";
 import { act, set, useG } from "../store";
 import { sfx } from "../sfx";
+import { lookKey } from "../render/logo";
 import { Btn, Icon, brandLook, companyLook, money, num, pct } from "./kit";
 
 interface Pin { id: string; key?: string; x: number; y: number; z: number; cls: string; rank: number; body: React.ReactNode; far?: number }
@@ -60,7 +61,7 @@ export function World({ demo }: { demo?: S }) {
   const views = useRef<Record<string, ParkScene | CityScene>>({}); const [fail, setFail] = useState(false); const [up, setUp] = useState(false);
   useEffect(() => { let st: Stage; try { st = new Stage(cv.current!); } catch { setFail(true); return; } stage = st; const lost = (e: Event) => { e.preventDefault(); setFail(true); }; const c = cv.current!; c.addEventListener("webglcontextlost", lost); setUp(true); return () => { c.removeEventListener("webglcontextlost", lost); st.dispose(); if (stage === st) stage = null; views.current = {}; }; }, []);
   // Show the chosen place and keep its models in step with the company.
-  const key = place === "park" ? s.buildings.map((b) => `${b.id}${b.plot}${b.level}${b.ready > s.day ? Math.floor((b.ready - s.day) / 10) : "r"}${b.lines.some((l) => l.job)}`).join() + (s.stage > 1) + s.plots + s.color + (s.brands[0]?.name ?? "") : s.shops.map((h) => h.id + (h.ready > s.day)).join() + s.brands.length + s.rivalShops.length;
+  const key = place === "park" ? s.buildings.map((b) => `${b.id}${b.plot}${b.level}${b.ready > s.day ? Math.floor((b.ready - s.day) / 10) : "r"}${b.lines.some((l) => l.job)}`).join() + (s.stage > 1) + s.plots + lookKey(companyLook(s)) : s.shops.map((h) => h.id + (h.ready > s.day)).join() + s.brands.map(lookKey).join() + s.rivalShops.length;
   const shown = useRef("");
   useEffect(() => { if (!stage || !up) return; let v = views.current[place]; if (!v) v = views.current[place] = place === "park" ? new ParkScene() : new CityScene(place as CityId); if (v instanceof ParkScene) v.sync(s, companyLook(s)); else v.sync(s, (id) => brandLook(s, id)); if (shown.current !== place) { stage.show(v); shown.current = place; if (demo) { stage.focus(4, 8, 62); } } }, [place, key, up]);
   useEffect(() => { if (stage) stage.calm = g.settings.calm; }, [g.settings.calm, up]);

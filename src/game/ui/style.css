@@ -88,3 +88,4 @@
 .evt { grid-template-columns: 128px 1fr; } .evt .ic { width: 128px; height: 116px; background: #eef4f2; } .pick .pic, .threat .pic, .tbl .pic { border-radius: 9px; }
 .threat .grow { min-width: 0; } .threat .btn { margin-top: 6px; } .threat b { width: 40px; }
 .face { background: linear-gradient(#eaf2ef, #d3e3de); }
+.swatches button:disabled { opacity: .28; cursor: not-allowed; }

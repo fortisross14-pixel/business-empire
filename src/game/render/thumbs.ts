@@ -4,7 +4,7 @@ import { chainModel, parkModel, shopModel } from "./buildings3d";
 import { dispose } from "./kit";
 import { bust } from "./people3d";
 import { productModel, type Dress } from "./products3d";
-import type { Look } from "./logo";
+import { lookKey, type Look } from "./logo";
 import { hasArt, hasPicture, picture, place, portrait, portraits, star } from "./pictures";
 import { isWoman } from "../sim/state";
 /** Small pictures of 3D models for the menus, drawn once by a second renderer and kept. */
@@ -19,11 +19,11 @@ export type Outfit = Partial<Dress & { format: number; model: number }>;
 const drawn = new Map<string, Promise<string>>();
 /** Small and large sizes are shown smaller and larger in the same frame. */
 export function productShot(cat: string, b: Look, o: Outfit = {}): string | Promise<string> {
-  const model = o.model ?? 0; if (!hasPicture(cat, model)) return productShot3d(cat, b, o); const key = `${cat}|${b.name}|${b.color}|${b.mark}|${outfitKey(o)}`; let p = drawn.get(key);
+  const model = o.model ?? 0; if (!hasPicture(cat, model)) return productShot3d(cat, b, o); const key = `${cat}|${lookKey(b)}|${outfitKey(o)}`; let p = drawn.get(key);
   if (!p) { if (drawn.size > 300) drawn.clear(); p = picture(cat, model, b, o).catch(() => { drawn.delete(key); return productShot3d(cat, b, o); }); drawn.set(key, p); } return p;
 }
 /** Until its picture arrives, a product is shown as a 3D model. */
-const productShot3d = (cat: string, b: Look, o: Outfit) => shot(`p|${cat}|${b.name}|${b.color}|${b.mark}|${outfitKey(o)}`, () => productModel(cat, b, { style: o.style ?? "clean", extras: o.extras ?? [] }), { yaw: .45, pitch: .3, pad: [1.3, 1.05, .88][o.format ?? 1], size: 300 });
+const productShot3d = (cat: string, b: Look, o: Outfit) => shot(`p|${cat}|${lookKey(b)}|${outfitKey(o)}`, () => productModel(cat, b, { style: o.style ?? "clean", extras: o.extras ?? [] }), { yaw: .45, pitch: .3, pad: [1.3, 1.05, .88][o.format ?? 1], size: 300 });
 export const outfitKey = (o: Outfit) => `${o.format ?? 1}${o.style ?? "clean"}${o.extras?.length ?? 0}m${o.model ?? 0}`;
 export const bustShot = (look: number, role: string) => shot(`h|${look}|${role}`, () => bust(look, role), { yaw: .22, pitch: .04, pad: .86, size: 200 });
 /** A picture from the sheets, or the 3D model where there is none. */
@@ -46,6 +46,6 @@ export const placeShot = (id: string) => place("place-" + id);
 const CHAIN = ["valuemart", "grandco", "glow", "playworld", "freshly", "stylehouse", "volt", "bazaar"]; export const chainPic = (id: string) => "chain-" + (CHAIN.indexOf(id) + 1);
 export const MEDIA_PIC: Record<string, string> = { social: "media-1", influencer: "media-2", tv: "media-3", street: "media-4", press: "media-5", promo: "media-6" };
 export const EVENT_PIC: Record<string, string> = { materials: "event-1", recall: "event-2", craze: "event-3", fair: "event-4", review: "event-5", star: "media-2", poach: "event-6" };
-export const parkShot = (k: ParkKind, l: number, b: Look, i: IndustryId) => orElse(`place-${k}-${l + 1}`, (id) => place(id, b), () => shot(`k|${k}|${l}|${b.name}|${b.color}|${b.mark}|${i}`, () => parkModel(k, l, b, i), { yaw: .6, pitch: .52, pad: .72, size: 300, aspect: 1.35 }));
-export const shopShot = (f: number, b: Look) => orElse(`place-shop-${f + 1}`, (id) => place(id, b), () => shot(`s|${f}|${b.name}|${b.color}|${b.mark}`, () => shopModel(f, b), { yaw: .5, pitch: .32, pad: .95, size: 300, aspect: 1.35 }));
+export const parkShot = (k: ParkKind, l: number, b: Look, i: IndustryId) => orElse(`place-${k}-${l + 1}`, (id) => place(id, b), () => shot(`k|${k}|${l}|${lookKey(b)}|${i}`, () => parkModel(k, l, b, i), { yaw: .6, pitch: .52, pad: .72, size: 300, aspect: 1.35 }));
+export const shopShot = (f: number, b: Look) => orElse(`place-shop-${f + 1}`, (id) => place(id, b), () => shot(`s|${f}|${lookKey(b)}`, () => shopModel(f, b), { yaw: .5, pitch: .32, pad: .95, size: 300, aspect: 1.35 }));
 export const chainShot = (kind: string, name: string, color: string) => shot(`c|${name}`, () => chainModel(kind, name, color), { yaw: .5, pitch: .36, pad: .72, size: 240, aspect: 1.35 });

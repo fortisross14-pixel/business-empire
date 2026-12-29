@@ -20,7 +20,7 @@
 3. Download it **in full size**, not as a screenshot. Google says paid plans download at 2K and free ones at 1K; 1K would look blurry in the game.
 4. Give it the file name from the table and send it to me here. One sheet at a time is fine.
 
-**Start with sheet 1 only.** I put it in the game, we look at it together, and only then you make the rest. For sheets 2 to 8, attach sheet 1 and add: *“Use the attached sheet only as the example for style, light and background.”*
+**Start with sheet 1 only.** I put it in the game, we look at it together, and only then you make the rest. For the other sheets, attach sheet 1 (for People 2, attach People 1 instead) and add: *“Use the attached sheet only as the example for style, light and background.”*
 
 ## If a sheet comes out wrong
 
@@ -164,22 +164,33 @@ Check before you finish: 5 rows, 10 pictures in each row, 50 in total, in exactl
 
 File name: `people-2.png`
 
+**Do this again: the first version came out as photos, while People 1 is painted.**
+
+1. Open a **new chat** in Gemini. An old one keeps drawing in the old style.
+2. Attach **People 1** (`art/sheets/people-1.jpg`), and no other sheet.
+3. Copy the prompt below and send it.
+4. If the people still look like photos, answer: *“These are photos. Paint them as cartoon illustrations with thin dark outlines, exactly like the attached sheet. Same people, same order.”*
+
+The order stays as it was, so the new sheet simply replaces the old one.
+
 ```text
-Create one single wide image, aspect ratio 16:9, in the highest resolution you can: a sheet of exactly 50 separate pictures in a strict grid, 10 columns and 5 rows, all cells the same size.
-LAYOUT: No lines, frames, numbers or captions. Every picture sits in the middle of its own cell, fills about three quarters of it, and never touches or overlaps its neighbor. Heads are all the same size and at the same height.
-BACKGROUND: One completely flat, even turquoise, #7FD6CF, everywhere, also between the pictures. No gradient, no floor, no shadow on the background. Never use this turquoise in the pictures themselves.
-STYLE: High-quality 3D render for a modern business game: rounded, slightly simplified shapes, real-looking materials, soft studio light from the upper left, clean edges, rich but natural colors. Head and shoulders, facing the viewer, turned a little to the right, friendly animated-film look with natural proportions. All 50 pictures look like one family made by the same artist.
-TEXT: No letters, numbers, words, logos or real brands anywhere.
-PEOPLE: 50 clearly different, invented adults with different faces, ages, builds and skin tones. Nobody may resemble a real person. Keep each person's hair, clothes and object as described. No turquoise clothes.
+The attached picture is sheet A. Make sheet B: 50 NEW people, painted by the same artist, in exactly the same style as sheet A. Put side by side, nobody could tell that they are two different sheets.
+
+STYLE, copied from sheet A: a digitally PAINTED cartoon illustration, not a photo and not a realistic 3D render. Clean thin dark outlines around faces, hair and clothes. Smooth painted skin with soft, simple shading and no pores, no skin texture, no camera blur. Slightly enlarged friendly eyes, simplified nose and mouth, hair painted in clear strands and shapes, clothes in flat, clear colors with a few folds. Soft, even light.
+POSE, copied from sheet A: head and shoulders, straight to the viewer, calm friendly look. Every bust ends in a flat, straight cut at chest height. All heads the same size and at the same height as in sheet A.
+LAYOUT: One single wide image, aspect ratio 16:9, in the highest resolution you can: a strict grid of exactly 50 separate pictures, 10 columns and 5 rows, all cells the same size. No lines, frames, numbers or captions. Every person sits in the middle of their own cell, fills about three quarters of it, and never touches or overlaps a neighbor. Things they hold stay inside the cell.
+BACKGROUND: One completely flat, even turquoise, #7FD6CF, everywhere, as in sheet A. No gradient, no floor, no shadow. No turquoise clothes or things.
+TEXT: No letters, numbers, words, codes, logos or real brands anywhere.
+PEOPLE: 50 clearly different, invented people. Do not repeat anybody from sheet A. Nobody may resemble a real or famous person. Keep each person's age, hair, clothes and object as described.
 
 THE 50 PICTURES, row by row, from left to right:
-Row 1: (1) woman, 30s, lab coat, safety glasses, messy bun; (2) man, 60s, wild white hair, lab coat; (3) young woman, South Asian, long dark hair, lab coat over a hoodie; (4) man, 40s, dark skin, short dreadlocks, lab coat; (5) woman, 50s, East Asian, grey streak, turtleneck, lab coat; (6) young man, big glasses, curly hair, soldering iron; (7) woman, 60s, short grey hair, magnifier glasses on her forehead; (8) man, 30s, long blond hair tied back, lab coat; (9) woman, 40s, headscarf, lab coat, tablet; (10) man, 50s, bald, brown beard, blue lab apron.
-Row 2: (1) young woman, 19, backpack straps, hoodie, headphones round her neck; (2) young man, 25, pierced ear, colorful jacket, dyed hair; (3) woman, 31, smart jacket, wireless earbuds; (4) man, 35, baby in a carrier on his chest; (5) woman, 54, cardigan, warm smile; (6) man, 50, silk scarf, camel coat; (7) woman, 42, shopping bags, coupons in hand; (8) older man, 72, flat cap, knitted vest; (9) young man, 20, dark skin, glasses, bicycle helmet; (10) young woman, 24, oversized sunglasses on her head, bold earrings.
-Row 3: (1) man, 29, East Asian, light suit, coffee cup; (2) woman, 33, dark skin, toddler on her arm; (3) man, 58, check shirt, reading glasses; (4) woman, 48, pearl necklace, elegant black dress; (5) man, 39, denim jacket, folded shopping list; (6) older woman, 70, white curls, lilac cardigan; (7) woman, 35, microphone in hand, trench coat; (8) man, 28, film star smile, white suit, sunglasses; (9) woman, 45, flower wreath, waving; (10) man, 50, magnifying glass held up, suspicious look.
+Row 1: (1) woman, 30s, lab coat, safety glasses, messy bun; (2) man, 60s, neat side-parted white hair, short white beard, round belly, lab coat; (3) young woman, South Asian, long dark hair, lab coat over a hoodie; (4) man, 40s, dark skin, short dreadlocks, lab coat; (5) woman, 50s, East Asian, grey streak, turtleneck, lab coat; (6) young man, big glasses, curly hair, soldering iron; (7) woman, 60s, short grey hair, magnifier glasses on her forehead; (8) man, 30s, long blond hair tied back, lab coat; (9) woman, 40s, patterned headscarf, lab coat, plain grey tablet without any sign; (10) man, 50s, bald, brown beard, blue lab apron.
+Row 2: (1) young woman, 19, backpack straps, hoodie, headphones round her neck; (2) young man, 25, pierced ear, colorful jacket, dyed hair; (3) woman, 31, smart jacket, wireless earbuds; (4) man, 35, baby in a carrier on his chest; (5) woman, 54, cardigan, warm smile; (6) man, 50, silk scarf, camel coat; (7) woman, 42, shopping bag, two blank paper coupons in hand; (8) older man, 72, flat cap, knitted vest; (9) young man, 20, dark skin, glasses, bicycle helmet; (10) young woman, 24, oversized sunglasses on her head, bold earrings.
+Row 3: (1) man, 29, East Asian, light suit, coffee cup; (2) woman, 33, dark skin, toddler on her arm; (3) man, 58, check shirt, reading glasses; (4) woman, 48, pearl necklace, elegant black dress; (5) man, 39, denim jacket, folded shopping list; (6) older woman, 70, white curls, lilac cardigan; (7) woman, 35, microphone in hand, trench coat; (8) man, 28, slicked-back dark hair, white suit, sunglasses, big smile; (9) woman, 45, flower wreath, waving; (10) man, 50, magnifying glass held up, suspicious look.
 Row 4: (1) young woman, 30, work apron, sawdust on her sleeves, sure of herself; (2) man, 34, open collar, winning smile, pointing at you; (3) woman, 45, neat cardigan, small notebook, calm look; (4) older woman, 65, banker, silver hair, sharp grey suit; (5) older man, 62, grey moustache, brown suit, gold watch chain; (6) woman, 58, engineer, short fair hair, navy boiler suit under a blazer; (7) man, 55, sea-blue suit, mayor's chain; (8) woman, 60, fur-collared dark coat, mayor's chain; (9) man, 40, linen suit, mayor's chain, sun-tanned; (10) young man, 26, vest and tie, friendly.
-Row 5: (1) woman, 50, ice-cold elegance, black dress, diamond earrings; (2) man, 45, white pharmacist coat, perfect teeth; (3) woman, 38, linen dress, leaf in her hair; (4) man, 55, circus-striped waistcoat, round belly; (5) woman, 47, professor's glasses, tweed jacket; (6) young man, 27, neon hoodie, spiky hair; (7) man, 60, cowboy hat, loud laugh; (8) woman, 63, bright apron, price tags on a string; (9) man, 52, dark green velvet suit, thin moustache; (10) man, 41, black turtleneck, rimless glasses, cool stare.
+Row 5: (1) woman, 50, ice-cold elegance, black dress, diamond earrings; (2) man, 45, white pharmacist coat, perfect teeth; (3) woman, 38, linen dress, white daisy in her hair; (4) man, 55, circus-striped waistcoat, round belly; (5) woman, 47, professor's glasses, tweed jacket; (6) young man, 27, neon hoodie, spiky hair; (7) man, 60, cowboy hat, loud laugh; (8) woman, 63, bright apron, price tags on a string; (9) man, 52, dark green velvet suit, thin moustache; (10) man, 41, short red hair, silver bomber jacket, orange-tinted glasses, cool stare.
 
-Check before you finish: 5 rows, 10 pictures in each row, 50 in total, in exactly this order, flat turquoise background, no text.
+Check before you finish: painted cartoon style like sheet A and no photos, 5 rows, 10 people in each row, 50 in total, in exactly this order, flat turquoise background, no text.
 ```
 
 ---

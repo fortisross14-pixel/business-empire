@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import * as A from "../src/game/sim/actions";
 import { contact, CONTACTS, freeStars, joinLegacy, noLegacy } from "../src/game/sim/contacts";
-import { CATEGORIES, EXTRAS, FIRST, MODELS, WOMEN } from "../src/game/sim/data";
+import { BRAND_COLORS, CATEGORIES, EXTRAS, FIRST, MODELS, RIVALS, SECOND_COLORS, WOMEN, rivalSecond, secondFor } from "../src/game/sim/data";
 import { faces } from "../src/game/sim/faces";
 import { openProduct, openingSays, OPENINGS, reactions } from "../src/game/sim/launch";
 import { PLAYS, askGroups, faceCost, faceSays, flashSale, learn, setClub, takeCost, takeover, teardown } from "../src/game/sim/playbook";
@@ -56,4 +56,9 @@ describe("famous names and versions", () => {
 describe("people and pictures", () => {
   it("there are as many portraits as the game counts on, and applicants look different", async () => { const { portraits, hasArt } = await import("../src/game/render/pictures"); for (const r of ["factory", "cmo", "coo", "cfo", "cto"] as const) for (const w of [true, false]) expect([r, w, portraits.filter((p) => p.id.startsWith(`person-${r}-`) && p.sex === (w ? "f" : "m") && !["person-cto-5", "person-cto-10"].includes(p.id)).length]).toEqual([r, w, facesFor(r, w)]); for (const f of faces()) expect([f.id, hasArt(f.id)]).toEqual([f.id, true]); for (const c of CONTACTS) expect([c.id, hasArt(c.look)]).toEqual([c.id, true]);
     for (let seed = 1; seed < 30; seed++) { const s = start([], seed); const l = s.candidates.filter((c) => c.role === "factory").map((c) => `${isWoman(c.name)}${c.look % 10}`); expect(new Set(l).size).toBe(l.length); } });
+});
+describe("two brand colors", () => {
+  it("every brand, old or new, has two different ones, and rivals do not share a pair", () => {
+    for (const c of BRAND_COLORS) { expect(SECOND_COLORS).toContain(secondFor(c)); expect(secondFor(c)).not.toBe(c); } const pairs = RIVALS.map((r) => r.color + rivalSecond(r)); expect(new Set(pairs).size).toBe(RIVALS.length); for (const r of RIVALS) expect(rivalSecond(r)).not.toBe(r.color); for (const c of BRAND_COLORS) expect(pairs).not.toContain(c + secondFor(c)); });
+  it("changing them is free and changes nothing else", () => { const s = start(), b = s.brands[0], cash = s.cash, rep = b.rep; expect(A.redress(s, b.id, { color: "#2f6fd0", second: "#2f6fd0", mark: "star" })).toBeTruthy(); expect(A.redress(s, b.id, { color: "#2f6fd0", second: "#ffffff", mark: "star" })).toBeNull(); expect([b.color, b.second, b.mark, s.color, s.cash, b.rep]).toEqual(["#2f6fd0", "#ffffff", "star", "#2f6fd0", cash, rep]); });
 });

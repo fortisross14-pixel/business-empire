@@ -1,8 +1,9 @@
 import * as THREE from "three";
-import { LOTS, chain, CHAINS, city, parseLot, type CityId, type DistrictKind } from "../sim/data";
+import { LOTS, chain, CHAINS, city, parseLot, rivalSecond, type CityId, type DistrictKind } from "../sim/data";
 import type { S } from "../sim/state";
 import { chainModel, shopModel, siteModel, vacantModel } from "./buildings3d";
 import { Kit, dispose, rng, shade, solid } from "./kit";
+import { lookKey, type Look } from "./logo";
 import type { View } from "./stage";
 export const P = 8, B = 6.6;
 const blockX = (b: number) => (b - 4) * P, blockZ = (b: number) => (b - 2.5) * P;
@@ -76,9 +77,9 @@ export class CityScene implements View {
     const rg = new THREE.RingGeometry(1, 1.12, 40); rg.rotateX(-Math.PI / 2); this.ring = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: .95, depthTest: false })); this.ring.visible = false; this.ring.userData.skip = true; this.ring.renderOrder = 5; this.root.add(this.ring); this.frame(0, 0);
   }
   /** Bring the rentable places in line with the game. */
-  sync(s: S, look: (brandId: string) => { name: string; color: string; mark: any }) {
-    for (let d = 0; d < 6; d++) for (let i = 0; i < LOTS.length; i++) { const id = `${this.id}-${d}-${i}`; const h = s.shops.find((x) => x.lot === id), rv = s.rivalShops.find((x) => x.lot === id); const b = h && look(h.brandId); const rival = rv && s.rivals.find((x) => x.id === rv.rival)!; const key = h ? (h.ready > s.day ? "site" : `own|${b!.name}|${b!.color}|${b!.mark}`) : rv ? "rival" + rv.rival : "free"; const old = this.lots.get(id); if (old?.key === key) continue;
-      if (old) { this.root.remove(old.o); dispose(old.o); if (key.startsWith("own")) this.pops.set(id, 0); } const p = lotPos(id); let o: THREE.Group; if (key === "site") { o = new THREE.Group(); const m = siteModel(.4); m.scale.setScalar(LOTS[i] === 0 ? .24 : LOTS[i] === 1 ? .4 : .52); o.add(m); } else if (h) o = shopModel(LOTS[i], b!); else if (rival) o = shopModel(LOTS[i], { name: rival.name, color: rival.color, mark: "square" }); else o = vacantModel(LOTS[i]);
+  sync(s: S, look: (brandId: string) => Look) {
+    for (let d = 0; d < 6; d++) for (let i = 0; i < LOTS.length; i++) { const id = `${this.id}-${d}-${i}`; const h = s.shops.find((x) => x.lot === id), rv = s.rivalShops.find((x) => x.lot === id); const b = h && look(h.brandId); const rival = rv && s.rivals.find((x) => x.id === rv.rival)!; const key = h ? (h.ready > s.day ? "site" : `own|${lookKey(b!)}`) : rv ? "rival" + rv.rival : "free"; const old = this.lots.get(id); if (old?.key === key) continue;
+      if (old) { this.root.remove(old.o); dispose(old.o); if (key.startsWith("own")) this.pops.set(id, 0); } const p = lotPos(id); let o: THREE.Group; if (key === "site") { o = new THREE.Group(); const m = siteModel(.4); m.scale.setScalar(LOTS[i] === 0 ? .24 : LOTS[i] === 1 ? .4 : .52); o.add(m); } else if (h) o = shopModel(LOTS[i], b!); else if (rival) o = shopModel(LOTS[i], { name: rival.name, color: rival.color, second: rivalSecond(rival), mark: "square" }); else o = vacantModel(LOTS[i]);
       o.position.set(p.x, .12, p.z); o.userData.pick = `lot:${id}`; this.root.add(o); this.lots.set(id, { key, o }); }
   }
   /** Color the districts by a number (0..1), or clear with null. */
