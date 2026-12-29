@@ -1,0 +1,106 @@
+import { CATEGORIES, CITIES, FIRST, LAST, RIVALS, SEGS, TRAITS, type BrandMark, type ChiefRole, type CityId, type IndustryId, type ParkKind, type Role, position } from "./data";
+
+export const VERSION = 1;
+export const DAYS = 30;
+
+export interface Person { id: string; name: string; look: number; role: Role; craft: number; drive: number; trait: string; salary: number; xp: number }
+export interface Brand { id: string; name: string; color: string; mark: BrandMark; position: string; rep: number; know: Record<CityId, number[]>; born: number }
+export type MadeBy = { kind: "factory"; line: string } | { kind: "supplier"; id: string } | null;
+export interface Product {
+  id: string; brandId: string; cat: string; name: string; design: number[]; material: number; price: number; targets: number[];
+  made: MadeBy; stock: number; unitCost: number; quality: number; know: Record<CityId, number[]>;
+  version: number; fresh: number; born: number; launched: number | null; cover: number; active: boolean;
+  sold: number; revenue: number; profit: number;
+  /** last 60 days: units sold and units people wanted but could not get */
+  days: { u: number; lost: number }[];
+  /** last quarter of a second look: share of the category by city, smoothed */
+  share: Partial<Record<CityId, number>>;
+}
+export interface Line { id: string; job: { kind: "product"; id: string } | { kind: "deal"; id: string } | null }
+export interface Building { id: string; plot: number; kind: ParkKind; level: number; name: string; ready: number; director: string | null; lines: Line[]; made: number }
+export interface Shop { id: string; lot: string; brandId: string; format: number; products: string[]; ready: number; takings: number; profit: number; month: number; last: number; lastProfit: number }
+export interface Listing { chain: string; product: string; city: CityId; since: number }
+export interface Campaign { id: string; name: string; city: CityId; brandId: string; productId: string | null; groups: number[]; medium: string; message: number; perDay: number; daysLeft: number; days: number; spent: number; won: number }
+export interface Deal { id: string; client: string; color: string; cat: string; perDay: number; price: number; minQuality: number; days: number; daysLeft: number; expires: number; made: number; missed: number; earned: number }
+export interface Licence { id: string; partner: string; item: string; brandId: string; perMonth: number; drain: number; daysLeft: number; days: number; expires: number; earned: number }
+export interface Loan { id: string; amount: number; left: number; rate: number }
+export interface Rival { id: string; name: string; industry: IndustryId; color: string; position: string; quality: number; price: number; design: number[]; know: number; mood: string }
+export interface Books {
+  sales: number; cogs: number; fees: number; freight: number; rent: number; shopStaff: number; salaries: number; upkeep: number; marketing: number; research: number; interest: number; tax: number; deals: number; licences: number; other: number;
+  invested: number; borrowed: number;
+  /** money put into goods in storage: paid now, a cost only when they are sold */
+  stock: number; units: number;
+}
+export interface Month { m: number; books: Books; cash: number; value: number; byProduct: Record<string, number>; byCity: Record<string, number>; byChannel: Record<string, number>; profitByProduct: Record<string, number> }
+export interface News { day: number; tone: "good" | "bad" | "info"; text: string }
+export interface EventCard { id: string; title: string; text: string; art: string; options: { label: string; effect: string; run: string }[]; data: Record<string, any> }
+export interface Project { cat: string; left: number; total: number }
+
+export interface S {
+  v: number; rev: number; seed: number; rng: number; nid: number;
+  company: string; color: string; industry: IndustryId; level: "easy" | "normal" | "hard";
+  day: number; cash: number; sold: number; // sold = share of the company sold to investors, 0..0.49
+  brands: Brand[]; products: Product[]; buildings: Building[]; shops: Shop[]; listings: Listing[]; web: number;
+  cities: CityId[]; campaigns: Campaign[]; deals: Deal[]; offers: Deal[]; licences: Licence[]; licenceOffers: Licence[];
+  people: Person[]; candidates: Person[]; chiefs: Partial<Record<ChiefRole, string>>; loans: Loan[];
+  rivals: Rival[]; rivalShops: { lot: string; rival: string }[]; knowhow: Record<string, number>; projects: Project[]; studies: string[];
+  mood: { cat: string | null; mult: number; until: number }; costs: { mult: number; until: number };
+  month: Month; months: Month[]; news: News[]; event: EventCard | null; nextEvent: number; goals: string[]; broke: number; over: boolean; bailout: boolean; plots: number;
+}
+
+// ---------- helpers ----------
+export function rand(s: S): number {
+  s.rng = (s.rng + 0x6d2b79f5) >>> 0;
+  let r = Math.imul(s.rng ^ (s.rng >>> 15), s.rng | 1);
+  r ^= r + Math.imul(r ^ (r >>> 7), r | 61);
+  return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+}
+export const pick = <T,>(s: S, a: readonly T[]): T => a[Math.floor(rand(s) * a.length)];
+export const nid = (s: S, p: string) => `${p}${++s.nid}`;
+export const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+export const zeroKnow = (): Record<CityId, number[]> => Object.fromEntries(CITIES.map((c) => [c.id, SEGS.map(() => 0)])) as Record<CityId, number[]>;
+export const emptyBooks = (): Books => ({ sales: 0, cogs: 0, fees: 0, freight: 0, rent: 0, shopStaff: 0, salaries: 0, upkeep: 0, marketing: 0, research: 0, interest: 0, tax: 0, deals: 0, licences: 0, other: 0, invested: 0, borrowed: 0, stock: 0, units: 0 });
+export const emptyMonth = (m: number): Month => ({ m, books: emptyBooks(), cash: 0, value: 0, byProduct: {}, byCity: {}, byChannel: {}, profitByProduct: {} });
+export const addTo = (o: Record<string, number>, k: string, v: number) => { o[k] = (o[k] ?? 0) + v; };
+export const profitOf = (b: Books) => b.sales + b.deals + b.licences - b.cogs - b.fees - b.freight - b.rent - b.shopStaff - b.salaries - b.upkeep - b.marketing - b.research - b.interest - b.tax - b.other;
+export const say = (s: S, tone: News["tone"], text: string) => { s.news.unshift({ day: s.day, tone, text }); if (s.news.length > 80) s.news.length = 80; };
+
+export function makePerson(s: S, role: Role, bonus = 0): Person {
+  const star = () => clamp(Math.round((1 + rand(s) * 2.4 + (rand(s) < .25 ? 1.3 : 0) + bonus) * 2) / 2, 1, 5);
+  const craft = star(), drive = role === "factory" ? star() : craft;
+  const trait = rand(s) < (role === "factory" ? .45 : .2) ? pick(s, role === "factory" ? Object.keys(TRAITS) : ["mentor", "loyal"]) : "";
+  const avg = (craft + drive) / 2;
+  const salary = Math.round((2_600 + avg ** 2 * 780) * (trait === "loyal" ? .8 : 1) * (.92 + rand(s) * .16) / 100) * 100;
+  return { id: nid(s, "h"), name: `${pick(s, FIRST)} ${pick(s, LAST)}`, look: Math.floor(rand(s) * 1e6), role, craft, drive, trait, salary, xp: 0 };
+}
+export function refreshCandidates(s: S) {
+  const fame = Math.max(0, ...s.brands.map((b) => b.rep)) / 100;
+  s.candidates = [];
+  for (let i = 0; i < 4; i++) s.candidates.push(makePerson(s, "factory", fame * .9 + (i === 0 ? .4 : 0)));
+  for (const r of ["cmo", "coo", "cfo", "cto"] as const) for (let i = 0; i < 2; i++) s.candidates.push(makePerson(s, r, fame * .9));
+}
+
+export const START_CASH = { easy: 2_800_000, normal: 1_800_000, hard: 1_150_000 };
+export function newGame(company: string, color: string, industry: IndustryId, level: S["level"], seed = (Math.random() * 2 ** 31) | 0): S {
+  const s: S = {
+    v: VERSION, rev: 0, seed, rng: seed >>> 0, nid: 0, company, color, industry, level, day: 0, cash: START_CASH[level], sold: 0,
+    brands: [], products: [], shops: [], listings: [], web: 0, cities: ["aurelia"], campaigns: [], deals: [], offers: [], licences: [], licenceOffers: [],
+    buildings: [{ id: "hq", plot: 0, kind: "hq", level: 0, name: "Headquarters", ready: 0, director: null, lines: [], made: 0 }],
+    people: [], candidates: [], chiefs: {}, loans: [],
+    rivals: RIVALS.map((r) => ({ ...r, design: [...r.design], mood: "Steady" })), rivalShops: [],
+    knowhow: Object.fromEntries(CATEGORIES.map((c) => [c.id, 0])), projects: [], studies: [],
+    mood: { cat: null, mult: 1, until: 0 }, costs: { mult: 1, until: 0 },
+    month: emptyMonth(0), months: [], news: [], event: null, nextEvent: 100, goals: [], broke: 0, over: false, bailout: false, plots: 6,
+  };
+  refreshCandidates(s);
+  // Rivals already trade in some of the best spots.
+  for (const c of CITIES) for (const [i, r] of RIVALS.entries()) {
+    if ((i + c.seed) % 2) continue;
+    const pos = position(r.position);
+    const d = pos.id === "luxury" || pos.id === "premium" ? c.districts.findIndex((x) => x.kind === "uptown") : pos.id === "value" ? c.districts.findIndex((x) => x.kind === "harbour" || x.kind === "market") : i % 6;
+    for (const k of [2, 0, 3, 1]) { const lot = `${c.id}-${d}-${k}`; if (!s.rivalShops.some((x) => x.lot === lot) && s.rivalShops.filter((x) => x.lot.startsWith(`${c.id}-${d}-`)).length < 2) { s.rivalShops.push({ lot, rival: r.id }); break; } }
+  }
+  s.month.cash = s.cash;
+  say(s, "info", `${company} is open for business. First: give your brand a name.`);
+  return s;
+}

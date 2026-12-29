@@ -12,7 +12,7 @@ export function IntelligenceView({ world, commission }: { world: World; commissi
   const consultantOnly = world.player.intelDept < 1 || !hasTech;
   return (
     <div className="intel-center">
-      <section className="intel-hero"><div><span>INTELLIGENCE CENTER</span><h2>Turn uncertainty into a decision.</h2><p>Commission focused research, read the evidence, then choose what the company changes next.</p><div className="intel-status"><b>{world.studies.filter(s => !s.done).length}<small>Studies running</small></b><b>{Object.keys(world.revealed).length}<small>Reports unlocked</small></b><b>{consultantOnly ? "External" : "In-house"}<small>Research model</small></b></div></div><img src="/assets/ui/actions/market-study.png" alt="" /></section>
+      <section className="intel-hero"><div><span>INTELLIGENCE CENTER</span><h2>Turn uncertainty into a decision.</h2><p>Commission focused research, read the evidence, then choose what the company changes next.</p><div className="intel-status"><b>{world.studies.filter(s => !s.done).length}<small>Studies running</small></b><b>{Object.keys(world.revealed).length}<small>Reports unlocked</small></b><b>{consultantOnly ? "External" : "In-house"}<small>Research model</small></b></div></div><img src="./assets/ui/actions/market-study.png" alt="" /></section>
       <div className="intel-layout">
       <Panel title={consultantOnly ? "External Market Research" : "Commission a Study"} style={{ flex: "1 1 320px" }}>
         {consultantOnly && <div style={{ color: C.dim, fontSize: 12, lineHeight: 1.5, marginBottom: 12 }}>{!hasTech ? "Broader market research requires the Market Intelligence capability plus a seated Strategy team. You can still hire an external consultant for a post-launch product diagnosis." : "Market Intelligence is researched, but you still need a seated Strategy team to operate it. External product diagnosis remains available."}</div>}
@@ -32,7 +32,7 @@ export function IntelligenceView({ world, commission }: { world: World; commissi
         })}
       </Panel>
       <Panel title="Reports" style={{ flex: "1 1 360px" }}>
-        {Object.keys(world.revealed).length === 0 && <div className="intel-empty"><img src="/assets/ui/actions/market-study.png" alt=""/><b>Your evidence shelf is empty</b><span>Commission a study to turn assumptions into visible market facts and next-step guidance.</span></div>}
+        {Object.keys(world.revealed).length === 0 && <div className="intel-empty"><img src="./assets/ui/actions/market-study.png" alt=""/><b>Your evidence shelf is empty</b><span>Commission a study to turn assumptions into visible market facts and next-step guidance.</span></div>}
         {world.revealed.market_map && <Report title="Population Map"><div style={{ fontSize: 13, color: C.dim }}>Population detail is now visible in Market. Total market: <span style={{ color: C.green }}>{fmtMoney(world.live?.totalMarket || 0)}</span>.</div></Report>}
         {world.revealed.gap_analysis && (
           <Report title="Gap Analysis — top underserved cells">

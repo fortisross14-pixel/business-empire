@@ -8,7 +8,7 @@ type StrategyTab = "brief" | "landscape" | "portfolio" | "products";
 export function StrategyView({ world }: { world: World }) {
   const [tab, setTab] = React.useState<StrategyTab>("brief");
   if (world.player.intelDept < 2) return <div className="strategy-room strategy-locked">
-    <section className="strategy-lock-hero"><img src="/assets/ui/backgrounds/market-command.png" alt="" /><div className="strategy-lock-copy">
+    <section className="strategy-lock-hero"><img src="./assets/ui/backgrounds/market-command.png" alt="" /><div className="strategy-lock-copy">
       <span>STRATEGY ROOM</span><h2>Build the team that can see around corners.</h2>
       <p>Strategic reports unlock when your Strategy / Intelligence department reaches level 2. Add specialists and seat them on the Campus to turn operating data into a board-ready view.</p>
       <div className="strategy-lock-requirement"><i>🔒</i><div><b>Department level 2 required</b><small>Grow and seat your Strategy team on the Campus.</small></div></div>
@@ -31,7 +31,7 @@ export function StrategyView({ world }: { world: World }) {
   ];
 
   return <div className="strategy-room">
-    <section className="strategy-hero"><img src="/assets/ui/backgrounds/market-command.png" alt="" /><div className="strategy-hero-copy">
+    <section className="strategy-hero"><img src="./assets/ui/backgrounds/market-command.png" alt="" /><div className="strategy-hero-copy">
       <span>EXECUTIVE STRATEGY ROOM</span><h2>{memo.headline}</h2><p>Use evidence from your live company to frame the dilemma. The reports show the trade-off; the decision is still yours.</p>
     </div><div className="strategy-pulse"><small>MARKET PRESSURE</small><b className={`pressure-${pressure > .66 ? "high" : pressure > .4 ? "medium" : "low"}`}>{pressureLabel(pressure)}</b><div className="strategy-pulse-track"><i style={{ width: `${Math.round(pressure * 100)}%` }} /></div><em>{opportunityCount} opportunity{opportunityCount === 1 ? "" : "ies"} detected</em></div></section>
     <nav className="strategy-tabs" aria-label="Strategy reports">{tabs.map((item) => <button key={item.id} className={tab === item.id ? "active" : ""} onClick={() => setTab(item.id)} aria-pressed={tab === item.id}><i>{item.icon}</i><span><b>{item.label}</b><small>{item.detail}</small></span></button>)}</nav>

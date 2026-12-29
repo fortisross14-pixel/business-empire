@@ -19,7 +19,7 @@ export function RoadmapView({ world, onNavigate }: { world: World; onNavigate: (
 
   return <div className="roadmap-center">
     <section className="roadmap-hero">
-      <img src="/assets/ui/backgrounds/campus-main-menu.png" alt="" />
+      <img src="./assets/ui/backgrounds/campus-main-menu.png" alt="" />
       <div className="roadmap-hero-copy"><span>FOUNDER JOURNEY</span><h2>Turn ambition into the next playable move.</h2><p>Your roadmap connects products, people, research and facilities. Finish the arcs in any order your strategy allows—the highlighted action simply removes the next dependency.</p>
         {next ? <button className="roadmap-next" onClick={() => onNavigate(next.top, next.sub)}><i>➜</i><span><small>RECOMMENDED NEXT MOVE</small><b>{next.label}</b></span><em>Go</em></button> : <div className="roadmap-complete-callout"><i>👑</i><div><b>Founder roadmap complete</b><span>Your company has every core growth system. Choose the next advantage to compound.</span></div></div>}
       </div>

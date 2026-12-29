@@ -1,0 +1,136 @@
+// Numbers derived from the state: quality, costs, capacity, limits, company value, campaign estimates.
+import { FACTORY, HOUSE_STORAGE, HQ_CHIEFS, HQ_PRODUCTS, LAB_SPEED, MATERIALS, MEDIA, SEGS, STUDIO_POWER, SUPPLIERS, WAREHOUSE_STORAGE, WEB, SHOPS, PARK, cat, cityGroup, industryOf, lotRent, medium, type CityId } from "./data";
+import { clamp, profitOf, type Building, type Line, type MadeBy, type Person, type Product, type S } from "./state";
+
+export const person = (s: S, id: string | null | undefined): Person | undefined => (id ? s.people.find((p) => p.id === id) : undefined);
+export const chief = (s: S, r: "cfo" | "cmo" | "coo" | "cto") => person(s, s.chiefs[r]);
+export const ready = (s: S, b: { ready: number }) => b.ready <= s.day;
+export const lineOf = (s: S, id: string): { f: Building; line: Line } | undefined => { for (const f of s.buildings) for (const line of f.lines) if (line.id === id) return { f, line }; };
+export const madeByFactory = (s: S, p: Pick<Product, "made">) => (p.made?.kind === "factory" ? lineOf(s, p.made.line)?.f : undefined);
+export const parkLevel = (s: S, k: "warehouse" | "lab" | "studio") => { const b = s.buildings.find((x) => x.kind === k && ready(s, x)); return b ? b.level : -1; };
+export const hq = (s: S) => s.buildings.find((b) => b.kind === "hq")!;
+export const chiefSeats = (s: S) => HQ_CHIEFS[hq(s).level];
+export const productLimit = (s: S) => HQ_PRODUCTS[hq(s).level];
+
+export interface QualityPart { name: string; pts: number; max: number; hint: string }
+/** Quality is a plain sum the player can read. */
+export function qualityParts(s: S, o: { made: MadeBy; material: number; cat: string }): QualityPart[] {
+  const know: QualityPart = { name: "Know-how", pts: Math.round(s.knowhow[o.cat] * .12), max: 12, hint: "Research lab, and time spent making it" };
+  if (o.made?.kind === "supplier") {
+    const sup = SUPPLIERS.find((x) => x.id === (o.made as any).id)!;
+    return [{ name: sup.name, pts: sup.quality, max: 60, hint: "Fixed by the supplier" }];
+  }
+  const f = madeByFactory(s, o);
+  const d = person(s, f?.director);
+  return [
+    { name: "Machines", pts: f ? FACTORY[f.level].machines : 0, max: 48, hint: f ? `${FACTORY[f.level].name}: a bigger investment means better machines` : "Choose a factory" },
+    { name: "Director", pts: d ? Math.round(d.craft * 3.6) + (d.trait === "perfectionist" ? 5 : 0) : 0, max: 23, hint: d ? d.name : "No director yet" },
+    { name: "Materials", pts: MATERIALS[o.material].quality, max: 21, hint: MATERIALS[o.material].name },
+    know,
+  ];
+}
+export const qualityOf = (s: S, o: { made: MadeBy; material: number; cat: string }) => clamp(qualityParts(s, o).reduce((a, p) => a + p.pts, 0), 1, 100);
+
+export function unitCostOf(s: S, o: { made: MadeBy; material: number; cat: string }): number {
+  const k = cat(o.cat);
+  const mood = s.costs.until > s.day ? s.costs.mult : 1;
+  if (o.made?.kind === "supplier") return k.cost * SUPPLIERS.find((x) => x.id === (o.made as any).id)!.cost * mood;
+  const f = madeByFactory(s, o);
+  if (!f) return k.cost * MATERIALS[o.material].cost;
+  const d = person(s, f.director);
+  return k.cost * MATERIALS[o.material].cost * FACTORY[f.level].cost * mood * (d ? 1.09 - d.drive * .04 : 1.15) * (d?.trait === "costhawk" ? .94 : 1);
+}
+/** Retail value one line of this factory makes per day. No director: half speed. */
+export function lineOutput(s: S, f: Building): number {
+  const d = person(s, f.director);
+  return FACTORY[f.level].out * (d ? .78 + d.drive * .1 : .5) * (d?.trait === "pacesetter" ? 1.15 : 1) * (d?.trait === "perfectionist" ? .9 : 1);
+}
+export function unitsPerDay(s: S, o: { made: MadeBy; cat: string }): number {
+  if (o.made?.kind === "supplier") return SUPPLIERS.find((x) => x.id === (o.made as any).id)!.out / cat(o.cat).price;
+  const f = madeByFactory(s, o);
+  return f && ready(s, f) ? lineOutput(s, f) / cat(o.cat).price : 0;
+}
+
+export const storageCap = (s: S) => { const l = parkLevel(s, "warehouse"); return HOUSE_STORAGE + (l >= 0 ? WAREHOUSE_STORAGE[l] : 0); };
+export const storageUsed = (s: S) => s.products.reduce((a, p) => a + p.stock * cat(p.cat).price, 0);
+export const avgSales = (p: Product, n = 14) => { const x = p.days.slice(-n); return x.length ? x.reduce((a, d) => a + d.u, 0) / x.length : 0; };
+export const avgWanted = (p: Product, n = 14) => { const x = p.days.slice(-n); return x.length ? x.reduce((a, d) => a + d.u + d.lost, 0) / x.length : 0; };
+/** Stock the factory aims for: the chosen days of cover, never less than a sensible first batch. */
+export const stockGoal = (s: S, p: Product) => Math.max(avgWanted(p) * p.cover, 24_000 / cat(p.cat).price);
+
+export const labSlots = (s: S) => parkLevel(s, "lab") + 1;
+export const labSpeed = (s: S) => { const l = parkLevel(s, "lab"); const c = chief(s, "cto"); return (l >= 0 ? LAB_SPEED[l] : 0) * (1 + (c ? c.craft * .1 : 0)); };
+export const PROJECT_DAYS = 90;
+export const projectCost = (s: S, c: string) => Math.round((40_000 + s.knowhow[c] * 2_600) / 1000) * 1000;
+
+// ---------- money ----------
+export function assetValue(s: S): number {
+  let v = storageUsed(s) * .35;
+  for (const b of s.buildings) {
+    if (b.kind === "factory") v += FACTORY[b.level].invest * .6;
+    else v += PARK[b.kind].levels.slice(0, b.level + 1).reduce((a, l) => a + l.cost, 0) * .5;
+  }
+  for (const h of s.shops) v += SHOPS[h.format].fitout * .4;
+  return v;
+}
+export const debt = (s: S) => s.loans.reduce((a, l) => a + l.left, 0);
+export const recentProfit = (s: S, n = 3) => { const m = s.months.slice(-n); return m.length ? m.reduce((a, x) => a + profitOf(x.books), 0) / m.length : 0; };
+export function companyValue(s: S): number {
+  const cfo = chief(s, "cfo");
+  const brand = s.brands.reduce((a, b) => a + s.cities.reduce((t, c) => t + b.know[c].reduce((x, k, i) => x + k * cityGroup(c, i), 0), 0) * (b.rep / 100) * 4, 0);
+  return Math.max(0, s.cash + assetValue(s) - debt(s) + Math.max(0, recentProfit(s)) * 12 * (4 + (cfo ? cfo.craft * .3 : 0)) + brand);
+}
+export const loanRate = (s: S) => { const cfo = chief(s, "cfo"); const lev = debt(s) / Math.max(1, assetValue(s) + Math.max(0, s.cash)); return clamp(.08 + lev * .06 - (cfo ? cfo.craft * .006 : 0), .035, .18); };
+export const creditLimit = (s: S) => Math.max(0, Math.round((300_000 + assetValue(s) * .55 + Math.max(0, recentProfit(s)) * 8 - debt(s)) / 10_000) * 10_000);
+
+export interface Running { name: string; amount: number }
+/** What leaves the account every month even if nothing is sold. */
+export function monthlyCosts(s: S): Running[] {
+  const coo = chief(s, "coo"); const k = 1 - (coo ? coo.craft * .025 : 0);
+  return [
+    { name: "Salaries", amount: s.people.reduce((a, p) => a + p.salary, 0) },
+    { name: "Buildings", amount: s.buildings.filter((b) => ready(s, b)).reduce((a, b) => a + (b.kind === "factory" ? FACTORY[b.level].upkeep : PARK[b.kind].levels[b.level].upkeep), 0) * k + WEB[s.web].upkeep },
+    { name: "Shop rent", amount: s.shops.reduce((a, h) => a + lotRent(h.lot), 0) },
+    { name: "Shop staff", amount: s.shops.filter((h) => ready(s, h)).reduce((a, h) => a + SHOPS[h.format].staff, 0) },
+    { name: "Campaigns", amount: s.campaigns.reduce((a, c) => a + c.perDay * 30, 0) },
+    { name: "Loan interest", amount: s.loans.reduce((a, l) => a + l.left * l.rate / 12, 0) },
+  ];
+}
+
+// ---------- marketing ----------
+export interface Push { groups: number[]; medium: string; message: number; city: CityId; brandId: string; productId: string | null; perDay: number }
+/** How well the message lands with one group: 0.6 (shrug) to 1.5 (exactly what they wanted to hear). */
+export function messageFit(s: S, o: Pick<Push, "message" | "productId" | "brandId">, seg: number): number {
+  const p = s.products.find((x) => x.id === o.productId);
+  const ind = p ? cat(p.cat).industry : (s.products.find((x) => x.brandId === o.brandId) ? cat(s.products.find((x) => x.brandId === o.brandId)!.cat).industry : s.industry);
+  const want = industryOf(ind).prefs[seg][o.message];
+  // Claiming what the product does not deliver only half works.
+  const honest = p ? clamp(.55 + p.design[o.message] * 1.6, .55, 1) : .9;
+  return clamp(.55 + want * 2, .6, 1.5) * honest;
+}
+/** Awareness each group gains per day from this campaign (before saturation). */
+export function pushPerDay(s: S, o: Push): number[] {
+  const m = medium(o.medium);
+  const st = parkLevel(s, "studio"); const cmo = chief(s, "cmo");
+  const power = (st >= 0 ? STUDIO_POWER[st] : 1) * (1 + (cmo ? cmo.craft * .08 : 0));
+  const pops = SEGS.map((_, g) => cityGroup(o.city, g) * m.aff[g]);
+  const all = pops.reduce((a, b) => a + b, 0);
+  const aimed = o.groups.reduce((a, g) => a + pops[g], 0) || 1;
+  return SEGS.map((_, g) => {
+    const share = (o.groups.includes(g) ? m.precise * pops[g] / aimed : 0) + (1 - m.precise) * pops[g] / all;
+    return o.perDay * share * power * messageFit(s, o, g) * m.aff[g] / (m.cost * 6.5) / cityGroup(o.city, g);
+  });
+}
+/** Forecast: how many more people of the chosen groups will know us at the end. */
+export function forecast(s: S, o: Push, days: number): { people: number; byGroup: number[]; wasted: number } {
+  const rate = pushPerDay(s, o);
+  const p = s.products.find((x) => x.id === o.productId); const b = s.brands.find((x) => x.id === o.brandId)!;
+  const start = (g: number) => (p ? p.know[o.city][g] : b.know[o.city][g]);
+  const byGroup = SEGS.map((_, g) => { let k = start(g); const a = k; for (let i = 0; i < days; i++) k += rate[g] * (1 - k) - k * FORGET; return Math.max(0, k - a); });
+  const ppl = (g: number) => byGroup[g] * cityGroup(o.city, g);
+  const total = SEGS.reduce((a, _, g) => a + ppl(g), 0);
+  const people = o.groups.reduce((a, g) => a + ppl(g), 0);
+  return { people, byGroup, wasted: total ? 1 - people / total : 0 };
+}
+export const FORGET = .0022;
+export const mediaFor = (groups: number[]) => [...MEDIA].map((m) => ({ m, score: groups.reduce((a, g) => a + m.aff[g], 0) / Math.max(1, groups.length) * m.precise ** .5 / m.cost })).sort((a, b) => b.score - a.score);

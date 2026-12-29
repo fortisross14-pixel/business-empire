@@ -41,7 +41,7 @@ export function SegmentsView({ world, saveSegment, deleteSegment, updateSegment}
     <div className="segment-studio">
       <section className="segment-hero">
         <div><span>AUDIENCE STUDIO</span><h2>Turn a market into people you understand.</h2><p>Build a reusable audience once, then target it consistently across product, pricing and campaigns.</p></div>
-        <img src="/assets/ui/actions/market-study.png" alt="" />
+        <img src="./assets/ui/actions/market-study.png" alt="" />
         <div className="segment-hero-stats"><b>{world.savedSegments.length}<small>Saved audiences</small></b><b>{selectedSignals}<small>Active filters</small></b><b>{mapRevealed ? fmtMoney(draftStats.market) : "Locked"}<small>Draft opportunity</small></b></div>
       </section>
       <div className="segment-layout">
@@ -87,7 +87,7 @@ export function SegmentsView({ world, saveSegment, deleteSegment, updateSegment}
       </Panel>
 
       <Panel title="Saved Segments" style={{ flex: "1 1 380px" }}>
-        {world.savedSegments.length === 0 && <div className="segment-empty"><img src="/assets/ui/actions/market-study.png" alt=""/><b>No audiences saved yet</b><span>Your first saved segment becomes available in product launches and marketing campaigns.</span></div>}
+        {world.savedSegments.length === 0 && <div className="segment-empty"><img src="./assets/ui/actions/market-study.png" alt=""/><b>No audiences saved yet</b><span>Your first saved segment becomes available in product launches and marketing campaigns.</span></div>}
         {world.savedSegments.map((seg) => {
           const st = segmentStats(world, seg.filter);
           const topNeed = Object.entries(st.needPref).sort((a, b) => b[1] - a[1])[0];

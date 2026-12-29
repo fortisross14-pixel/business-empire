@@ -416,7 +416,7 @@ function InventoryView({ world, openProduct }: { world: any; openProduct: (produ
 
     <section className="operating-panel">
       <div className="operating-heading"><div><small>PRODUCT SUPPLY</small><h3>What needs an inventory decision?</h3></div><span>{active.length} current products</span></div>
-      {active.length === 0 ? <div className="operating-empty"><img src="/assets/ui/actions/produce.png" alt=""/><b>No designed products yet</b><span>Design a product and its supply status will appear here.</span></div> : <div className="inventory-product-grid">{active.map((sku: any) => {
+      {active.length === 0 ? <div className="operating-empty"><img src="./assets/ui/actions/produce.png" alt=""/><b>No designed products yet</b><span>Design a product and its supply status will appear here.</span></div> : <div className="inventory-product-grid">{active.map((sku: any) => {
         const si = world.player.skus.indexOf(sku);
         const r = world.live?.skuResults?.[si];
         const salesQ = r?.units ?? 0;
@@ -440,11 +440,11 @@ function DistributionView({ world, openContract, removeContract, openProduct }: 
   const routedProducts = world.player.skus.filter((sku:any) => !sku.archived && (sku.releasedToMarket || sku.status === "active"));
   return (
     <div className="distribution-command">
-      <section className="distribution-hero"><div><small>CHANNEL NETWORK</small><h2>Put each product where its customer shops</h2><p>Negotiate company relationships here. Assign the resulting channels to exact products inside their Operations workspace.</p></div><button onClick={openContract}><img src="/assets/ui/actions/campaign.png" alt=""/><span><b>Negotiate retailer</b><small>Compare reach, cut and payment terms</small></span><i>→</i></button></section>
+      <section className="distribution-hero"><div><small>CHANNEL NETWORK</small><h2>Put each product where its customer shops</h2><p>Negotiate company relationships here. Assign the resulting channels to exact products inside their Operations workspace.</p></div><button onClick={openContract}><img src="./assets/ui/actions/campaign.png" alt=""/><span><b>Negotiate retailer</b><small>Compare reach, cut and payment terms</small></span><i>→</i></button></section>
       <section className="operating-panel">
         <div className="operating-heading"><div><small>RETAILER RELATIONSHIPS</small><h3>Your distribution partners</h3></div><span>{world.player.contracts.length} active</span></div>
         {world.player.contracts.length === 0 ? (
-          <div className="operating-empty"><img src="/assets/ui/actions/campaign.png" alt=""/><b>No retailer relationships yet</b><span>Negotiate a partner before assigning channels to products.</span><button onClick={openContract}>Find a retailer</button></div>
+          <div className="operating-empty"><img src="./assets/ui/actions/campaign.png" alt=""/><b>No retailer relationships yet</b><span>Negotiate a partner before assigning channels to products.</span><button onClick={openContract}>Find a retailer</button></div>
         ) : <div className="partner-card-grid">{world.player.contracts.map((c: any, i: number) => {
           const assigned = world.player.skus.filter((sku:any) => (sku.assignedPartnerIds ?? []).includes(c.partnerId)).length;
           return <article key={i} className="partner-card"><div className="partner-mark">{(c.partnerName || c.type || "R").slice(0,1).toUpperCase()}</div><div className="partner-card-copy"><span>ACTIVE PARTNER</span><h4>{c.partnerName || c.type}</h4><div className="partner-metrics"><b>{(c.marginCut * 100).toFixed(0)}%<small>retailer cut</small></b><b>{c.paymentDays ?? 60}d<small>payment terms</small></b><b>{assigned}<small>products listed</small></b></div></div><button className="partner-more" aria-label={`End ${c.partnerName || c.type} contract`} onClick={() => setConfirmEnd(i)}>•••</button></article>;
@@ -474,7 +474,7 @@ function FinancialAnalysisView({ world, openProduct }: { world: any; openProduct
   return (
     <div className="analysis-command">
       <section className="analysis-hero"><div><small>PRODUCT ECONOMICS</small><h2>{weak ? `${weak.sku.name} needs a decision` : top ? `${top.sku.name} is leading the portfolio` : "Build the first commercial signal"}</h2><p>{weak ? "Negative contribution means each additional sale currently destroys value. Open the product to inspect price, channel cut, unit cost and positioning." : "Compare products by contribution, not only by revenue. A popular product can still be a poor business."}</p></div><div className="analysis-hero-score"><span>PORTFOLIO CONTRIBUTION</span><b className={contribution < 0 ? "negative" : "positive"}>{fmtMoney(contribution)}</b><small>{fmtMoney(revenue)} net revenue / quarter</small></div></section>
-      {!live || !rows.length ? <section className="operating-panel"><div className="operating-empty"><img src="/assets/ui/actions/market-study.png" alt=""/><b>No commercial data yet</b><span>Launch a product and this screen will turn sales into decisions.</span></div></section> : <>
+      {!live || !rows.length ? <section className="operating-panel"><div className="operating-empty"><img src="./assets/ui/actions/market-study.png" alt=""/><b>No commercial data yet</b><span>Launch a product and this screen will turn sales into decisions.</span></div></section> : <>
         <div className="analysis-kpis"><div><small>Net revenue / Q</small><b>{fmtMoney(revenue)}</b></div><div><small>Contribution / Q</small><b className={contribution < 0 ? "negative" : "positive"}>{fmtMoney(contribution)}</b></div><div><small>Products measured</small><b>{rows.length}</b></div><div><small>Profitable products</small><b>{rows.filter((row:any)=>(row.result?.margin ?? 0)>0).length}</b></div></div>
         <section className="operating-panel"><div className="operating-heading"><div><small>PORTFOLIO RANKING</small><h3>Which products create value?</h3></div><span>Current quarter run-rate</span></div><div className="analysis-product-grid">{rows.map(({sku,result}:any) => {
           const margin = result?.margin ?? 0; const units = result?.units ?? 0; const netRevenue = result?.revenue ?? 0; const rate = netRevenue > 0 ? margin/netRevenue : 0;
@@ -510,7 +510,7 @@ function CampaignsView({ world, launchCampaign, openSegments, setMarketing, setB
   }).sort((x: any, y: any) => y.score - x.score);
   return (
     <div className="campaign-command">
-      <section className="campaign-hero"><div><small>GROWTH STUDIO</small><h2>Turn a specific audience into demand</h2><p>Choose who should care, what you are promoting and the media partner most capable of reaching them. The forecast updates before you spend.</p></div><img src="/assets/ui/actions/campaign.png" alt=""/></section>
+      <section className="campaign-hero"><div><small>GROWTH STUDIO</small><h2>Turn a specific audience into demand</h2><p>Choose who should care, what you are promoting and the media partner most capable of reaching them. The forecast updates before you spend.</p></div><img src="./assets/ui/actions/campaign.png" alt=""/></section>
       {world.activeCampaigns?.length > 0 && (
         <section className="operating-panel"><div className="operating-heading"><div><small>LIVE CAMPAIGNS</small><h3>Currently in market</h3></div><span>{world.activeCampaigns.length} running</span></div><div className="active-campaign-grid">
           {world.activeCampaigns.map((c: any) => {

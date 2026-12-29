@@ -98,7 +98,7 @@ function MarketScopeSelector({ world, entries, value, onChange }: {
     padding: "20px clamp(16px,3vw,30px)",
     marginBottom: 14,
     color: "white",
-    backgroundImage: "linear-gradient(90deg,rgba(5,30,58,.97) 0%,rgba(8,53,91,.9) 46%,rgba(18,72,112,.6) 100%), url('/assets/ui/backgrounds/market-command.png')",
+    backgroundImage: "linear-gradient(90deg,rgba(5,30,58,.97) 0%,rgba(8,53,91,.9) 46%,rgba(18,72,112,.6) 100%), url('./assets/ui/backgrounds/market-command.png')",
     backgroundSize: "cover",
     backgroundPosition: "center 48%",
     boxShadow: "0 14px 34px rgba(8,45,78,.24)",

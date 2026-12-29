@@ -1,0 +1,150 @@
+// The one place that decides who buys what. Every sale goes through four questions,
+// and the interface shows the same four numbers: know it → find it → want it → afford it.
+import { DISTRICT_KIND, SEGS, SEG_POP, SHOPS, WEB, WEB_DELIVERY, cat, city, chain, industryOf, parseLot, position, type CityId, WAREHOUSE_FREIGHT } from "./data";
+import { clamp, type Product, type Rival, type S } from "./state";
+
+/** 0..1: how much of what this group wants the recipe delivers. */
+export const match = (design: number[], wants: number[]) => design.reduce((a, d, i) => a + Math.min(d, wants[i]), 0);
+export const targetFit = (targets: number[], seg: number) => !targets.length ? 0 : targets.includes(seg) ? [.38, .24, .16][targets.length - 1] ?? .1 : -.12;
+
+export function wantScore(o: { design: number[]; quality: number; rep: number; position: string; targets: number[]; fresh: number }, industry: Parameters<typeof industryOf>[0], seg: number): number {
+  const g = SEGS[seg];
+  return g.quality * (o.quality - 45) / 32 + 2.3 * (match(o.design, industryOf(industry).prefs[seg]) - .68) + g.image * (o.rep - 35) / 75 + position(o.position).fit[seg] + targetFit(o.targets, seg) - (1 - o.fresh) * .7;
+}
+export const priceScore = (ratio: number, seg: number) => -1.45 * SEGS[seg].price * Math.log(clamp(ratio, .3, 4));
+
+export interface Way { key: string; kind: "shop" | "chain" | "web"; a: number; cut: number; shop?: string }
+/** Every way a shopper of this group living in this district can get the product, with its strength. */
+export function ways(s: S, p: Product, c: CityId, d: number, seg: number, now = s.day): Way[] {
+  const out: Way[] = [];
+  const g = SEGS[seg];
+  for (const sh of s.shops) {
+    if (sh.ready > now || !sh.products.includes(p.id)) continue;
+    const l = parseLot(sh.lot);
+    if (l.city !== c) continue;
+    const f = SHOPS[sh.format];
+    const near = l.district === d ? f.pull : f.reach * DISTRICT_KIND[city(c).districts[l.district].kind].traffic;
+    out.push({ key: "shop:" + sh.id, kind: "shop", a: clamp(near * (.45 + g.shop.own * .6), 0, .95), cut: 0, shop: sh.id });
+  }
+  for (const li of s.listings) {
+    if (li.product !== p.id || li.city !== c) continue;
+    const ch = chain(li.chain);
+    const near = ch.kind === "online" ? 1 : ch.districts.includes(d) ? 1.12 : .8;
+    out.push({ key: "chain:" + ch.id, kind: "chain", a: clamp(ch.reach * near * g.shop[ch.kind]), cut: ch.cut });
+  }
+  if (s.web > 0) out.push({ key: "web", kind: "web", a: WEB[s.web].reach * g.shop.online, cut: WEB_DELIVERY });
+  return out;
+}
+export const reachOf = (w: Way[]) => 1 - w.reduce((a, x) => a * (1 - x.a), 1);
+export const knows = (s: S, p: Product, c: CityId, seg: number) => {
+  const b = s.brands.find((x) => x.id === p.brandId)!;
+  return 1 - (1 - p.know[c][seg]) * (1 - .6 * b.know[c][seg]);
+};
+
+const OUTSIDE = 1.15;
+export function rivalPull(r: Rival, seg: number): number {
+  const k = clamp(r.know + position(r.position).fit[seg] * .25, .1, .95);
+  return k * .62 * Math.exp(wantScore({ design: r.design, quality: r.quality, rep: 30 + r.quality * .35, position: r.position, targets: [], fresh: .85 }, r.industry, seg) + priceScore(r.price, seg));
+}
+/** Units one group in one district buys per day in a category, whoever sells them. */
+export function appetite(s: S, catId: string, c: CityId, d: number, seg: number): number {
+  const k = cat(catId);
+  const month = Math.floor((s.day % 360) / 30);
+  const season = 1 + (month === 11 ? k.xmas ?? 0 : month === 10 ? (k.xmas ?? 0) * .5 : 0) + (month >= 5 && month <= 7 ? k.summer ?? 0 : 0);
+  const mood = s.mood.cat === catId && s.mood.until > s.day ? s.mood.mult : 1;
+  return SEG_POP[c][d][seg] * k.spend * SEGS[seg].spend * k.aff[seg] * season * mood / k.price / 30;
+}
+
+export interface Funnel { know: number; find: number; want: number; price: number; weak: "know" | "find" | "want" | "price"; share: number }
+/** The four questions for one product, city and group, each 0..1 (0.5 on want and price = level with the usual rival). */
+export function funnel(s: S, p: Product, c: CityId, seg: number): Funnel {
+  const b = s.brands.find((x) => x.id === p.brandId)!;
+  const k = cat(p.cat);
+  const know = knows(s, p, c, seg);
+  let find = 0, pop = 0;
+  SEG_POP[c].forEach((dd, d) => { find += reachOf(ways(s, p, c, d, seg)) * dd[seg]; pop += dd[seg]; });
+  find /= pop;
+  const w = wantScore({ design: p.design, quality: p.quality, rep: b.rep, position: b.position, targets: p.targets, fresh: p.fresh }, k.industry, seg);
+  const pr = priceScore(p.price / k.price, seg);
+  const want = 1 / (1 + Math.exp(-1.6 * w)), price = 1 / (1 + Math.exp(-2.2 * pr));
+  const rel = { know: know / .75, find: find / .65, want: want / .62, price: price / .5 };
+  const weak = (Object.keys(rel) as (keyof typeof rel)[]).reduce((a, x) => (rel[x] < rel[a] ? x : a), "know");
+  const mine = know * find * Math.exp(w + pr);
+  const others = s.rivals.filter((r) => r.industry === k.industry).reduce((a, r) => a + rivalPull(r, seg), 0);
+  return { know, find, want, price, weak, share: mine / (mine + others + OUTSIDE) };
+}
+
+export const freightRate = (s: S, c: CityId) => {
+  const wh = s.buildings.find((b) => b.kind === "warehouse" && b.ready <= s.day);
+  const coo = s.people.find((x) => x.id === s.chiefs.coo);
+  return city(c).freight * (wh ? WAREHOUSE_FREIGHT[wh.level] : 1) * (1 - (coo ? coo.craft * .05 : 0));
+};
+
+export interface Sale { p: Product; city: CityId; units: number; ways: Record<string, { units: number; cut: number; kind: Way["kind"]; shop?: string }> }
+/** What the whole market would buy from us today, before stock runs out. Also refreshes shares. */
+export function dayDemand(s: S): Sale[] {
+  const live = s.products.filter((p) => p.active && p.launched !== null);
+  const sales: Sale[] = [];
+  for (const c of s.cities) {
+    const cats = new Set([...live.map((p) => p.cat)]);
+    for (const catId of cats) {
+      const k = cat(catId);
+      const mine = live.filter((p) => p.cat === catId);
+      const rows: Sale[] = mine.map((p) => ({ p, city: c, units: 0, ways: {} }));
+      const rivals = s.rivals.filter((r) => r.industry === k.industry);
+      const rp = rivals.map((r) => SEGS.map((_, g) => rivalPull(r, g)));
+      const fixed = mine.map((p) => {
+        const b = s.brands.find((x) => x.id === p.brandId)!;
+        return SEGS.map((_, g) => knows(s, p, c, g) * Math.exp(wantScore({ design: p.design, quality: p.quality, rep: b.rep, position: b.position, targets: p.targets, fresh: p.fresh }, k.industry, g) + priceScore(p.price / k.price, g)));
+      });
+      let all = 0;
+      for (let d = 0; d < 6; d++) for (let g = 0; g < SEGS.length; g++) {
+        const eat = appetite(s, catId, c, d, g);
+        const w = mine.map((p) => ways(s, p, c, d, g));
+        const pull = w.map((x, i) => (x.length ? reachOf(x) * fixed[i][g] : 0));
+        const other = rp.reduce((a, x) => a + x[g], 0);
+        const sum = pull.reduce((a, b) => a + b, 0) + other + OUTSIDE;
+        all += eat;
+        mine.forEach((_, i) => {
+          if (!pull[i]) return;
+          const u = eat * pull[i] / sum;
+          rows[i].units += u;
+          const aSum = w[i].reduce((a, x) => a + x.a, 0);
+          for (const x of w[i]) { const e = (rows[i].ways[x.key] ??= { units: 0, cut: x.cut, kind: x.kind, shop: x.shop }); e.units += u * x.a / aSum; }
+        });
+      }
+      rows.forEach((r) => { r.p.share[c] = all ? r.units / all : 0; });
+      sales.push(...rows);
+    }
+  }
+  return sales;
+}
+/** Size of a category in one city, $ per month at usual prices. */
+export function marketSize(s: S, catId: string, c: CityId): number {
+  let u = 0;
+  for (let d = 0; d < 6; d++) for (let g = 0; g < SEGS.length; g++) u += appetite(s, catId, c, d, g);
+  return u * 30 * cat(catId).price;
+}
+/** Everybody's share of a category in a city right now, including makers without a name. */
+export function shares(s: S, catId: string, c: CityId): { id: string; name: string; color: string; share: number; mine: boolean }[] {
+  const k = cat(catId);
+  const tot = new Map<string, { name: string; color: string; v: number; mine: boolean }>();
+  let all = 0;
+  const mine = s.products.filter((p) => p.active && p.launched !== null && p.cat === catId);
+  for (let g = 0; g < SEGS.length; g++) for (let d = 0; d < 6; d++) {
+    const eat = appetite(s, catId, c, d, g);
+    const own = mine.map((p) => {
+      const b = s.brands.find((x) => x.id === p.brandId)!;
+      const r = reachOf(ways(s, p, c, d, g));
+      return r ? r * knows(s, p, c, g) * Math.exp(wantScore({ design: p.design, quality: p.quality, rep: b.rep, position: b.position, targets: p.targets, fresh: p.fresh }, k.industry, g) + priceScore(p.price / k.price, g)) : 0;
+    });
+    const rv = s.rivals.filter((r) => r.industry === k.industry).map((r) => [r, rivalPull(r, g)] as const);
+    const sum = own.reduce((a, b) => a + b, 0) + rv.reduce((a, b) => a + b[1], 0) + OUTSIDE;
+    all += eat;
+    const add = (id: string, name: string, color: string, v: number, m: boolean) => { const e = tot.get(id) ?? { name, color, v: 0, mine: m }; e.v += v; tot.set(id, e); };
+    mine.forEach((p, i) => { const b = s.brands.find((x) => x.id === p.brandId)!; add(p.id, `${b.name} ${p.name}`, b.color, eat * own[i] / sum, true); });
+    rv.forEach(([r, v]) => add(r.id, r.name, r.color, eat * v / sum, false));
+    add("none", "No-name goods", "#b9c2c4", eat * OUTSIDE / sum, false);
+  }
+  return [...tot].map(([id, e]) => ({ id, name: e.name, color: e.color, share: e.v / all, mine: e.mine })).sort((a, b) => b.share - a.share);
+}
