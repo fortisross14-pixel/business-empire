@@ -150,10 +150,12 @@ export function forecast(s: S, o: Push, days: number): { people: number; byGroup
 export const FORGET = .0022;
 export const mediaFor = (groups: number[]) => [...MEDIA].map((m) => ({ m, score: groups.reduce((a, g) => a + m.aff[g], 0) / Math.max(1, groups.length) * m.precise ** .5 / m.cost })).sort((a, b) => b.score - a.score);
 /** Where a brand's reputation is heading: what its customers experience, flagships, empty shelves, lent names. */
-export function repGoal(s: S, b: Brand): number | null {
+export function repParts(s: S, b: Brand): { quality: number; flag: number; empty: number; drain: number } | null {
   const prods = s.products.filter((p) => p.brandId === b.id && p.active && p.launched !== null); if (!prods.length) return null;
-  const w = prods.map((p) => avgWanted(p) * p.price + 1), ws = w.reduce((a, x) => a + x, 0), q = prods.reduce((a, p, i) => a + p.quality * w[i], 0) / ws;
+  const w = prods.map((p) => avgWanted(p) * p.price + 1), ws = w.reduce((a, x) => a + x, 0), quality = prods.reduce((a, p, i) => a + p.quality * w[i], 0) / ws;
   const empty = prods.filter((p) => p.days.slice(-7).reduce((a, d) => a + d.lost, 0) > p.days.slice(-7).reduce((a, d) => a + d.u, 0) * .3).length;
-  const flag = Math.min(18, s.shops.filter((h) => h.brandId === b.id && h.ready <= s.day && h.format === 2).length * 9), drain = s.licences.filter((x) => x.brandId === b.id).reduce((a, x) => a + x.drain, 0);
-  return clamp(q * 1.02 + flag - empty * 6 - drain, 0, 100);
+  return { quality, empty, flag: Math.min(18, s.shops.filter((h) => h.brandId === b.id && h.ready <= s.day && h.format === 2).length * 9), drain: s.licences.filter((x) => x.brandId === b.id).reduce((a, x) => a + x.drain, 0) };
 }
+export const repGoal = (s: S, b: Brand): number | null => { const x = repParts(s, b); return x && clamp(x.quality * 1.02 + x.flag - x.empty * 6 - x.drain, 0, 100); };
+/** One line on what to do about it. */
+export const repHelp = (s: S, b: Brand) => { const x = repParts(s, b); return !x ? "" : x.empty ? "Empty shelves hold it back" : x.drain >= 4 ? "Your lent name wears it down" : x.quality < b.rep ? `Quality ${Math.round(x.quality)} holds it back` : "Better quality helps too"; };

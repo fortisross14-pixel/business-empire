@@ -5,12 +5,12 @@ import { faces } from "./faces";
 import { STAGES } from "./growth";
 import { dealWishes, newWish, partyCost, wishName } from "./launch";
 import { funnel, knows, shares } from "./market";
-import { chief, repGoal } from "./rules";
+import { chief, repGoal, repHelp } from "./rules";
 import { clamp, makePerson, nid, pick, profitOf, rand, say, type Product, type Rival, type S } from "./state";
 import { newcomer } from "./newcomer";
 
 export const SEASON = 90;
-export interface Plan { kind: string; text: string; why: string; goal: number; best: number; from: number; unit: "$" | "%" | ""; ref?: string; ref2?: string; seg?: number; bold?: boolean; done?: boolean }
+export interface Plan { kind: string; text: string; why: string; goal: number; best: number; from: number; unit: "$" | "%" | ""; ref?: string; ref2?: string; seg?: number; /** what the last season brought, for goals in dollars */ base?: number; bold?: boolean; done?: boolean }
 export interface Season { n: number; start: number; plan: Plan | null; offers: Plan[]; gifts: string[]; kept: boolean[]; /** most groups that liked one launch */ top?: number; /** an answered rival has already given its idea */ ready?: boolean; /** what people talk about */ street?: string; /** stars of the last year */ stars?: number; cash: number; value?: number }
 export interface Move { id: string; rival: string; kind: "copy" | "shelf" | "ads" | "price"; day: number; state: "coming" | "done" | "stopped"; product?: string; version?: number; chain?: string; city?: CityId; seg?: number; /** day it was announced */ born?: number }
 
@@ -43,21 +43,21 @@ const placesOf = (s: S) => s.listings.length + s.shops.length + (s.web ? 1 : 0);
 /** All plans that make sense now; three of them, of different kinds, reach the table. */
 export function makePlans(s: S): Plan[] {
   const out: Plan[] = [], l = live(s); const add = (p: Omit<Plan, "best" | "from"> & { from?: number }) => out.push({ best: 0, from: p.from ?? 0, ...p });
-  const last = s.months.slice(-3), sales = last.reduce((a, m) => a + m.books.sales, 0), profit = Math.max(0, ...last.map((m) => profitOf(m.books)));
+  const last = s.months.slice(-3), sales = last.reduce((a, m) => a + m.books.sales, 0), earned = last.map((m) => profitOf(m.books)), profit = last.length ? Math.max(0, (Math.max(...earned) + earned.reduce((a, x) => a + x, 0) / last.length) / 2) : 0; // between the best and the usual month
   const liked = s.products.filter((p) => p.verdict).sort((a, b) => b.verdict!.day - a.verdict!.day).slice(0, 4).map((p) => p.verdict!.hearts.filter((h) => h > 1).length), mean = liked.length ? liked.reduce((a, n) => a + n, 0) / liked.length : 2.6, likes = Math.max(3, Math.min(6, Math.round(mean + .4)));
   add({ kind: "hit", text: `Launch something ${likes} groups like`, why: liked.length ? `Your last ones: ${Math.round(mean * 10) / 10} on average. Known wishes help` : "Known wishes help", goal: likes, unit: "" });
-  if (sales > 500) add({ kind: "sales", text: "", why: "Better shelves, better known, better priced", goal: nice(Math.max(4_000, sales * [1.7, 1.45, 1.3, 1.22, 1.15][s.stage])), unit: "$", from: 0 });
-  if (profit > 2_000) add({ kind: "profit", text: "", why: "Costs count as much as sales", goal: nice(profit * [1.5, 1.35, 1.25, 1.2, 1.15][s.stage]), unit: "$" });
+  if (sales > 500) add({ kind: "sales", text: "", why: "Better shelves, better known, better priced", goal: nice(Math.max(4_000, sales * [1.7, 1.45, 1.2, 1.12, 1.08][s.stage])), unit: "$", from: 0, base: sales });
+  if (profit > 2_000) add({ kind: "profit", text: "", why: `About $${nice(Math.max(0, earned.reduce((a, x) => a + x, 0) / Math.max(1, last.length))).toLocaleString("en-US")} a month lately. Costs count too`, goal: nice(profit * [1.5, 1.4, 1.35, 1.3, 1.25][s.stage]), unit: "$", base: profit });
   const best = l.flatMap((p) => s.cities.map((c) => ({ p, c, v: (p.share[c] ?? 0) * 100 }))).sort((a, b) => b.v - a.v)[0];
-  if (best && best.v > .3 && best.v < 45) { const goal = Math.round(Math.min(best.v * 1.3 + .5, best.v + 5) * 2) / 2; add({ kind: "share", text: `Win ${goal}% of ${cat(best.p.cat).name.toLowerCase()} in ${city(best.c).name}`, why: `${best.p.name} has ${best.v.toFixed(1)}% today`, goal, unit: "%", ref: best.p.id, ref2: best.c, from: best.v }); }
+  if (best && best.v > .3 && best.v < 45) { const goal = Math.round((best.v + clamp(best.v * .12, [2, 1, .5, .5, .5][s.stage], 2)) * 2) / 2; add({ kind: "share", text: `Win ${goal}% of ${cat(best.p.cat).name.toLowerCase()} in ${city(best.c).name}`, why: `${best.p.name} has ${best.v.toFixed(1)}% today`, goal, unit: "%", ref: best.p.id, ref2: best.c, from: best.v }); }
   if (l.length) { const p = pick(s, l), c = pick(s, s.cities); const g = SEGS.map((_, i) => ({ i, k: knows(s, p, c, i), f: funnel(s, p, c, i) })).filter((x) => x.k < .6).sort((a, b) => b.f.want * b.f.price - a.f.want * a.f.price)[0]; if (g) { const goal = Math.round(Math.min(80, g.k * 100 + [14, 18, 22, 24, 24][s.stage])); add({ kind: "group", text: `${goal}% of ${SEGS[g.i].name.toLowerCase()} in ${city(c).name} know ${p.name}`, why: `They would like it. ${Math.round(g.k * 100)}% know it`, goal, unit: "%", ref: p.id, ref2: c, seg: g.i, from: g.k * 100 }); } }
-  const b = s.brands.map((x) => x).sort((x, y) => y.rep - x.rep)[0]; /* where it drifts by itself in a season; the plan asks for most of that, so it must not be spoiled */ const drift = b ? ((repGoal(s, b) ?? 0) - b.rep) * .42 : 0; if (b && s.stage > 0 && b.rep < 82 && l.length && drift > .5) { const goal = Math.round(b.rep + Math.max(1, drift * .9)); add({ kind: "rep", text: `Lift ${b.name} to reputation ${goal}`, why: "Quality lifts it, flagships too", goal, unit: "", ref: b.id, from: b.rep }); }
-  if (l.length) { const n = placesOf(s), goal = n + (s.stage < 1 ? 1 : s.stage < 3 ? 2 : 3); if (n < 14) add({ kind: "places", text: `Be on sale in ${goal} places`, why: `Chains, shops and web shop. ${n} today`, goal, unit: "", from: n }); }
+  const b = s.brands.map((x) => x).sort((x, y) => y.rep - x.rep)[0]; /* where it drifts by itself in a season; the plan asks for more than that, and a launch people love brings it */ const drift = b ? ((repGoal(s, b) ?? 0) - b.rep) * .42 : 0; if (b && s.stage > 0 && b.rep < 82 && l.length && drift > -2) { const goal = Math.round(b.rep + Math.max(1, drift + 1)); add({ kind: "rep", text: `Lift ${b.name} to reputation ${goal}`, why: `${Math.round(b.rep)} today. A launch people love lifts it. ${repHelp(s, b)}`, goal, unit: "", ref: b.id, from: b.rep }); }
+  if (l.length) { const n = placesOf(s), goal = n + (s.stage < 1 ? 1 : 2); if (n < 14) add({ kind: "places", text: `Be on sale in ${goal} places`, why: `Chains, shops and web shop. ${n} today`, goal, unit: "", from: n }); }
   for (const p of out) if (!p.text) p.text = `${p.kind === "sales" ? "Sell" : "Earn"} $${p.goal.toLocaleString("en-US")} in ${p.kind === "sales" ? "one season" : "one month"}`;
   const three: Plan[] = []; while (three.length < 3 && out.length) three.push(out.splice(Math.floor(rand(s) * out.length), 1)[0]); return three;
 }
 /** The same plan, aimed higher: three ideas instead of two, and nothing for a near miss. */
-export const bolder = (p: Plan): Plan => { const goal = p.kind === "hit" ? p.goal + 1 : p.kind === "places" ? p.goal + 1 : p.kind === "rep" ? p.goal + 1 : p.kind === "share" || p.kind === "group" ? Math.round((p.goal + (p.goal - p.from) * .5) * 2) / 2 : nice(p.goal * 1.25); return { ...p, bold: true, goal, text: p.kind === "hit" ? `Launch something ${goal} groups like` : p.text.replace(p.kind === "sales" || p.kind === "profit" ? p.goal.toLocaleString("en-US") : String(p.goal), p.kind === "sales" || p.kind === "profit" ? goal.toLocaleString("en-US") : String(goal)) }; };
+export const bolder = (p: Plan): Plan => { const goal = p.kind === "hit" ? p.goal + 1 : p.kind === "places" ? p.goal + 1 : p.kind === "rep" ? p.goal + 2 : p.kind === "share" || p.kind === "group" ? Math.round((p.goal + (p.goal - p.from) * (p.kind === "share" ? 1 : .35)) * 2) / 2 : nice(p.base ? p.base + (p.goal - p.base) * (p.kind === "profit" ? 2.2 : 1.6) : p.goal * 1.25); return { ...p, bold: true, goal, text: p.kind === "hit" ? `Launch something ${goal} groups like` : p.text.replace(p.kind === "sales" || p.kind === "profit" ? p.goal.toLocaleString("en-US") : String(p.goal), p.kind === "sales" || p.kind === "profit" ? goal.toLocaleString("en-US") : String(goal)) }; };
 export const planIdeas = (p: Plan) => (p.bold ? 3 : 2);
 function watchPlan(s: S) { const p = s.season?.plan; if (!p || p.done) return; p.best = Math.max(p.best, planNow(s, p)); if (p.best >= p.goal - .001) { p.done = true; s.ideas! += planIdeas(p); say(s, "good", `Plan kept: ${p.text}. ${planIdeas(p)} ideas for you.`); } }
 

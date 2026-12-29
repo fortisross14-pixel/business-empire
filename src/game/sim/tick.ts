@@ -23,6 +23,8 @@ export function tick(s: S) {
   for (const h of s.shops) if (h.ready === s.day) say(s, "good", `Your ${SHOPS[h.format].name.toLowerCase()} in ${city(parseLot(h.lot).city).districts[parseLot(h.lot).district].name} opens today.`);
 
   // ---- production ----
+  // With little cash the makers send what can be paid. In long games they then only fill the shelves for ten days, a little of it on credit.
+  const lately = s.season ? s.months.at(-1)?.books.sales ?? 0 : 0, credit = lately * .15, tight = s.cash < lately * .15;
   let used = storageUsed(s); const cap = storageCap(s);
   for (const p of s.products) {
     if (!p.active) continue;
@@ -30,8 +32,8 @@ export function tick(s: S) {
     if (!p.made) continue;
     const q = qualityOf(s, p), c = unitCostOf(s, p);
     const room = Math.max(0, cap - used) / usual(p);
-    const n = Math.max(0, Math.min(unitsPerDay(s, p), stockGoal(s, p) - p.stock, room));
-    if (n > 0 && s.cash > n * c) {
+    let n = Math.max(0, Math.min(unitsPerDay(s, p), (tight ? Math.min(stockGoal(s, p), avgWanted(p) * 10) : stockGoal(s, p)) - p.stock, room)); if (n * c >= s.cash) n = Math.min(n, Math.max(0, s.cash * .5, s.cash + credit) / c);
+    if (n > 0) {
       p.unitCost = (p.unitCost * p.stock + c * n) / (p.stock + n);
       p.quality = p.stock > 0 ? (p.quality * p.stock + q * n) / (p.stock + n) : q;
       p.stock += n; used += n * usual(p); s.cash -= n * c; bk.stock += n * c;
@@ -130,7 +132,7 @@ export function tick(s: S) {
   // ---- running out of money ----
   if (s.cash < 0) {
     s.broke++;
-    if (s.broke === 1) say(s, "bad", "The account is empty. You have 60 days to fix it.");
+    if (s.broke === 1) say(s, "bad", "The account is empty. You have 60 days to fix it. A bank loan helps.");
     if (s.broke >= 60) { s.over = true; }
   } else s.broke = 0;
 }

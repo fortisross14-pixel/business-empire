@@ -4,7 +4,8 @@ import { clamp, pick, rand, say, type EventCard, type S } from "./state";
 
 type Make = (s: S) => EventCard | null;
 const live = (s: S) => s.products.filter((p) => p.active && p.launched !== null);
-const big = (s: S, base: number) => Math.round(Math.max(base * [.1, .3, 1, 1, 1][s.stage], (s.months.at(-1)?.books.sales ?? 0) * .12) / 500) * 500;
+/** What a surprise costs: by stage, but never more than a company that has shrunk can carry. */
+const big = (s: S, base: number) => { const sales = s.months.at(-1)?.books.sales ?? 0; return Math.round(Math.max(base * .1, sales * .12, Math.min(base * [.1, .3, 1, 1, 1][s.stage], s.season ? Math.max(sales * .25, s.cash * .15) : Infinity)) / 500) * 500; };
 const usd = (n: number) => "$" + n.toLocaleString("en-US");
 
 const MAKERS: Make[] = [

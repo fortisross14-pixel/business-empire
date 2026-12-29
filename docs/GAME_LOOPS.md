@@ -224,8 +224,44 @@ Same kinds of simulated players and seeds, 40 companies over five years unless n
 - **Buying a rival:** compared with the same company not buying (16 cases), it earned about $40,000 to $90,000 more a month a year later, for a price of about $1M. None went broke through it.
 - The player used for the "after" numbers also works on the "groups like" plan, so part of that gain comes from better play.
 
+# Fair plans, and no more trap at zero (version 17)
+
+**What was wrong**
+
+- **Reputation:** nothing the player did moved it directly. The plan only measured where the brand was drifting, so doing nothing was the best way to keep it.
+- **Profit and share:** goals were set from the best month and asked for 4 to 5 points of market share, when 1 to 2 are realistic.
+- **Going broke:** a surprise of $25,000 emptied a small account. Then the maker, who sent a full day's goods or nothing, stopped, sales stopped, and there was no way back. An empty account even refused the free opening on launch day, which stops the clock.
+
+| Rule now | |
+|---|---|
+| **Reputation** | A launch people love lifts it at once (more for an unknown brand), a flop costs 1.5. Only in the long games |
+| **Reputation plan** | Asks for more than the brand would reach by itself, and says what holds it back: quality, empty shelves or a lent name |
+| **Profit** | Measured from between the usual and the best month |
+| **Market share** | One to two points instead of up to five |
+| **Aim higher** | Its distance to the steady goal follows each kind of plan |
+| **Little cash** | Makers send what can be paid. In long games they then only refill for ten days, a little of it on credit |
+| **Surprises** | Cost a company that has shrunk less |
+| **Launch day** | A free opening always works |
+
+## Measured
+
+80 companies over five years, played by somebody who works on each plan, is offered plans by chance, and aims higher half the time.
+
+| Plan kept | Steady | Aim higher | Steady, player who does nothing about it |
+|---|---|---|---|
+| Reputation | 51% (was 37%) | 26% | 18% (was 60%) |
+| Profit | 69% (was 50%) | 43% (was 15%) | 42% |
+| Market share | 57% (was 27%) | 32% (was 12%) | 33% |
+| Sales | 58% | 42% (was 21%) | 36% |
+| Known by a group | 55% | 48% | 6% |
+| Launch groups like | 74% | 57% | 0% |
+| Places | 66% | 56% | 16% |
+
+- **Going broke:** 7 of 80 in version 16, nearly all in tech. Now 1 of 40 without any new loan, and 0 of 80 when the player borrows when short, as the game suggests.
+- **Growth:** 54 of 80 reach the last stage (44 of 80 before), 0 of 40 of those who only repeat themselves.
+- The player of the "now" numbers also works on profit, places and reputation, which the earlier one did not. Part of the gain is better play.
+
 ## Still to watch
 
-- **Reputation plan:** the weakest one. A player who does nothing special keeps it more often (60%) than one who takes risks (37%).
-- **Aiming higher** on profit and market share is rarely kept (12 to 15%).
+- Long games have become somewhat easier for a player who pays attention.
 - Whether it is fun: simulated players cannot say.

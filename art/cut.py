@@ -16,8 +16,10 @@ from PIL import Image
 name, file = sys.argv[1], sys.argv[2]; root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = json.load(open(f"{root}/art/pictures.json")); sheet = next(s for s in spec["sheets"] if s["file"] == name); fixes = json.load(open(f"{root}/art/fixes.json")).get(name, {})
 plain = name.startswith(("people", "characters")); drawn = not name.startswith("products"); OWN = ("hq", "factory", "warehouse", "lab", "studio", "shop")
-C = np.array(Image.open(file).convert("RGB")); H, W, _ = C.shape
-def cell(i): return np.s_[i // 10 * H // 5:(i // 10 + 1) * H // 5, i % 10 * W // 10:(i % 10 + 1) * W // 10]
+COLS, ROWS = sheet.get("cols", 10), sheet.get("rows", 5); src = Image.open(file).convert("RGB")
+if COLS != 10: src = src.resize((COLS * 290, round(src.height * COLS * 290 / src.width)), Image.LANCZOS)  # fewer, larger pictures: brought to the size all sizes below are made for
+C = np.array(src); H, W, _ = C.shape
+def cell(i): return np.s_[i // COLS * H // ROWS:(i // COLS + 1) * H // ROWS, i % COLS * W // COLS:(i % COLS + 1) * W // COLS]
 wipe = np.zeros((H, W), np.uint8)
 for i, c in enumerate(sheet["cells"]):  # what to take away or to paint before anything else
     f = fixes.get(c["id"], {})
@@ -111,9 +113,9 @@ if not plain:
     print("magenta", M.round(), "painted", int(big.sum()))
 
 # 5. Which piece belongs to which place in the grid.
-n, lb, st, ce = cv2.connectedComponentsWithStats((solid | big.astype(np.uint8))); cells = [[] for _ in range(50)]
+n, lb, st, ce = cv2.connectedComponentsWithStats((solid | big.astype(np.uint8))); cells = [[] for _ in range(COLS * ROWS)]
 for i in range(1, n):
-    if st[i, 4] > 120: cells[min(4, int(ce[i][1] / H * 5)) * 10 + min(9, int(ce[i][0] / W * 10))].append(i)
+    if st[i, 4] > 120: cells[min(ROWS - 1, int(ce[i][1] / H * ROWS)) * COLS + min(COLS - 1, int(ce[i][0] / W * COLS))].append(i)
 boxes = []
 for q in cells: assert q, "empty place"; boxes.append([min(st[i, 0] for i in q), min(st[i, 1] for i in q), max(st[i, 0] + st[i, 2] for i in q), max(st[i, 1] + st[i, 3] for i in q)])
 for i, c in enumerate(sheet["cells"]): boxes[i] = fixes.get(c["id"], {}).get("area") or boxes[i]
@@ -122,7 +124,7 @@ A = np.zeros((H, W)); keep = np.zeros((H, W))
 for i, (x0, y0, x1, y1) in enumerate(boxes):
     c = sheet["cells"][i]
     if fixes.get(c["id"], {}).get("skip"): continue
-    right = min([b[0] for j, b in enumerate(boxes) if j // 10 == i // 10 and j > i] + [W]); x0, y0, x1, y1 = max(0, x0 - 5), max(0, y0 - 5), min(x1 + (4 if name.startswith("people") else 42), right - 8, W), min(H, y1 + 9)
+    right = min([b[0] for j, b in enumerate(boxes) if j // COLS == i // COLS and j > i] + [W]); x0, y0, x1, y1 = max(0, x0 - 5), max(0, y0 - 5), min(x1 + (4 if name.startswith("people") else 42), right - 8, W), min(H, y1 + 9)
     fade = np.ones((y1 - y0, x1 - x0)); m = min(3 if name.startswith("people") else 30, x1 - x0); shade = np.isin(lb[y0:y1, x0:x1], cells[i]); fade[:, -m:] = np.linspace(1, 0, m) ; fade[-6:] *= np.linspace(1, 0, 6)[:, None]; fade[shade] = 1; keep[y0:y1, x0:x1] = np.maximum(keep[y0:y1, x0:x1], fade)
     # The label: the largest painted piece, as a middle and two half sides.
     s = (big[y0:y1, x0:x1] & shade).astype(np.uint8); s = cv2.morphologyEx(s, cv2.MORPH_CLOSE, np.ones((5, 5))); k, l2, s2, _ = cv2.connectedComponentsWithStats(s); it = dict(box=[int(x0), int(y0), int(x1 - x0), int(y1 - y0)])

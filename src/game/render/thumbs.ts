@@ -6,6 +6,7 @@ import { bust } from "./people3d";
 import { productModel, type Dress } from "./products3d";
 import { lookKey, type Look } from "./logo";
 import { hasArt, hasPicture, picture, place, portrait, portraits, star } from "./pictures";
+import { NEWCOMERS } from "../sim/newcomer";
 import { isWoman } from "../sim/state";
 /** Small pictures of 3D models for the menus, drawn once by a second renderer and kept. */
 let r: THREE.WebGLRenderer | null = null; let scene: THREE.Scene; const cam = new THREE.PerspectiveCamera(24, 1, .1, 200); const cache = new Map<string, string>();
@@ -36,8 +37,10 @@ export function personShot(p: { name: string; look: number; role: string }) { co
 /** Founders and business angels, by their id in starts.ts. */
 export const backerShot = (id: string, look = 0) => orElse(({ maker: "person-backer-1", seller: "person-backer-2", saver: "person-backer-3", banker: "person-backer-4", merchant: "person-backer-5", engineer: "person-backer-6" } as Record<string, string>)[id], portrait, () => bustShot(look, "cfo"));
 const BOSS = ["lumiere", "dermadaily", "fern", "bigtop", "brightmind", "zapco", "crunchco", "pennywise", "maisonvert", "orbit"];
-export const hasBoss = (id: string) => BOSS.includes(id);
-export const rivalShot = (id: string) => orElse(`person-rival-${BOSS.indexOf(id) + 1}`, portrait, () => bustShot(seed(id), "cfo"));
+/** Ten rivals are on the first people sheet, the others and the newcomers on the bosses' own sheet (newcomers are known by their name). */
+const bossPic = (id: string, name = "") => (BOSS.includes(id) ? `person-rival-${BOSS.indexOf(id) + 1}` : `person-boss-${NEWCOMERS.includes(name) ? `new-${NEWCOMERS.indexOf(name) + 1}` : id}`);
+export const hasBoss = (id: string, name?: string) => hasArt(bossPic(id, name));
+export const rivalShot = (id: string, name?: string) => orElse(bossPic(id, name), portrait, () => bustShot(seed(id), "cfo"));
 /** A face for each of the eight customer groups. */
 export const customerShot = (seg: number) => orElse(`person-customer-${seg + 1}`, portrait, () => bustShot(300 + seg * 37, "customer"));
 export const contactShot = (c: { id: string; look: string }) => orElse(c.look, portrait, () => bustShot(seed(c.id), "cmo"));

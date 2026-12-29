@@ -7,7 +7,7 @@ export const DAYS = 30;
 import type { Wish } from "./launch";
 import type { Move, Season } from "./season";
 
-export interface Verdict { day: number; hearts: number[]; why: string[]; /** groups, worst first */ order: number[]; best: number; guess: number | null; right: boolean | null; ideas: number; heard: number[]; how: string; cash: number }
+export interface Verdict { day: number; hearts: number[]; why: string[]; /** groups, worst first */ order: number[]; best: number; guess: number | null; right: boolean | null; ideas: number; heard: number[]; how: string; cash: number; /** what it did to the brand's reputation */ rep?: number }
 export interface Person { id: string; name: string; look: number; role: Role; craft: number; drive: number; trait: string; salary: number; xp: number }
 export interface Brand { id: string; name: string; color: string; /** old saves have none, see secondFor */ second?: string; mark: BrandMark; position: string; rep: number; know: Record<CityId, number[]>; born: number; /** the group in its club */ club?: number }
 export type MadeBy = { kind: "factory"; line: string } | { kind: "supplier"; id: string } | null;
