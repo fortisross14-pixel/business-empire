@@ -3,6 +3,8 @@ import { GOALS } from "./goals";
 import { locked } from "./growth";
 import { funnel } from "./market";
 import { avgSales, avgWanted, creditLimit, monthlyCosts, qualityOf, ready, storageCap, storageUsed } from "./rules";
+import { moveDue, moveText, payShelf } from "./season";
+import { PLAYS, knowsPlay } from "./playbook";
 import { profitOf, type S } from "./state";
 
 export type Go = { place?: "park" | CityId; sheet?: string | null; select?: string; dialog?: Record<string, any>; lens?: string; product?: string };
@@ -22,9 +24,11 @@ export function advice(s: S): Tip[] {
     if (!sells) add({ id: "sell" + p.id, dept: "stores", tone: "todo", title: `${p.name} is not on sale anywhere`, line: "Ask a store chain, or rent your own shop.", button: "Put it on sale", go: { sheet: "stores" } });
     else if (p.launched !== null) {
       const want = avgWanted(p, 7), got = avgSales(p, 7); if (want > got * 1.2 && want > 0 && p.days.length > 6) add({ id: "out" + p.id, dept: "factories", tone: "bad", title: `${p.name} sells out`, line: `${Math.round((1 - got / want) * 100)}% of buyers leave empty-handed. Make more, or ask more for it.`, button: "Fix production", go: { sheet: "factories" } });
-      if (qualityOf(s, p) > 0 && p.fresh < .62) add({ id: "old" + p.id, dept: "products", tone: "idea", title: `${p.name} feels old`, line: "A new version brings people back.", button: "Refresh it", go: { sheet: "products", product: p.id } });
+      if (qualityOf(s, p) > 0 && p.fresh < .62) add({ id: "old" + p.id, dept: "products", tone: "idea", title: `${p.name} feels old`, line: s.season ? "A new version that answers a wish brings people back." : "A new version brings people back.", button: "Refresh it", go: { sheet: "products", product: p.id } });
     }
   }
+  for (const m of moveDue(s).slice(0, 2)) { const d = m.day - s.day; if (d > 45) continue; const t = moveText(s, m); const g: Go = m.kind === "copy" ? { dialog: { kind: "product", id: m.product } } : m.kind === "shelf" ? { sheet: "ideas" } : m.kind === "ads" ? { sheet: "marketing", product: m.product } : { sheet: "products", product: m.product }; if (m.kind === "shelf" && s.cash < payShelf(s, m)) continue; add({ id: "move" + m.id, dept: "ideas", tone: d < 25 ? "bad" : "idea", title: t.title, line: `In ${Math.max(0, d)} days. ${t.answer}.`, button: m.kind === "copy" ? "New version" : m.kind === "shelf" ? "See the offer" : m.kind === "ads" ? "Plan a campaign" : "Look at the price", go: g }); }
+  if (s.season && (s.ideas ?? 0) >= 2) { const p = PLAYS.find((x) => !knowsPlay(s, x.id) && s.stage >= x.stage && x.ideas <= s.ideas!); if (p) add({ id: "learn", dept: "ideas", tone: "idea", title: `You have ${s.ideas} ideas`, line: "Learn a new way to launch, sell or fight back.", button: "Open the playbook", go: { sheet: "ideas" } }); }
   if (live.some((p) => p.launched !== null) && !s.campaigns.length) {
     const p = live.find((x) => x.launched !== null)!; let weak = 0; for (const g of p.targets.length ? p.targets : [0]) weak += funnel(s, p, s.cities[0], g).know; weak /= p.targets.length || 1;
     if (weak < .5) add({ id: "camp", dept: "marketing", tone: "todo", title: weak < .15 ? "Nobody knows you yet" : "Too few people know you", line: `${Math.round(weak * 100)}% of ${SEGS[p.targets[0] ?? 0].name.toLowerCase()} in ${city(s.cities[0]).name} know ${p.name}.`, button: "Plan a campaign", go: { sheet: "marketing" } });
@@ -35,8 +39,8 @@ export function advice(s: S): Tip[] {
   if (s.cash < need * 1.2) add({ id: "cash", dept: "finance", tone: "bad", title: "Cash is getting short", line: `Bills run at ${Math.round(need / 1000)}k a month.`, button: creditLimit(s) > 0 ? "See loans" : "Open finance", go: { sheet: "finance" } });
   for (const b of f) if (ready(s, b) && b.director && b.lines.some((l) => !l.job)) add({ id: "idle" + b.id, dept: "factories", tone: "idea", title: `${b.name} has a free line`, line: s.offers.length ? "Another company wants to rent it." : "Put a new product on it.", button: s.offers.length ? "See contracts" : "New product", go: s.offers.length ? { sheet: "deals" } : { dialog: { kind: "product" } } });
   if (s.licenceOffers.length) add({ id: "lic", dept: "deals", tone: "idea", title: "Someone wants your name", line: `${s.licenceOffers[0].partner} would pay to use your brand on ${s.licenceOffers[0].item}.`, button: "See the offer", go: { sheet: "deals" } });
-  if (last && pr > 30_000 && s.cash > 900_000 && s.cities.length < 3 && !locked(s, "city")) add({ id: "city", dept: "stores", tone: "idea", title: "Ready for a second city?", line: "Same products, new customers.", button: "Look at the map", go: { place: s.cities.length === 1 ? "norhaven" : (["norhaven", "costaverde"] as const).find((c) => !s.cities.includes(c)) } });
+  if (last && pr > 30_000 && s.cash > 900_000 && s.cities.length < 3 && !locked(s, "city")) add({ id: "city", dept: "stores", tone: "idea", title: "Ready for a second city?", line: "Same products, new customers.", button: "Look at the map", go: { place: (["aurelia", "norhaven", "costaverde"] as const).find((c) => !s.cities.includes(c)) } });
   if (s.web === 0 && s.months.length >= 2 && s.cash > WEB[1].cost * 5) add({ id: "web", dept: "stores", tone: "idea", title: "Sell online yourself", line: "A web shop reaches young and busy people everywhere.", button: "Open stores", go: { sheet: "stores" } });
-  const g = GOALS.find((x) => !s.goals.includes(x.id)); if (g && !s.caseId && !out.some((t) => t.tone !== "idea")) add({ id: "goal" + g.id, dept: "goals", tone: "idea", title: `Goal: ${g.name}`, line: g.line, button: "All goals", go: { dialog: { kind: "goals" } } });
+  const g = GOALS.find((x) => !s.goals.includes(x.id)); if (g && !s.caseId && !s.season && !out.some((t) => t.tone !== "idea")) add({ id: "goal" + g.id, dept: "goals", tone: "idea", title: `Goal: ${g.name}`, line: g.line, button: "All goals", go: { dialog: { kind: "goals" } } });
   const rank = { todo: 0, bad: 1, idea: 2 }; return out.sort((a, b) => rank[a.tone] - rank[b.tone]);
 }

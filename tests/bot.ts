@@ -5,6 +5,10 @@ import { tick } from "../src/game/sim/tick";
 import { resolveEvent } from "../src/game/sim/events";
 import { companyValue, avgSales, avgWanted, storageCap, storageUsed, mediaFor, monthlyCosts, creditLimit, productLimit } from "../src/game/sim/rules";
 import { shares, marketSize } from "../src/game/sim/market";
+import { openProduct } from "../src/game/sim/launch";
+import { choosePlan, startBoard, takeGift } from "../src/game/sim/season";
+/** Launch days and board meetings, without much thought. */
+export function meet(s: S) { if (s.opening) openProduct(s, "quiet"); if (s.board === "report") { if (s.season!.gifts.length) takeGift(s, s.season!.gifts[0]); else startBoard(s); } if (s.board === "plan") choosePlan(s, 0, false); }
 
 export interface Plan { industry: IndustryId; cats: string[]; targets: number[]; position: string; material: number; ratio: number; level?: S["level"]; seed?: number; grow?: boolean }
 export function open(p: Plan): S {
@@ -54,7 +58,7 @@ export function manage(s: S, p: Plan) {
 }
 export function run(p: Plan, days: number, log = false): S {
   const s = open(p);
-  for (let i = 0; i < days && !s.over; i++) { tick(s); manage(s, p); if (log && s.day % 90 === 0) { const m = s.months.at(-1)!; const pr = s.products[0]; console.log(`d${s.day} cash ${(s.cash / 1e3) | 0}k value ${(companyValue(s) / 1e6).toFixed(1)}M sales ${(m.books.sales / 1e3) | 0}k profit ${(profitOf(m.books) / 1e3) | 0}k mkt ${(m.books.marketing / 1e3) | 0}k rep ${s.brands[0].rep | 0} q ${pr.quality | 0} share ${s.products.map((x) => ((x.share.aurelia ?? 0) * 100).toFixed(1)).join("/")} shops ${s.shops.length} fac ${s.buildings.filter((b) => b.kind === "factory").map((b) => b.level).join("")} goals ${s.goals.length} stock ${pr.stock | 0} fill ${(avgSales(pr) / Math.max(.01, avgWanted(pr))).toFixed(2)}`); } }
+  for (let i = 0; i < days && !s.over; i++) { tick(s); meet(s); manage(s, p); if (log && s.day % 90 === 0) { const m = s.months.at(-1)!; const pr = s.products[0]; console.log(`d${s.day} cash ${(s.cash / 1e3) | 0}k value ${(companyValue(s) / 1e6).toFixed(1)}M sales ${(m.books.sales / 1e3) | 0}k profit ${(profitOf(m.books) / 1e3) | 0}k mkt ${(m.books.marketing / 1e3) | 0}k rep ${s.brands[0].rep | 0} q ${pr.quality | 0} share ${s.products.map((x) => ((x.share.aurelia ?? 0) * 100).toFixed(1)).join("/")} shops ${s.shops.length} fac ${s.buildings.filter((b) => b.kind === "factory").map((b) => b.level).join("")} goals ${s.goals.length} stock ${pr.stock | 0} fill ${(avgSales(pr) / Math.max(.01, avgWanted(pr))).toFixed(2)}`); } }
   return s;
 }
 void FACTORY; void CATEGORIES; void shares; void marketSize; void creditLimit;

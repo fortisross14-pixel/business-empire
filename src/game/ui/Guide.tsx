@@ -28,7 +28,7 @@ export function Guide() {
   const before = s.lesson; const p = busy ? null : guide(s, g); const step = lessonStep(s); const all = LESSONS[s.caseId]; const card = useRef<HTMLElement>(null); const [box, setBox] = useState<Box | null>(null); const [h, setH] = useState(150);
   useEffect(() => { if (before !== undefined && before >= 0) dirty(); }, [s.lesson]);
   // Reading never costs days.
-  useEffect(() => { if (p && step && !step.run && !G.paused) set({ paused: true }); }, [s.lesson, !!p]);
+  useEffect(() => { if (p && step && !step.run && !step.launch && !G.paused) set({ paused: true }); }, [s.lesson, !!p]);
   useEffect(() => {
     if (!p) return; let on = true, key = "", seen = false;
     const look = () => {

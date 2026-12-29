@@ -9,12 +9,14 @@ Play it at https://fortisross14-pixel.github.io/business-empire/
 - **Entrepreneur** (after two cases): $60k, one product, made by a supplier. Grow from kitchen table to company.
 - **Business angel** (after four cases): real money, factories and stores from day one, and promises to keep.
 
+Both long games run in seasons: launch days, plans, rivals' moves, a playbook, and an address book that lasts from company to company. The design is in `docs/GAME_LOOPS.md`.
+
 **Where things are**
 
 | Folder | What it holds |
 |---|---|
-| `src/game/sim` | The rules, without any screen: `data` (products, groups, cities), `market` (who buys what), `growth` (stages and what they open), `cases`, `starts` |
-| `src/game/render` | The 3D park, cities, buildings, people and products, all built in code |
+| `src/game/sim` | The rules, without any screen: `data` (products, groups, cities), `market` (who buys what), `growth` (stages and what they open), `cases`, `starts`, and the loops: `launch`, `season`, `playbook`, `contacts`, `faces` |
+| `src/game/render` | The 3D park and cities, built in code, and the pictures for the menus (`pictures/`, cut from `art/sheets` by `art/cut.py`) |
 | `src/game/ui` | Menus and panels |
 | `tests` | Rules, simulated players for every case and start, and a balance report |
 | `src/ui`, `src/App.tsx` | The old 2.3 game, still playable as "Classic edition" |

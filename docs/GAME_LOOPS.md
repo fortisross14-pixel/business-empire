@@ -1,0 +1,168 @@
+# Business Empire: the game loops
+
+Written before the code of version 12. The first part is the design, the second part says how it is built.
+
+## What was wrong (version 11)
+
+| Finding | Why it matters |
+|---|---|
+| Launching a product was a line of text 35 days after a button | The central action had no moment, no reveal and no result to learn from |
+| No natural start or end of a session | Time just ran; the only goals were a long list and one distant sales figure |
+| Nothing opened after the last stage | Late money had nothing to buy but more of the same |
+| Stars did nothing after four solved cases | **Dead resource** |
+| Know-how only rose; reputation only opened doors | Weak sinks |
+| "New version" reset an ageing meter for a fixed price | **Treadmill**: pay to stand still, no decision |
+| Rivals got slightly better every month, whatever you did | **Treadmill**: pure number inflation |
+| 18 one-off goals paid cash | A third goal system beside stages and promises, none of them a choice |
+
+## 1. Core loop
+
+**Launch a product → see who loves it and what they still wish for → spend the money and ideas on a new way to launch → rivals answer what you did, so the next launch is a different problem.**
+
+- **Primary verb: launch.** Shape it, choose how to open, guess who will love it most, and watch eight customers react one after the other.
+- **Why it feels good alone:** it is a guess with a quick, honest answer. Every group has one hidden wish, so even a well-planned product can surprise you, and every reaction names its reason.
+- **Tested alone:** the *Launch room* in the main menu is only this verb: five launches, no money, no company, no reward but the score. If that is dull, the game is.
+
+## 2. Session loop
+
+| Length | Unit | Start | Goal | End |
+|---|---|---|---|---|
+| 1–2 min | Launch | An idea or a wish you heard | Win the groups you aimed at | Reactions, a new wish, first orders |
+| 5–8 min | **Season** (90 days) | Board meeting: choose 1 of 3 plans, hear what rivals are preparing | The plan | Report: plan kept or missed, choose 1 of 3 rewards, "Save and stop here" |
+| 20–30 min | **Year** (4 seasons) | A new year | Keep as many plans as you can | Up to 3 stars |
+
+A business case is its own short session with its own task, so cases have no board meetings.
+
+## 3. Meta loop
+
+- **Stays when a company ends:** stars, and the **address book**.
+- **Stars come from** business cases, good years, and handing over a grown company.
+- **Stars buy contacts.** You take up to two into each new company. A contact opens something you otherwise could not do at that point (magazines from day one, a famous-names agent, another home city), never "+10%".
+- **Each company is new:** the hidden wishes are dealt again.
+
+## 4. Economy
+
+| Resource | Kind | Comes from | Goes to |
+|---|---|---|---|
+| **Cash** | soft | sales, contracts, name lending, loans, backers | goods, development, openings, ads, shops, factories, people, famous names, shelf deals, buying rivals |
+| **Ideas** | scarce | a right guess, a launch many groups love, a kept plan, a rival you were ready for | plays (once each); test groups and rival teardowns (again and again) |
+| **Known wishes** | scarce, goes stale | launches, customer studies, test groups | used up by designing for them; groups move on to something new |
+| **Reputation** | slow | quality that customers experience, flagships | lending your name, sales, failed pre-orders; opens stores and talent |
+| **Know-how** | slow | making things, research, teardowns | opens specials; costs cash and lab time |
+| **Stars** | across companies | cases, years, handing over | contacts |
+
+Reinvesting always asks the same question: **more of what works (cash), or a new way to work (ideas)?**
+
+## 5. Progression
+
+- **Vertical:** five company stages (the fifth, "Group", at $1.2M of sales in one month); factories, people and offices as before.
+- **Horizontal: the playbook.** Nine plays in three rows. Each adds a new decision, none is a percentage.
+
+| Launching | Fame | Rivals |
+|---|---|---|
+| Free samples: open to everybody, paid in goods | Flash sale: empty the shelves, at a price in reputation | Teardown: open a rival's product and learn from it |
+| Pre-orders: cash today, trouble if it disappoints | Club: one group never gets tired of the brand | Shelf deal: nobody can push you out of a store |
+| Exclusive: one chain pays and pushes, the others wait | Famous names: put a known character on a product | Takeover: buy a rival, its brand and its shops |
+
+- **Early** (kitchen table, start-up): one bet at a time. Which product, for whom?
+- **Middle** (small company, company): several products, your own factory, rivals with plans. What do I defend, what do I start?
+- **Late** (group): buying rivals, a family of brands. Which brand gets which customers, and when do I hand over?
+
+## 6. Escalation
+
+Rivals no longer improve by themselves. Each season they **announce moves aimed at what you did**, with a date, and each can be answered with something you already know how to do:
+
+| Move | Aimed at | Answer before the date |
+|---|---|---|
+| Copy | your best product | bring out a new version |
+| Shelf war | your best store chain | a shelf deal, or pay the chain to stay |
+| Ad attack | the group that buys most from you | have a campaign for that group running |
+| Price war | your main category | take part with a lower price, or sit it out |
+
+One move in a start-up's season, up to three for a group. Bought rivals are replaced by a newcomer who aims at the customers you serve worst.
+
+## 7. Choices that change the next cycle
+
+1. **Which plan?** It decides what counts this season and what you prepare.
+2. **How to open?** Pre-orders give cash now and risk reputation. An exclusive pays, but closes other stores for 90 days.
+3. **Which wish to answer?** Designing for one group usually puts another off.
+4. **Which reward?** One of three; the other two are gone.
+5. **Which play?** Ideas for one play are ideas not spent on test groups.
+
+## 8. Feedback for the launch
+
+- The designer's bars move with every tap, and the product picture changes at once.
+- The guess comes **before** the reveal.
+- Customers react one by one, about a third of a second apart, with a rising tone. The best one comes last, larger.
+- Every face says why in a few words.
+- Then a stamp with the verdict, cash from pre-orders or an exclusive, and the wish somebody mentioned.
+- One tap skips to the end. "Movement: still" shows everything at once. Nothing is told by color or sound alone.
+
+## 9. Return hooks
+
+Reasons to come back that are part of the game, with no daily gifts and nothing lost by staying away:
+
+- The board meeting ends with what comes next: rivals' dates and the new plan.
+- The main menu shows the nearest one under "Continue": a rival's date, a product nearly ready, how far the next stage is.
+- A wish you know and have not answered yet.
+- A contact that is one or two stars away.
+
+## Treadmills and dead resources, and what happens to them
+
+| Risk | Answer |
+|---|---|
+| New versions as upkeep | A new version now answers a wish or beats a copy. Ageing stays, but slower, and a club stops it for one group |
+| Rivals' quality creeping up | Removed from long games |
+| Goals paying cash | Removed from long games; plans replace them |
+| Wishes that change for ever | Only one group a season moves on, and it is announced. *Watch this one* |
+| Ideas once the playbook is full | Test groups and teardowns keep using them. *Watch this one:* a simulated rich company that never uses them piles ideas up |
+| **Stars once every contact is bought** | **Accepted.** They become a record. Adding things to buy only to use up stars would be a treadmill |
+| **Cash very late** | Takeovers absorb it, but a company that has bought most rivals has little left to buy. That is the moment to hand it over |
+
+---
+
+# How it is built
+
+## Data
+
+```ts
+// in the saved company (S); all optional, so older saves keep loading
+ideas: number;
+book: PlayId[];                                   // plays learned
+wishes: Record<IndustryId, { k: string; known: boolean }[]>; // one per group; k = "style:playful" | "extra:refill" | "format:2"
+opening: string | null;                           // product waiting for its launch day; stops the clock
+season: { n: number; start: number; plan: Plan | null; kept: boolean[]; base: Figures };
+board: "report" | "plan" | null;                  // meeting in progress; stops the clock
+moves: { id; rival; kind: "copy" | "shelf" | "ads" | "price"; day: number; target: string; state: "coming" | "done" | "stopped" }[];
+contacts: string[];                               // taken into this company
+run: string;                                      // key for its stars
+
+// on things that exist already
+Product.face?  Product.sale?  Product.only?  Product.verdict?   Brand.club?   Listing.safe?
+
+// across companies, saved beside the case stars
+legacy: { runs: Record<string, number>; owned: string[] }
+// stars to spend = case stars + runs − price of owned contacts.
+// Copies are merged by "highest" and "union", so nothing can be lost or counted twice.
+```
+
+## Session flow
+
+```
+new company → first season with a fixed plan (sell something) → clock runs
+  product ready → LAUNCH DAY (clock stops) → open, guess, reactions → clock runs
+  day 90, 180 … → REPORT → choose a reward → (every 4th: year, stars) → BOARD → choose a plan → clock runs
+  at any meeting: save and stop · from "small company" on: hand over → stars → address book → new company
+```
+
+## Steps, in this order
+
+1. Reactions and wishes; launch day; launch room. *The verb first, tested alone.*
+2. Ideas and the playbook.
+3. Seasons, plans, rewards, years.
+4. Rivals' moves, takeovers, newcomers, the fifth stage.
+5. Stars, address book, handing over; saving them.
+6. Tests: every resource has a source and a sink, every move can be answered, old saves load, simulated players finish seasons.
+7. Only then the picture sheets.
+
+All seven are in the game since version 12. The rules are tested in `tests/loops.test.ts`: every play costs ideas and works, every rival move can be stopped, launches and address books survive saving, and a simulated player who listens to customers and rivals sells at least 30% more than one who only repeats what worked.

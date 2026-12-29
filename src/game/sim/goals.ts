@@ -27,7 +27,7 @@ export const GOALS: Goal[] = [
   { id: "value50", chapter: 3, name: "Fifty million", line: "Be worth $50 million", reward: 500_000, done: (s) => companyValue(s) >= 50_000_000 },
   { id: "value200", chapter: 3, name: "Empire", line: "Be worth $200 million", reward: 0, done: (s) => companyValue(s) >= 200_000_000 },
 ];
-export const rewardOf = (s: S, g: Goal) => Math.round(g.reward * [.25, .5, 1, 1][s.stage] / 1000) * 1000;
+export const rewardOf = (s: S, g: Goal) => Math.round(g.reward * [.25, .5, 1, 1, 1][s.stage] / 1000) * 1000;
 export function checkGoals(s: S) {
   for (const g of GOALS) if (!s.goals.includes(g.id) && g.done(s)) {
     s.goals.push(g.id);

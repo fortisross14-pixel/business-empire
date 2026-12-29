@@ -3,9 +3,14 @@ import { STAGES } from "../sim/growth";
 import { PROMISES } from "../sim/starts";
 import type { S } from "../sim/state";
 import type { Look } from "../render/logo";
-import { bustShot, productShot } from "../render/thumbs";
+import { backerShot, productShot } from "../render/thumbs";
 import { closeCase, dirty, openCase, set, useG } from "../store";
 import { LESSONS } from "./lessons";
+import { SEASON, planNow } from "../sim/season";
+import { CONTACTS, TAKE, freeStars } from "../sim/contacts";
+import { meetContact } from "../store";
+import { planLabel } from "./board";
+import { contactShot } from "../render/thumbs";
 import { Btn, Dialog, Icon, Meter, Pic, money } from "./kit";
 
 /** The brands on the pictures of the six cases. */
@@ -29,8 +34,14 @@ export function Grown({ s }: { s: S }) { const t = STAGES[s.grew], next = STAGES
 /** What the company is working towards, shown on the coach card and in Goals. */
 export function aim(s: S): { title: string; v: number; max: number; label: string; note: string } | null {
   if (s.caseId) { const c = caseOf(s.caseId)!; return { title: c.task, v: c.now(s), max: c.goal, label: `${amount(c.now(s), c.unit)} of ${amount(c.goal, c.unit)}`, note: `${Math.max(0, c.days - s.day)} days left` }; }
+  if (s.season?.plan) { const p = s.season.plan, v = Math.max(p.best, planNow(s, p)); return { title: p.done ? "Plan kept" : p.text, v: Math.max(0, v - (p.unit === "$" ? 0 : p.from * .8)), max: p.goal - (p.unit === "$" ? 0 : p.from * .8), label: planLabel(p, v), note: `${Math.max(0, s.season.start + SEASON - s.day)} days` }; }
   if (s.angel && !s.angel.done) { const p = PROMISES[s.angel.round]; const v = Math.max(s.month.books.sales, s.months.at(-1)?.books.sales ?? 0); return { title: p.text, v, max: p.goal, label: `${money(v)} of ${money(p.goal)}`, note: `${s.angel.due - s.day} days left` }; }
   const n = STAGES[s.stage + 1]; return n ? { title: n.need, v: n.now(s), max: n.goal, label: `${money(n.now(s))} of ${money(n.goal)}`, note: `Next: ${n.name}` } : null;
 }
 export const Aim = ({ s }: { s: S }) => { const a = aim(s); return a && <div className="aim"><div className="row sb"><strong>{a.title}</strong><small>{a.note}</small></div><Meter v={a.v} max={a.max} tone="sun" /><small>{a.label}</small></div>; };
-export const AngelCard = ({ s }: { s: S }) => { const a = s.angel!; const p = PROMISES[a.round]; return <div className="card"><div className="row"><Pic id={"angel" + a.look} make={() => bustShot(a.look, "cfo")} w={62} h={62} /><div><h3>{a.name}</h3><small>Your business angel</small></div></div>{a.done ? <p className="note">Both promises are settled.</p> : <><Aim s={s} /><small>Kept: a cheque of {money(p.cheque)}. Missed: 8% more of the company.</small></>}</div>; };
+export const AngelCard = ({ s }: { s: S }) => { const a = s.angel!; const p = PROMISES[a.round]; const v = Math.max(s.month.books.sales, s.months.at(-1)?.books.sales ?? 0); return <div className="card"><div className="row"><Pic id={"angel" + a.id} make={() => backerShot(a.id, a.look)} w={62} h={62} /><div><h3>{a.name}</h3><small>Your business angel</small></div></div>{a.done ? <p className="note">Both promises are settled.</p> : <><div className="aim"><div className="row sb"><strong>{p.text}</strong><small>{a.due - s.day} days left</small></div><Meter v={v} max={p.goal} tone="sun" /><small>{money(v)} of {money(p.goal)}</small></div><small>Kept: a cheque of {money(p.cheque)}. Missed: 8% more of the company.</small></>}</div>; };
+
+export function AddressBook({ onClose }: { onClose: () => void }) {
+  const g = useG(); const free = freeStars(g.cases, g.book); return <Dialog title="Address book" sub={`People you know. Take up to ${TAKE} of them into each new company.`} onClose={onClose} wide={1060} foot={<span className="grow note">Stars come from business cases, good years, and handing over a grown company.</span>}><div className="stack" style={{ gap: 14 }}><div className="row" style={{ gap: 10 }}><span style={{ color: "#e0a100" }}><Icon n="star" s={32} /></span><strong style={{ fontSize: 28 }}>{free}</strong><span className="note">to spend</span></div>
+    <div className="grid3">{CONTACTS.map((c) => { const have = g.book.owned.includes(c.id); return <div key={c.id} className={`card contact ${have ? "have" : ""}`}><Pic id={"con" + c.id} make={() => contactShot(c)} w={88} h={92} /><div className="stack" style={{ gap: 4 }}><strong>{c.name}</strong><small>{c.job}</small><span style={{ fontSize: 14, lineHeight: 1.3 }}>{c.gives}</span>{have ? <strong className="good row" style={{ gap: 5, fontSize: 14 }}><Icon n="check" s={16} />In your book</strong> : <Btn small kind={free >= c.stars ? "main" : ""} disabled={free < c.stars} onClick={() => meetContact(c.id)}>Meet for {c.stars} stars</Btn>}</div></div>; })}</div></div></Dialog>;
+}

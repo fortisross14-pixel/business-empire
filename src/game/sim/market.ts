@@ -1,18 +1,21 @@
 // The one place that decides who buys what. Every sale goes through four questions,
 // and the interface shows the same four numbers: know it → find it → want it → afford it.
 import { DISTRICT_KIND, FORMATS, shapeFit, usualPrice, SEGS, SEG_POP, SHOPS, WEB, WEB_DELIVERY, cat, city, chain, industryOf, parseLot, position, type CityId, WAREHOUSE_FREIGHT } from "./data";
+import { faceOf } from "./faces";
+import { wishFit } from "./launch";
 import { clamp, type Brand, type Product, type Rival, type S } from "./state";
 
 /** 0..1: how much of what this group wants the recipe delivers. */
 export const match = (design: number[], wants: number[]) => design.reduce((a, d, i) => a + Math.min(d, wants[i]), 0);
 export const targetFit = (targets: number[], seg: number) => !targets.length ? 0 : targets.includes(seg) ? [.38, .24, .16][targets.length - 1] ?? .1 : -.12;
 
-export function wantScore(o: { design: number[]; quality: number; rep: number; position: string; targets: number[]; fresh: number; fit?: number[] }, industry: Parameters<typeof industryOf>[0], seg: number): number {
+export function wantScore(o: { design: number[]; quality: number; rep: number; position: string; targets: number[]; fresh: number; fit?: number[]; club?: number }, industry: Parameters<typeof industryOf>[0], seg: number): number {
   const g = SEGS[seg];
-  return g.quality * (o.quality - 45) / 32 + 2.3 * (match(o.design, industryOf(industry).prefs[seg]) - .68) + g.image * (o.rep - 35) / 75 + position(o.position).fit[seg] + targetFit(o.targets, seg) + (o.fit?.[seg] ?? 0) - (1 - o.fresh) * .7;
+  return g.quality * (o.quality - 45) / 32 + 2.3 * (match(o.design, industryOf(industry).prefs[seg]) - .68) + g.image * (o.rep - 35) / 75 + position(o.position).fit[seg] + targetFit(o.targets, seg) + (o.fit?.[seg] ?? 0) - (o.club === seg ? 0 : (1 - o.fresh) * .7);
 }
 /** One of our products as shoppers see it. */
-export const seen = (p: Product, b: Brand) => ({ design: p.design, quality: p.quality, rep: b.rep, position: b.position, targets: p.targets, fresh: p.fresh, fit: shapeFit(p) });
+export const seen = (s: S, p: Product, b: Brand) => { const w = wishFit(s, p), f = faceOf(p.face?.id)?.fit; return { design: p.design, quality: p.quality, rep: b.rep, position: b.position, targets: p.targets, fresh: p.fresh, fit: shapeFit(p).map((x, i) => x + (p.copied ? w[i] * .4 : w[i]) + (f?.[i] ?? 0)), club: b.club }; };
+export const position1 = (id: string, seg: number) => position(id).fit[seg];
 /** Price next to what this size usually costs. */
 export const priceRatio = (p: Pick<Product, "price" | "cat" | "format">) => p.price / usualPrice(p.cat, p.format);
 export const priceScore = (ratio: number, seg: number) => -1.45 * SEGS[seg].price * Math.log(clamp(ratio, .3, 4));
@@ -32,9 +35,10 @@ export function ways(s: S, p: Product, c: CityId, d: number, seg: number, now = 
   }
   for (const li of s.listings) {
     if (li.product !== p.id || li.city !== c) continue;
+    const only = p.only && p.only.until > now ? p.only.chain : null; if (only && only !== li.chain) continue;
     const ch = chain(li.chain);
     const near = ch.kind === "online" ? 1 : ch.districts.includes(d) ? 1.12 : .8;
-    out.push({ key: "chain:" + ch.id, kind: "chain", a: clamp(ch.reach * near * g.shop[ch.kind]), cut: ch.cut });
+    out.push({ key: "chain:" + ch.id, kind: "chain", a: clamp(ch.reach * near * g.shop[ch.kind] * (only ? 1.3 : 1) * (li.safe ? 1.12 : 1), 0, .98), cut: ch.cut });
   }
   if (s.web > 0) out.push({ key: "web", kind: "web", a: WEB[s.web].reach * g.shop.online, cut: WEB_DELIVERY });
   return out;
@@ -68,7 +72,7 @@ export function funnel(s: S, p: Product, c: CityId, seg: number): Funnel {
   let find = 0, pop = 0;
   SEG_POP[c].forEach((dd, d) => { find += reachOf(ways(s, p, c, d, seg)) * dd[seg]; pop += dd[seg]; });
   find /= pop;
-  const w = wantScore(seen(p, b), k.industry, seg);
+  const w = wantScore(seen(s, p, b), k.industry, seg);
   const pr = priceScore(priceRatio(p), seg);
   const want = 1 / (1 + Math.exp(-1.6 * w)), price = 1 / (1 + Math.exp(-2.2 * pr));
   const rel = { know: know / .75, find: find / .65, want: want / .62, price: price / .5 };
@@ -99,7 +103,7 @@ export function dayDemand(s: S): Sale[] {
       const rp = rivals.map((r) => SEGS.map((_, g) => rivalPull(r, g)));
       const fixed = mine.map((p) => {
         const b = s.brands.find((x) => x.id === p.brandId)!;
-        return SEGS.map((_, g) => knows(s, p, c, g) * Math.exp(wantScore(seen(p, b), k.industry, g) + priceScore(priceRatio(p), g)));
+        return SEGS.map((_, g) => knows(s, p, c, g) * Math.exp(wantScore(seen(s, p, b), k.industry, g) + priceScore(priceRatio(p), g)));
       });
       let all = 0;
       for (let d = 0; d < 6; d++) for (let g = 0; g < SEGS.length; g++) {
@@ -141,7 +145,7 @@ export function shares(s: S, catId: string, c: CityId): { id: string; name: stri
     const own = mine.map((p) => {
       const b = s.brands.find((x) => x.id === p.brandId)!;
       const r = reachOf(ways(s, p, c, d, g));
-      return r ? r * knows(s, p, c, g) * Math.exp(wantScore(seen(p, b), k.industry, g) + priceScore(priceRatio(p), g)) : 0;
+      return r ? r * knows(s, p, c, g) * Math.exp(wantScore(seen(s, p, b), k.industry, g) + priceScore(priceRatio(p), g)) : 0;
     });
     const rv = s.rivals.filter((r) => r.industry === k.industry).map((r) => [r, rivalPull(r, g)] as const);
     const sum = own.reduce((a, b) => a + b, 0) + rv.reduce((a, b) => a + b[1], 0) + OUTSIDE;

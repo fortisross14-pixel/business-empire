@@ -1,6 +1,7 @@
 // Numbers derived from the state: quality, costs, capacity, limits, company value, campaign estimates.
 import { EFFORT, PLAIN, TIER, shapeCost, tierOf, usualPrice, type Shape, FACTORY, HOUSE_STORAGE, HQ_CHIEFS, HQ_PRODUCTS, LAB_SPEED, MATERIALS, MEDIA, SEGS, STUDIO_POWER, SUPPLIERS, WAREHOUSE_STORAGE, WEB, SHOPS, PARK, cat, cityGroup, industryOf, lotRent, medium, type CityId } from "./data";
 import { SMALL } from "./growth";
+import { clubCost } from "./playbook";
 import { clamp, profitOf, type Building, type Line, type MadeBy, type Person, type Product, type S } from "./state";
 
 export const person = (s: S, id: string | null | undefined): Person | undefined => (id ? s.people.find((p) => p.id === id) : undefined);
@@ -62,7 +63,7 @@ export const storageUsed = (s: S) => s.products.reduce((a, p) => a + p.stock * u
 export const avgSales = (p: Product, n = 14) => { const x = p.days.slice(-n); return x.length ? x.reduce((a, d) => a + d.u, 0) / x.length : 0; };
 export const avgWanted = (p: Product, n = 14) => { const x = p.days.slice(-n); return x.length ? x.reduce((a, d) => a + d.u + d.lost, 0) / x.length : 0; };
 /** Stock the factory aims for: the chosen days of cover, never less than a sensible first batch. */
-export const stockGoal = (s: S, p: Product) => Math.max(avgWanted(p) * p.cover, [8_000, 16_000, 24_000, 24_000][s.stage] / usual(p));
+export const stockGoal = (s: S, p: Product) => Math.max(avgWanted(p) * p.cover, [8_000, 16_000, 24_000, 24_000, 24_000][s.stage] / usual(p));
 
 /** Without a lab, one course at a time with outside teachers. */
 export const labSlots = (s: S) => parkLevel(s, "lab") + 2;
@@ -73,8 +74,8 @@ export const projectCost = (s: S, c: string) => Math.round((40_000 + s.knowhow[c
 /** Turning an idea into something a factory can make. */
 export const devDays = (s: S, catId: string, effort: number, extras: number) => { const c = chief(s, "cto"); return Math.max(5, Math.round(EFFORT[effort].days * TIER[tierOf(catId)].k * (1 + extras * .15) / (1 + (parkLevel(s, "lab") + 1) * .12 + (c ? c.craft * .05 : 0)))); };
 export const devCost = (s: S, catId: string, effort: number, extras: number) => Math.round(EFFORT[effort].cost * TIER[tierOf(catId)].k * (1 + extras * .2) * SMALL[s.stage] / 500) * 500;
-export const studyCost = (s: S) => [9_000, 18_000, 35_000, 35_000][s.stage];
-export const redesignCost = (s: S) => [10_000, 22_000, 40_000, 40_000][s.stage];
+export const studyCost = (s: S) => [9_000, 18_000, 35_000, 35_000, 35_000][s.stage];
+export const redesignCost = (s: S) => [10_000, 22_000, 40_000, 40_000, 40_000][s.stage];
 
 // ---------- money ----------
 export function assetValue(s: S): number {
@@ -94,7 +95,7 @@ export function companyValue(s: S): number {
   return Math.max(0, s.cash + assetValue(s) - debt(s) + Math.max(0, recentProfit(s)) * 12 * (4 + (cfo ? cfo.craft * .3 : 0)) + brand);
 }
 export const loanRate = (s: S) => { const cfo = chief(s, "cfo"); const lev = debt(s) / Math.max(1, assetValue(s) + Math.max(0, s.cash)); return clamp(.08 + lev * .06 - (cfo ? cfo.craft * .006 : 0) - (s.perk === "saver" ? .02 : 0), .035, .18); };
-export const creditLimit = (s: S) => Math.max(0, Math.round((([40_000, 120_000, 300_000, 300_000][s.stage] + assetValue(s) * .55 + Math.max(0, recentProfit(s)) * 8) * (s.perk === "saver" ? 1.5 : 1) - debt(s)) / 10_000) * 10_000);
+export const creditLimit = (s: S) => Math.max(0, Math.round((([40_000, 120_000, 300_000, 300_000, 600_000][s.stage] + assetValue(s) * .55 + Math.max(0, recentProfit(s)) * 8) * (s.perk === "saver" ? 1.5 : 1) - debt(s)) / 10_000) * 10_000);
 
 export interface Running { name: string; amount: number }
 /** What leaves the account every month even if nothing is sold. */
@@ -103,10 +104,11 @@ export function monthlyCosts(s: S): Running[] {
   return [
     { name: "Salaries", amount: s.people.reduce((a, p) => a + p.salary, 0) },
     { name: "Buildings", amount: s.buildings.filter((b) => ready(s, b)).reduce((a, b) => a + (b.kind === "factory" ? FACTORY[b.level].upkeep : b.kind === "hq" && s.stage < 2 ? [800, 2_400][s.stage] : PARK[b.kind].levels[b.level].upkeep), 0) * k + WEB[s.web].upkeep },
-    { name: "Shop rent", amount: s.shops.reduce((a, h) => a + lotRent(h.lot), 0) },
+    { name: "Shop rent", amount: s.shops.reduce((a, h) => a + (h.free && h.free > s.day ? 0 : lotRent(h.lot)), 0) },
     { name: "Shop staff", amount: s.shops.filter((h) => ready(s, h)).reduce((a, h) => a + SHOPS[h.format].staff, 0) },
     { name: "Campaigns", amount: s.campaigns.reduce((a, c) => a + c.perDay * 30, 0) },
     { name: "Loan interest", amount: s.loans.reduce((a, l) => a + l.left * l.rate / 12, 0) },
+    { name: "Club", amount: s.brands.reduce((a, b) => a + (b.club === undefined ? 0 : clubCost(s, b.id, b.club)), 0) },
   ];
 }
 

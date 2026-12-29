@@ -7,10 +7,14 @@ import { checkGoals } from "./goals";
 import { checkStage, locked, STAGES } from "./growth";
 import { PROMISES } from "./starts";
 import { checkCase } from "./cases";
+import { checkOpening } from "./launch";
+import { royaltyOf } from "./playbook";
+import { seasonDay } from "./season";
+import { faceOf } from "./faces";
 
 /** One day of business. */
 export function tick(s: S) {
-  if (s.over || s.event || s.won || s.lost) return;
+  if (s.over || s.event || s.won || s.lost || s.opening || s.board) return;
   s.day++;
   const bk = s.month.books;
 
@@ -32,9 +36,13 @@ export function tick(s: S) {
       p.quality = p.stock > 0 ? (p.quality * p.stock + q * n) / (p.stock + n) : q;
       p.stock += n; used += n * usual(p); s.cash -= n * c; bk.stock += n * c;
       if (p.made.kind === "factory") { lineOf(s, p.made.line)!.f.made += n; s.knowhow[p.cat] = Math.min(60, Math.max(s.knowhow[p.cat], s.knowhow[p.cat] + .045)); }
-      if (p.launched === null) p.launched = s.day;
     }
-    p.fresh = Math.max(.35, p.fresh - (industryOf(cat(p.cat).industry).id === "fashion" || cat(p.cat).industry === "tech" ? .0011 : .0006));
+    // Goods people have already paid for leave the shelf first.
+    if (p.owed) { const n = Math.min(p.owed, p.stock), c = n * p.unitCost; p.stock -= n; p.owed = p.owed - n < .5 ? 0 : p.owed - n; bk.cogs += c; bk.stock -= c; bk.units += n; p.sold += n; }
+    if (p.sale && s.day >= p.sale.until) { p.price = p.sale.was; p.sale = undefined; }
+    if (p.only && s.day >= p.only.until) { say(s, "info", `Every chain can sell ${p.name} now.`); p.only = undefined; }
+    if (p.face && s.day >= p.face.until) { say(s, "info", `The year with ${faceOf(p.face.id)?.name ?? "the famous name"} on ${p.name} is over.`); p.face = undefined; }
+    p.fresh = Math.max(.35, p.fresh - (industryOf(cat(p.cat).industry).id === "fashion" || cat(p.cat).industry === "tech" ? .0011 : .0006) * (s.season ? .6 : 1));
   }
   for (const d of [...s.deals]) {
     const l = s.buildings.flatMap((f) => f.lines.map((line) => ({ f, line }))).find((x) => x.line.job?.id === d.id);
@@ -58,7 +66,7 @@ export function tick(s: S) {
     let sold = 0, profit = 0;
     for (const x of mine) for (const [key, w] of Object.entries(x.ways)) {
       const u = w.units * part; if (u <= 0) continue;
-      const gross = u * p.price, cut = gross * w.cut, fr = w.kind === "web" ? 0 : gross * freightRate(s, x.city), cg = u * p.unitCost;
+      const gross = u * p.price, cut = gross * (w.cut + royaltyOf(p)), fr = w.kind === "web" ? 0 : gross * freightRate(s, x.city), cg = u * p.unitCost;
       s.cash += gross - cut - fr; sold += u; profit += gross - cut - fr - cg;
       bk.sales += gross; bk.fees += cut; bk.freight += fr; bk.cogs += cg; bk.stock -= cg; bk.units += u;
       addTo(s.month.byCity, x.city, gross); addTo(s.month.byProduct, p.id, gross); addTo(s.month.byChannel, w.kind === "shop" ? "Own shops" : w.kind === "web" ? "Web shop" : chain(key.slice(6)).name, gross);
@@ -99,11 +107,11 @@ export function tick(s: S) {
       b.rep += (clamp(q * 1.02 + flag - empty * 6 - drain, 0, 100) - b.rep) * .006;
     }
   }
-  for (const p of s.products) if (p.active) for (const cid of s.cities) p.know[cid] = p.know[cid].map((k) => k * (1 - FORGET));
+  for (const p of s.products) if (p.active) for (const cid of s.cities) p.know[cid] = p.know[cid].map((k, g) => (s.brands.find((b) => b.id === p.brandId)?.club === g ? k : k * (1 - FORGET)));
 
   // ---- running costs, a thirtieth each day ----
   const run = monthlyCosts(s); const day = (i: number) => run[i].amount / DAYS;
-  s.cash -= day(0) + day(1) + day(2) + day(3) + day(5);
+  s.cash -= day(0) + day(1) + day(2) + day(3) + day(5) + day(6); bk.marketing += day(6);
   bk.salaries += day(0); bk.upkeep += day(1); bk.rent += day(2); bk.shopStaff += day(3); bk.interest += day(5);
   for (const l of s.licences) { const m = l.perMonth / DAYS; s.cash += m; bk.licences += m; l.earned += m; l.daysLeft--; }
   s.licences.filter((l) => l.daysLeft <= 0).forEach((l) => say(s, "info", `The ${l.partner} licence ends.`));
@@ -120,9 +128,11 @@ export function tick(s: S) {
   if (s.day % DAYS === 0) closeMonth(s);
   if (s.day % 7 === 0) weekly(s);
   maybeEvent(s);
-  if (s.caseId) checkCase(s); else checkGoals(s);
-  if (!s.caseId && s.stage < 3 && checkStage(s)) say(s, "good", `${s.company} is now a ${STAGES[s.stage].name.toLowerCase()}.`);
+  if (s.caseId) checkCase(s); else if (!s.season) checkGoals(s);
+  if (!s.caseId && checkStage(s)) say(s, "good", `${s.company} is now a ${STAGES[s.stage].name.toLowerCase()}.`);
   if (s.angel && !s.angel.done && !s.event) promise(s);
+  if (!s.over) checkOpening(s);
+  seasonDay(s);
 
   // ---- running out of money ----
   if (s.cash < 0) {
@@ -189,7 +199,7 @@ function closeMonth(s: S) {
     p.xp += p.trait === "mentor" ? 2 : 1;
     if (p.xp >= 10 && p.craft + p.drive < 10) { p.xp = 0; if (p.craft < 5) p.craft += .5; if (p.drive < 5) p.drive += .5; p.salary = Math.round(p.salary * 1.1 / 100) * 100; say(s, "good", `${p.name} is getting better at the job.`); }
   }
-  refreshCandidates(s); makeOffers(s); rivalsMove(s);
+  refreshCandidates(s); makeOffers(s); if (!s.season) rivalsMove(s);
 }
 
 function rivalsMove(s: S) {

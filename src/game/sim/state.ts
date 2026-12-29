@@ -1,11 +1,15 @@
 import { ANGELS, type AngelSeed } from "./starts";
-import { CATEGORIES, CITIES, FIRST, LAST, RIVALS, SEGS, TRAITS, type BrandMark, type ChiefRole, type CityId, type IndustryId, type ParkKind, type Role, position } from "./data";
+import { CATEGORIES, CITIES, FIRST, LAST, RIVALS, SEGS, TRAITS, WOMEN, type BrandMark, type ChiefRole, type CityId, type IndustryId, type ParkKind, type Role, position } from "./data";
 
 export const VERSION = 2;
 export const DAYS = 30;
 
+import type { Wish } from "./launch";
+import type { Move, Season } from "./season";
+
+export interface Verdict { day: number; hearts: number[]; why: string[]; /** groups, worst first */ order: number[]; best: number; guess: number | null; right: boolean | null; ideas: number; heard: number[]; how: string; cash: number }
 export interface Person { id: string; name: string; look: number; role: Role; craft: number; drive: number; trait: string; salary: number; xp: number }
-export interface Brand { id: string; name: string; color: string; mark: BrandMark; position: string; rep: number; know: Record<CityId, number[]>; born: number }
+export interface Brand { id: string; name: string; color: string; mark: BrandMark; position: string; rep: number; know: Record<CityId, number[]>; born: number; /** the group in its club */ club?: number }
 export type MadeBy = { kind: "factory"; line: string } | { kind: "supplier"; id: string } | null;
 export interface Product {
   id: string; brandId: string; cat: string; name: string; design: number[]; material: number; price: number; targets: number[];
@@ -22,16 +26,21 @@ export interface Product {
   days: { u: number; lost: number }[];
   /** last quarter of a second look: share of the category by city, smoothed */
   share: Partial<Record<CityId, number>>;
+  /** what the customers said on launch day; again = a new version waits for its own launch */
+  verdict?: Verdict; again?: boolean;
+  /** goods already paid for by pre-orders */ owed?: number; /** one chain only */ only?: { chain: string; until: number };
+  /** a famous name on it */ face?: { id: string; until: number }; /** a flash sale, and the price before it */ sale?: { until: number; was: number }; lastSale?: number;
+  /** a rival sells the same idea */ copied?: boolean;
 }
 export interface Line { id: string; job: { kind: "product"; id: string } | { kind: "deal"; id: string } | null }
 export interface Building { id: string; plot: number; kind: ParkKind; level: number; name: string; ready: number; director: string | null; lines: Line[]; made: number }
-export interface Shop { id: string; lot: string; brandId: string; format: number; products: string[]; ready: number; takings: number; profit: number; month: number; last: number; lastProfit: number }
-export interface Listing { chain: string; product: string; city: CityId; since: number }
+export interface Shop { id: string; lot: string; brandId: string; format: number; products: string[]; ready: number; takings: number; profit: number; month: number; last: number; lastProfit: number; /** no rent until */ free?: number }
+export interface Listing { chain: string; product: string; city: CityId; since: number; /** nobody can push us out */ safe?: boolean }
 export interface Campaign { id: string; name: string; city: CityId; brandId: string; productId: string | null; groups: number[]; medium: string; message: number; perDay: number; daysLeft: number; days: number; spent: number; won: number }
 export interface Deal { id: string; client: string; color: string; cat: string; perDay: number; price: number; minQuality: number; days: number; daysLeft: number; expires: number; made: number; missed: number; earned: number }
 export interface Licence { id: string; partner: string; item: string; brandId: string; perMonth: number; drain: number; daysLeft: number; days: number; expires: number; earned: number }
 export interface Loan { id: string; amount: number; left: number; rate: number }
-export interface Rival { id: string; name: string; industry: IndustryId; color: string; position: string; quality: number; price: number; design: number[]; know: number; mood: string }
+export interface Rival { id: string; name: string; industry: IndustryId; color: string; position: string; quality: number; price: number; design: number[]; know: number; mood: string; /** price war until */ war?: number; /** we took one apart */ open?: boolean }
 export interface Books {
   sales: number; cogs: number; fees: number; freight: number; rent: number; shopStaff: number; salaries: number; upkeep: number; marketing: number; research: number; interest: number; tax: number; deals: number; licences: number; other: number;
   invested: number; borrowed: number;
@@ -58,6 +67,11 @@ export interface S {
   mode: Mode; stage: number; /** a stage just reached, until the player has seen the card */ grew: number; /** sales of months no longer kept */ earlier: number; perk: string; angel: Backer | null;
   caseId: string; /** the step of the lesson in this case; none when missing or below zero */ lesson?: number; /** stars won in a business case, 0 while it runs */ won: number; lost: boolean;
   broke: number; over: boolean; bailout: boolean; plots: number;
+  // The loops of the long games (docs/GAME_LOOPS.md). Missing in business cases.
+  /** product waiting for its launch day: stops the clock */ opening?: string | null;
+  ideas?: number; book?: string[]; wishes?: Record<IndustryId, Wish[]>;
+  season?: Season; board?: "report" | "plan" | null; moves?: Move[]; faces?: string[]; shut?: { chain: string; product: string; until: number }[];
+  contacts?: string[]; /** key for the stars this company earns */ run?: string; newcomer?: number; bought?: number; /** handed over: the stars it was worth */ gone?: number;
 }
 
 // ---------- helpers ----------
@@ -77,13 +91,20 @@ export const addTo = (o: Record<string, number>, k: string, v: number) => { o[k]
 export const profitOf = (b: Books) => b.sales + b.deals + b.licences - b.cogs - b.fees - b.freight - b.rent - b.shopStaff - b.salaries - b.upkeep - b.marketing - b.research - b.interest - b.tax - b.other;
 export const say = (s: S, tone: News["tone"], text: string) => { s.news.unshift({ day: s.day, tone, text }); if (s.news.length > 80) s.news.length = 80; };
 
+/** Which portrait a person gets: by job, by name, by number. The counts are those of the picture sheets. */
+export const isWoman = (name: string) => WOMEN.has(name.split(" ")[0]);
+export const facesFor = (role: Role, woman: boolean) => (role === "factory" ? 10 : role === "cto" ? (woman ? 4 : 3) : 5);
+const faceNo = (p: Person) => `${p.role}${isWoman(p.name)}${p.look % facesFor(p.role, isWoman(p.name))}`;
 export function makePerson(s: S, role: Role, bonus = 0): Person {
   const star = () => clamp(Math.round((1 + rand(s) * 2.4 + (rand(s) < .25 ? 1.3 : 0) + bonus) * 2) / 2, 1, 5);
   const craft = star(), drive = role === "factory" ? star() : craft;
   const trait = rand(s) < (role === "factory" ? .45 : .2) ? pick(s, role === "factory" ? Object.keys(TRAITS) : ["mentor", "loyal"]) : "";
   const avg = (craft + drive) / 2;
   const salary = Math.round((2_600 + avg ** 2 * 780) * (trait === "loyal" ? .8 : 1) * (.92 + rand(s) * .16) / 100) * 100;
-  return { id: nid(s, "h"), name: `${pick(s, FIRST)} ${pick(s, LAST)}`, look: Math.floor(rand(s) * 1e6), role, craft, drive, trait, salary, xp: 0 };
+  const p: Person = { id: nid(s, "h"), name: `${pick(s, FIRST)} ${pick(s, LAST)}`, look: Math.floor(rand(s) * 1e6), role, craft, drive, trait, salary, xp: 0 };
+  // No two people with the same face, as long as there are enough portraits.
+  for (let i = 0; i < 10 && [...s.people, ...s.candidates].some((x) => faceNo(x) === faceNo(p)); i++) p.look++;
+  return p;
 }
 export function refreshCandidates(s: S) {
   const fame = Math.max(0, ...s.brands.map((b) => b.rep)) / 100;

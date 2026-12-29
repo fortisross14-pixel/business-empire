@@ -13,6 +13,7 @@ export interface Step {
   /** where it happens: a department, "" for the map, or a window with the page inside it */
   sheet?: string; dialog?: "brand" | "product"; page?: number;
   /** time has to run for this one */ run?: boolean;
+  /** happens on launch day */ launch?: boolean;
 }
 const NEXT = ".dialog footer .btn.main", FUNNEL = ".sheet .fun";
 const field = (label: string) => `[data-t^="${label}"]`;
@@ -40,7 +41,10 @@ export const LESSONS: Record<string, Step[]> = {
     design(3, "The price in the shop", "Stores keep part of it, and the baker gets paid too.", field("Shop price")),
     { dialog: "product", page: 3, title: "Off to the bakery", line: "Start the development.", at: NEXT, done: (s) => s.products.length > 0 },
     { sheet: "stores", title: "It needs a shelf", line: "Tap Add under Bazaar.net. Bigger stores want a bigger company.", at: '[aria-label$="at Bazaar.net"]', done: (s) => s.listings.length + s.shops.length > 0 },
-    { run: true, title: "The bakery is at work", line: (s) => (s.products[0]?.dev ? `Ready in ${s.products[0].dev} days. 3× is the fastest.` : "The first boxes are on their way."), at: ".time", done: (s) => s.products.some((p) => p.launched !== null) },
+    { run: true, title: "The bakery is at work", line: (s) => (s.products[0]?.dev ? `Ready in ${s.products[0].dev} days. 3× is the fastest.` : "The first boxes are on their way."), at: ".time", done: (s) => !!s.opening || s.products.some((p) => p.launched !== null) },
+    { launch: true, title: "Launch day", line: "Eight customers see it for the first time. Tap who will love it most.", at: ".crowd", done: (s, g) => !!s.products[0]?.verdict || (g.picked ?? null) !== null },
+    { launch: true, title: "Open the doors", line: "Party or not, that is up to you. Then listen.", at: NEXT, done: (s) => !!s.products[0]?.verdict },
+    { launch: true, title: "Everybody tells you why", line: "Remember it for your next product. Then carry on.", at: ".outcome", done: (s, g) => !!s.products[0]?.verdict && g.dialog?.kind !== "reveal" },
     read("products", "Four questions", "People buy only when all four go well. This table is the heart of the game.", FUNNEL),
     { sheet: "products", title: "Red shows the problem", line: "Nobody knows your cookies. This button leads to the cure.", at: '[data-t="fix"]', done: (s, g) => g.sheet === "marketing" || s.campaigns.length > 0 },
     read("marketing", "Tell the right people", "Your target group is already chosen. More groups cost more.", field("Who should hear it?")),
@@ -82,6 +86,7 @@ export function guide(s: S, g: Now): Point | null {
     s.lesson!++; t = lessonStep(s); if (!t) { s.lesson = -1; return null; }
   }
   const line = typeof t.line === "function" ? t.line(s) : t.line; const p: Point = { at: t.at, title: t.title, line, ok: t.ok };
+  const day = !!s.opening || g.dialog?.kind === "reveal"; if (t.launch) return day ? p : null; if (day) return null;
   if (t.run) return g.dialog ? { ...p, at: ".dialog .x", line: "Close this window, so time can run." } : g.paused ? { ...p, line: "Press play. Time only runs when you want it to." } : p;
   if (t.dialog) {
     if (g.dialog?.kind !== t.dialog) return g.sheet === "products" ? { at: ".sheet .empty .btn.main", title: t.title, line: "Open this window again to go on." } : { at: '.rail [data-t="products"]', title: t.title, line: "Open Products on the left." };

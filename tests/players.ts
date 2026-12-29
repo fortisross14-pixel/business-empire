@@ -1,14 +1,16 @@
 // Players for the two long games and the business cases: plain, sensible moves, no tricks.
 import * as A from "../src/game/sim/actions";
-import { PLAIN, usualPrice, SHOPS, CHAINS, type IndustryId } from "../src/game/sim/data";
-import { mediaFor, monthlyCosts, avgSales, avgWanted, creditLimit, productLimit } from "../src/game/sim/rules";
+import { EXTRAS, PLAIN, usualPrice, SHOPS, CHAINS, type IndustryId } from "../src/game/sim/data";
+import { mediaFor, monthlyCosts, avgSales, avgWanted, creditLimit, productLimit, extraSlots, redesignCost } from "../src/game/sim/rules";
 import { locked } from "../src/game/sim/growth";
 import { newGame, type S } from "../src/game/sim/state";
 import { resolveEvent } from "../src/game/sim/events";
 import { tick } from "../src/game/sim/tick";
-import { freeLot } from "./bot";
+import { freeLot, meet } from "./bot";
+import { payMove, payShelf, setup } from "../src/game/sim/season";
+import { faceCost, flashSale, learn } from "../src/game/sim/playbook";
 
-export interface Way { industry: IndustryId; cats: string[]; targets: number[]; position: string; ratio: number; style?: string; loan?: number; level?: S["level"]; seed?: number; who?: string }
+export interface Way { industry: IndustryId; cats: string[]; targets: number[]; position: string; ratio: number; style?: string; loan?: number; level?: S["level"]; seed?: number; who?: string; seasons?: boolean; contacts?: string[] }
 export const bills = (s: S) => monthlyCosts(s).reduce((a, x) => a + x.amount, 0);
 export const make = (s: S, w: Way, c: string) => {
   const line = s.buildings.flatMap((b) => b.lines).find((l) => !l.job);
@@ -36,10 +38,10 @@ export function grow(s: S, w: Way) {
   if (live.some((p) => avgWanted(p) > avgSales(p) * 1.1) && f.length && f.length < 4 && s.cash > 600_000) A.build(s, f.length + 1, "factory", 0);
 }
 export function start(mode: "founder" | "angel", w: Way): S {
-  const s = newGame("Test", "#2f6fd0", w.industry, w.level ?? "normal", w.seed ?? 5, mode, w.who ?? "");
+  const s = newGame("Test", "#2f6fd0", w.industry, w.level ?? "normal", w.seed ?? 5, mode, w.who ?? ""); if (w.seasons) setup(s, w.contacts ?? []);
   A.createBrand(s, { name: "Testa", color: "#e2557b", mark: "circle", position: w.position }); if (w.loan) A.borrow(s, Math.min(w.loan, creditLimit(s))); make(s, w, w.cats[0]); return s;
 }
-export function play(s: S, days: number, each: (s: S) => void): S { for (let i = 0; i < days && !s.over && !s.won && !s.lost; i++) { tick(s); each(s); } return s; }
+export function play(s: S, days: number, each: (s: S) => void): S { for (let i = 0; i < days && !s.over && !s.won && !s.lost; i++) { tick(s); meet(s); each(s); } return s; }
 
 /** One reasonable solution for each business case. */
 export const SOLVE: Record<string, { open: (s: S) => void; day: (s: S) => void }> = {
@@ -50,3 +52,15 @@ export const SOLVE: Record<string, { open: (s: S) => void; day: (s: S) => void }
   flagship: { open: (s) => { const l = freeLot(s, "aurelia", 2)!; if (!A.rentShop(s, l, s.brands[0].id)) void SHOPS; }, day: (s) => { sellAndTell(s, [1, 5], .3); if (s.day % 30 === 0 && s.cash > 500_000) A.upgrade(s, s.buildings[1].id); if (s.day === 1) { const p = s.products[0]; A.redesign(s, p.id, { design: p.design, material: 3, targets: p.targets, style: "elegant", extras: [] }); } } },
   north: { open: (s) => { A.openCity(s, "norhaven"); }, day: (s) => { sellAndTell(s, [0, 1, 2], .5); if (s.cash > 400_000 && !s.web) A.upgradeWeb(s); if (s.day % 30 === 0 && s.cash > 400_000 && s.shops.length < 2) { const l = freeLot(s, "norhaven", 1); if (l) A.rentShop(s, l, s.brands[0].id); } } },
 };
+
+/** Plays the loops: answers wishes, answers rivals, learns plays. Still nothing clever. */
+export function clever(s: S, w: Way) {
+  if (s.season) {
+    const ind = w.industry, l = s.wishes![ind], live = s.products.filter((p) => p.active);
+    for (const id of ["sale", "names", "shelf", "tear", "preorder", "club", "samples", "only", "take"]) if ((s.ideas ?? 0) > 1) learn(s, id, (n) => String(n));
+    const wished = (extras: string[], style: string, format: number, cat: string) => { const x = { extras: [...extras], style, format }; for (const g of [...w.targets, 3, 4, 2, 0, 7]) { const [a, b] = l[g].known ? l[g].k.split(":") : ["", ""]; if (a === "style" && x.style === "clean") x.style = b; if (a === "extra" && x.extras.length < extraSlots(s) && !x.extras.includes(b) && EXTRAS[ind].find((e) => e.id === b)!.know <= s.knowhow[cat]) x.extras.push(b); } return x; };
+    if (s.day % 5 === 0) for (const p of live) { if (p.launched === null || p.again) continue; const m = s.moves!.find((x) => x.state === "coming" && x.kind === "copy" && x.product === p.id); const x = wished(p.extras, p.style, p.format, p.cat); const better = x.extras.length > p.extras.length || x.style !== p.style; if ((m || p.copied || (better && s.day - (p.verdict?.day ?? 0) > 60)) && s.cash > redesignCost(s) * 2.5) A.redesign(s, p.id, { design: A.suggestDesign(s, p.cat, p.targets), material: p.material, targets: p.targets, style: x.style, extras: x.extras, model: p.model, face: !p.face && s.faces!.length && s.book!.includes("names") && s.cash > faceCost(s) * 4 ? s.faces![0] : undefined }); }
+    for (const m of s.moves!) if (m.state === "coming") { if (m.kind === "shelf" && s.cash > payShelf(s, m) * 2) payMove(s, m.id); if (m.kind === "ads" && m.day - s.day < 3 && s.cash > 30_000) { const p = live.find((x) => x.id === m.product); if (p) A.startCampaign(s, { city: m.city!, brandId: p.brandId, productId: p.id, groups: [m.seg!], medium: "social", message: 0, perDay: 300, days: 30 }); } if (m.kind === "price" && m.day - s.day < 2) flashSale(s, m.product!); }
+  }
+  grow(s, w);
+}

@@ -6,10 +6,10 @@ import { funnel, wantScore } from "../src/game/sim/market";
 import { companyValue, forecast, qualityOf } from "../src/game/sim/rules";
 import { newGame, profitOf, type S } from "../src/game/sim/state";
 import { tick } from "../src/game/sim/tick";
-import { add, open, run, type Plan } from "./bot";
+import { add, meet, open, run, type Plan } from "./bot";
 
 const PLAN: Plan = { industry: "beauty", cats: ["cleanser"], targets: [1, 2], position: "premium", material: 2, ratio: 1.1 };
-const pass = (s: S, n: number) => { for (let i = 0; i < n; i++) { s.event = null; tick(s); } };
+const pass = (s: S, n: number) => { for (let i = 0; i < n; i++) { s.event = null; tick(s); meet(s); } };
 
 describe("better factories and directors make better products", () => {
   const quality = (level: number, craft: number, material: number) => { const s = newGame("T", "#000", "beauty", "easy", 3); s.cash = 5e7; A.build(s, 1, "factory", level); const d = s.candidates.find((c) => c.role === "factory")!; d.craft = craft; d.trait = ""; A.hire(s, d.id, s.buildings[1].id); return qualityOf(s, { made: { kind: "factory", line: s.buildings[1].lines[0].id }, material, cat: "serum" }); };

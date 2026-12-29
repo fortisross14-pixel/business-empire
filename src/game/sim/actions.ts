@@ -1,8 +1,11 @@
 // Everything the player can do. Each returns null when done, or a short reason why not.
 import { extrasOf, tierOf, usualPrice, FACTORY, PARK, SEGS, SHOPS, WEB, cat, chain, city, industryOf, lotRent, parseLot, type BrandMark, type ChiefRole, type CityId, type ParkKind } from "./data";
-import { nid, refreshCandidates, say, zeroKnow, type Building, type MadeBy, type Product, type S } from "./state";
+import { nid, rand, refreshCandidates, say, zeroKnow, type Building, type MadeBy, type Product, type S } from "./state";
 import { PROJECT_DAYS, devCost, devDays, extraSlots, redesignCost, studyCost, chiefSeats, companyValue, creditLimit, labSlots, lineOf, loanRate, person, productLimit, projectCost, qualityOf, ready, unitCostOf } from "./rules";
 import { locked } from "./growth";
+import { faceCost } from "./faces";
+import { faceSays, putFace } from "./playbook";
+import { checkOpening } from "./launch";
 
 export type Done = string | null;
 const NO_MONEY = "Not enough cash";
@@ -22,7 +25,7 @@ export function createBrand(s: S, o: { name: string; color: string; mark: BrandM
   say(s, "good", `${name} is born.`);
   return null;
 }
-export interface Draft { brandId: string; cat: string; name: string; design: number[]; material: number; price: number; targets: number[]; made: MadeBy; format: number; style: string; extras: string[]; effort: number; model?: number }
+export interface Draft { brandId: string; cat: string; name: string; design: number[]; material: number; price: number; targets: number[]; made: MadeBy; format: number; style: string; extras: string[]; effort: number; model?: number; /** a famous name */ face?: string }
 /** Why these specials cannot be used, or null. */
 export function extrasSay(s: S, catId: string, extras: string[]): Done {
   if (extras.length > extraSlots(s)) return `Up to ${extraSlots(s)} specials`;
@@ -35,25 +38,25 @@ export function createProduct(s: S, d: Draft): Done {
   const no = locked(s, "tier:" + tierOf(d.cat)) ?? makerSays(s, d.made) ?? extrasSay(s, d.cat, d.extras); if (no) return no;
   if (!d.made) return "Choose who makes it";
   if (d.made.kind === "factory") { const l = lineOf(s, d.made.line); if (!l || l.line.job) return "That production line is taken"; }
-  const days = devDays(s, d.cat, d.effort, d.extras.length);
-  if (!spend(s, devCost(s, d.cat, d.effort, d.extras.length), "research")) return NO_MONEY;
-  const p: Product = { id: nid(s, "p"), ...d, extras: [...d.extras], name: d.name.trim(), dev: days, devAll: days, stock: 0, unitCost: 0, quality: 0, know: zeroKnow(), version: 1, fresh: 1, born: s.day, launched: null, cover: 30, active: true, sold: 0, revenue: 0, profit: 0, days: [], share: {} };
+  const nf = faceSays(s, d.face); if (nf) return nf; const days = devDays(s, d.cat, d.effort, d.extras.length); const fee = d.face ? faceCost(s) : 0, dev = devCost(s, d.cat, d.effort, d.extras.length);
+  if (s.cash < fee + dev) return NO_MONEY; spend(s, dev, "research"); if (fee) spend(s, fee, "marketing"); const { face, ...rest } = d;
+  const p: Product = { id: nid(s, "p"), ...rest, extras: [...d.extras], name: d.name.trim(), dev: days, devAll: days, stock: 0, unitCost: 0, quality: 0, know: zeroKnow(), version: 1, fresh: 1, born: s.day, launched: null, cover: 30, active: true, sold: 0, revenue: 0, profit: 0, days: [], share: {} };
   p.quality = qualityOf(s, p); p.unitCost = unitCostOf(s, p);
-  s.products.push(p);
+  s.products.push(p); if (face) putFace(s, p, face);
   if (d.made.kind === "factory") lineOf(s, d.made.line)!.line.job = { kind: "product", id: p.id };
   // It goes straight onto free shelves of this brand's shops.
   for (const h of s.shops) if (h.brandId === p.brandId && h.products.length < SHOPS[h.format].slots) h.products.push(p.id);
   say(s, "good", `Work on ${p.name} begins: ${days} days of development.`);
   return null;
 }
-export function redesign(s: S, id: string, o: { design: number[]; material: number; targets: number[]; style: string; extras: string[]; model?: number }): Done {
+export function redesign(s: S, id: string, o: { design: number[]; material: number; targets: number[]; style: string; extras: string[]; model?: number; face?: string }): Done {
   const p = s.products.find((x) => x.id === id)!; const no = extrasSay(s, p.cat, o.extras); if (no) return no;
-  if (!spend(s, redesignCost(s), "research")) return NO_MONEY;
-  Object.assign(p, o); p.version++; p.fresh = 1;
+  const face = o.face && o.face !== p.face?.id ? o.face : undefined, nf = faceSays(s, face); if (nf) return nf; const fee = face ? faceCost(s) : 0; if (s.cash < fee + redesignCost(s)) return NO_MONEY;
+  spend(s, redesignCost(s), "research"); if (fee) spend(s, fee, "marketing"); const { face: _, ...rest } = o; Object.assign(p, rest); if (face) putFace(s, p, face); p.version++; p.fresh = 1; p.copied = undefined; if (p.launched !== null) p.again = true;
   say(s, "good", `${p.name} version ${p.version} is out.`);
   return null;
 }
-export function setPrice(s: S, id: string, price: number): Done { s.products.find((x) => x.id === id)!.price = Math.max(.1, price); return null; }
+export function setPrice(s: S, id: string, price: number): Done { if (s.products.find((x) => x.id === id)!.sale) return "Not during the sale"; s.products.find((x) => x.id === id)!.price = Math.max(.1, price); return null; }
 export function setCover(s: S, id: string, days: number): Done { s.products.find((x) => x.id === id)!.cover = days; return null; }
 function freeLine(s: S, productId: string) { for (const f of s.buildings) for (const l of f.lines) if (l.job?.kind === "product" && l.job.id === productId) l.job = null; }
 export function setMaker(s: S, id: string, made: MadeBy): Done {
@@ -66,6 +69,7 @@ export function setMaker(s: S, id: string, made: MadeBy): Done {
 }
 export function retire(s: S, id: string): Done {
   const p = s.products.find((x) => x.id === id)!;
+  if (p.owed) { const back = p.owed * p.price; s.cash -= back; s.month.books.other += back; p.owed = 0; }
   freeLine(s, id); const lost = p.stock * p.unitCost; s.month.books.stock -= lost; s.month.books.other += lost; p.active = false; p.made = null; p.stock = 0;
   s.shops.forEach((h) => (h.products = h.products.filter((x) => x !== id)));
   s.listings = s.listings.filter((l) => l.product !== id);
@@ -177,9 +181,9 @@ export function rentShop(s: S, lot: string, brandId: string): Done {
   if (s.shops.some((h) => h.lot === lot) || s.rivalShops.some((h) => h.lot === lot)) return "This place is taken";
   const no = locked(s, "shop:" + l.size); if (no) return no;
   const f = SHOPS[l.size];
-  if (!invest(s, f.fitout)) return NO_MONEY;
+  const gift = l.size === 0 && !s.shops.length && s.contacts?.includes("landlady"); if (!gift && !invest(s, f.fitout)) return NO_MONEY;
   const products = s.products.filter((p) => p.active && p.brandId === brandId).slice(0, f.slots).map((p) => p.id);
-  s.shops.push({ id: nid(s, "s"), lot, brandId, format: l.size, products, ready: s.day + 10 + l.size * 8, takings: 0, profit: 0, month: 0, last: 0, lastProfit: 0 });
+  s.shops.push({ id: nid(s, "s"), lot, brandId, format: l.size, products, ready: s.day + 10 + l.size * 8, takings: 0, profit: 0, month: 0, last: 0, lastProfit: 0, ...(gift ? { free: s.day + 360 } : {}) });
   say(s, "good", `${f.name} rented in ${city(l.city).districts[l.district].name}.`);
   return null;
 }
@@ -195,6 +199,7 @@ export function chainSays(s: S, chainId: string, productId: string): Done {
   const c = chain(chainId), p = s.products.find((x) => x.id === productId)!, b = s.brands.find((x) => x.id === p.brandId)!;
   const no = locked(s, "chain:" + chainId); if (no) return no;
   if (c.industries && !c.industries.includes(cat(p.cat).industry)) return "Does not sell this kind of thing";
+  const shut = s.shut?.find((x) => x.chain === chainId && x.product === productId); if (shut) return `A rival has this shelf for ${shut.until - s.day} more days`;
   if (p.dev > 0 && p.quality < c.minQuality) return `Wants quality ${c.minQuality}`;
   if (p.quality < c.minQuality) return `Wants quality ${c.minQuality} (yours: ${Math.round(p.quality)})`;
   if (b.rep < c.minRep) return `Wants reputation ${c.minRep} (yours: ${Math.round(b.rep)})`;
@@ -214,10 +219,12 @@ export function toggleListing(s: S, chainId: string, productId: string, c: CityI
   return null;
 }
 export function upgradeWeb(s: S): Done { const n = WEB[s.web + 1]; if (!n) return "Already the best there is"; if (!invest(s, n.cost)) return NO_MONEY; s.web++; say(s, "good", `${n.name} is live.`); return null; }
+/** Aurelia costs nothing to those who start there. */
+export const entryCost = (c: CityId) => city(c).entry || 300_000;
 export function openCity(s: S, c: CityId): Done {
   if (s.cities.includes(c)) return "You are already there";
   const no = locked(s, "city"); if (no) return no;
-  if (!invest(s, city(c).entry)) return NO_MONEY;
+  if (!invest(s, entryCost(c))) return NO_MONEY;
   s.cities.push(c); say(s, "good", `${s.company} arrives in ${city(c).name}.`); return null;
 }
 
@@ -235,7 +242,7 @@ export function stopCampaign(s: S, id: string): Done { s.campaigns = s.campaigns
 export function study(s: S, c: CityId, catId: string): Done {
   const k = `${c}|${catId}`; if (s.studies.includes(k)) return "Already studied";
   if (!spend(s, studyCost(s), "marketing")) return NO_MONEY;
-  s.studies.push(k); say(s, "good", `Customer study ready: ${cat(catId).name} in ${city(c).name}.`); return null;
+  s.studies.push(k); const w = s.wishes?.[cat(catId).industry]; if (w) for (let i = 0; i < 2; i++) { const o = w.filter((x) => !x.known); if (o.length) o[Math.floor(rand(s) * o.length)].known = true; } say(s, "good", `Customer study ready: ${cat(catId).name} in ${city(c).name}.`); return null;
 }
 export function research(s: S, catId: string): Done {
   if (s.projects.length >= labSlots(s)) return labSlots(s) > 1 ? "The lab is full" : "One course at a time. A research lab can do more";

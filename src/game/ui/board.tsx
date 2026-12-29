@@ -1,0 +1,40 @@
+// The board meeting: what the season brought, one reward, what rivals prepare, and the next plan.
+import { useState } from "react";
+import { GIFTS, bolder, choosePlan, handOver, moveDue, moveText, partStars, payMove, payShelf, planIdeas, startBoard, takeGift, type Plan } from "../sim/season";
+import { STAGES } from "../sim/growth";
+import { profitOf, type S } from "../sim/state";
+import { act, leave } from "../store";
+import { sfx } from "../sfx";
+import { CaseStars } from "./cases";
+import { Btn, Choice, Dialog, Icon, Meter, Pic, Stat, money } from "./kit";
+import { hasBoss, rivalShot } from "../render/thumbs";
+
+const NAMES = ["Spring", "Summer", "Autumn", "Winter"]; export const seasonName = (n: number) => `${NAMES[n % 4]}, year ${Math.floor(n / 4) + 1}`;
+export const planLabel = (p: Plan, v: number) => { const f = (n: number) => (p.unit === "$" ? money(n) : p.unit === "%" ? `${Math.round(n * 10) / 10}%` : String(Math.floor(n))); return `${f(v)} of ${f(p.goal)}`; };
+export const PlanMeter = ({ p, v }: { p: Plan; v: number }) => <><Meter v={Math.max(0, v - (p.unit === "$" ? 0 : p.from * .8))} max={p.goal - (p.unit === "$" ? 0 : p.from * .8)} tone="sun" h={11} /><small>{planLabel(p, v)}</small></>;
+
+export function Moves({ s }: { s: S }) {
+  const l = moveDue(s); if (!l.length) return <p className="note">{s.stage ? "Nothing in sight." : "You are too small to worry anybody."}</p>;
+  return <div className="stack" style={{ gap: 9 }}>{l.map((m) => { const t = moveText(s, m), d = m.day - s.day; return <div key={m.id} className={`threat ${d < 21 ? "soon" : ""}`}>{hasBoss(m.rival) && <Pic id={"r" + m.rival} make={() => rivalShot(m.rival)} w={46} h={46} />}<b>{Math.max(0, d)}<small>days</small></b><span className="grow"><strong>{t.title}</strong><small>{t.answer}</small>{m.kind === "shelf" && <Btn small disabled={s.cash < payShelf(s, m)} onClick={() => act((x) => payMove(x, m.id), "good")}>Pay {money(payShelf(s, m))}</Btn>}</span></div>; })}</div>;
+}
+/** What is waiting next: the honest reason to come back. */
+export function nextUp(s: S): string { if (s.opening) return `Launch day: ${s.products.find((p) => p.id === s.opening)?.name}`; if (s.board) return s.board === "report" ? "Your season report is ready" : "The board waits for a plan"; const m = moveDue(s)[0], dev = s.products.filter((p) => p.active && p.dev > 0).sort((a, b) => a.dev - b.dev)[0]; if (dev && (!m || dev.dev < m.day - s.day)) return `${dev.name} is ready in ${dev.dev} days`; if (m) return `${moveText(s, m).title} in ${Math.max(0, m.day - s.day)} days`; const n = STAGES[s.stage + 1]; return n && n.goal && n.now(s) / n.goal > .1 ? `${Math.round(Math.min(1, n.now(s) / n.goal) * 100)}% of the way to “${n.name}”` : s.season?.plan?.text ?? ""; }
+
+export function Report({ s }: { s: S }) {
+  const z = s.season!, p = z.plan!, ok = !!p.done; const ms = s.months.slice(-3); const sales = ms.reduce((a, m) => a + m.books.sales, 0), prof = ms.reduce((a, m) => a + profitOf(m.books), 0); const prev = s.months.slice(-6, -3).reduce((a, m) => a + m.books.sales, 0); const by: Record<string, number> = {}; ms.forEach((m) => Object.entries(m.profitByProduct).forEach(([k, v]) => (by[k] = (by[k] ?? 0) + v))); const best = Object.entries(by).sort((a, b) => b[1] - a[1])[0]; const bp = best && s.products.find((x) => x.id === best[0]); const [gift, setGift] = useState<string | null>(null);
+  const go = () => { if (ok && z.gifts.length) { act((x) => takeGift(x, gift!), "good"); } else act((x) => { startBoard(x); return null; }); };
+  return <Dialog title={`${seasonName(z.n)}: the report`} wide={900} foot={<><Btn kind="quiet" onClick={() => leave()}>Save and stop here</Btn><span className="grow note">{ok && gift === null ? "Choose one reward." : ""}</span><Btn kind="main" icon="right" disabled={ok && z.gifts.length > 0 && gift === null} onClick={go}>To the meeting</Btn></>}>
+    <div className="stack" style={{ gap: 18 }}><div className={`planbox ${ok ? "ok" : "no"}`}><span className="ic"><Icon n={ok ? "check" : "close"} s={34} /></span><span className="grow stack" style={{ gap: 6 }}><h3>{p.text}</h3><PlanMeter p={p} v={p.best} /></span><strong className="verdict">{ok ? "Plan kept" : "Not this time"}<small>{ok ? `${planIdeas(p)} ideas` : p.bold ? "You aimed high" : "1 idea from what you learned"}</small></strong></div>
+      <div className="stats" style={{ gap: "8px 44px" }}><Stat k="Sales" v={money(sales)} sub={prev > 500 ? `${sales >= prev ? "+" : "−"}${Math.abs(Math.round((sales / prev - 1) * 100))}% on last season` : undefined} /><Stat k="Profit" v={money(prof)} tone={prof < 0 ? "bad" : "good"} /><Stat k="Cash" v={money(s.cash)} />{bp && <Stat k="Earned most" v={bp.name} sub={money(best[1])} />}<Stat k="Ideas" v={s.ideas} /></div>
+      {z.stars !== undefined && <div className="row" style={{ gap: 16 }}><CaseStars n={z.stars} s={36} /><span><h3>Year {Math.floor(z.n / 4) + 1} is over</h3><small>{z.kept.slice(-4).filter(Boolean).length} of 4 plans kept. The stars are yours for the address book.</small></span></div>}
+      {ok && z.gifts.length > 0 && <div className="stack"><h3>Choose your reward</h3><div className="grid3">{z.gifts.map((id) => { const g = GIFTS.find((x) => x.id === id)!; return <button type="button" key={id} className={`pick ${gift === id ? "on" : ""}`} aria-pressed={gift === id} onClick={() => { sfx("click"); setGift(id); }}><span className="gic"><Icon n={g.icon} s={26} /></span><span><strong>{g.name}</strong><small>{g.line(s)}</small></span></button>; })}</div></div>}</div></Dialog>;
+}
+export function Board({ s }: { s: S }) {
+  const z = s.season!; const [at, setAt] = useState(0); const [bold, setBold] = useState(false); const [bye, setBye] = useState(false); const plan = z.offers[at];
+  if (bye) return <Dialog title={`Hand over ${s.company}?`} sub="Somebody else runs it from here. This company ends." wide={560} foot={<><Btn onClick={() => setBye(false)}>Not yet</Btn><Btn kind="main" onClick={() => act(handOver, "good")}>Hand it over</Btn></>}><div className="stack" style={{ justifyItems: "center", gap: 10 }}><strong style={{ fontSize: 40 }}>{partStars(s)} stars</strong><p className="note">For your address book. The further a company has come, the more it is worth: up to {partStars({ ...s, stage: 4 })}.</p></div></Dialog>;
+  return <Dialog title={`Board meeting: ${seasonName(z.n + 1)}`} wide={1080} foot={<><Btn kind="quiet" onClick={() => leave()}>Save and stop here</Btn>{partStars(s) > 0 && <Btn kind="quiet" onClick={() => setBye(true)}>Hand over the company</Btn>}<span className="grow" /><Btn kind="main" icon="right" onClick={() => act((x) => choosePlan(x, at, bold), "good")}>Start the season</Btn></>}>
+    <div className="cols" style={{ gridTemplateColumns: "1fr 390px", gap: 26 }}><div className="stack"><h3>What do we go for?</h3>{z.offers.map((o, i) => { const p = bold && i === at ? bolder(o) : o; return <button type="button" key={o.kind} className={`pick plan ${i === at ? "on" : ""}`} aria-pressed={i === at} onClick={() => { sfx("click"); setAt(i); }}><span className="gic"><Icon n={ICON[o.kind] ?? "star"} s={26} /></span><span className="grow"><strong>{p.text}</strong><small>{o.why}</small></span></button>; })}
+        {plan && <div className="row sb"><Choice label="How high?" value={bold ? 1 : 0} onChange={(v) => setBold(!!v)} options={[{ v: 0, t: "Steady: 2 ideas" }, { v: 1, t: "Aim higher: 3 ideas" }]} /><small style={{ maxWidth: 190 }}>{bold ? "Miss it and you get nothing" : "Miss it and you still learn 1 idea"}</small></div>}</div>
+      <div className="stack" style={{ gap: 16 }}><div className="stack"><h3>What rivals prepare</h3><Moves s={s} /></div>{z.street && <div className="stack" style={{ gap: 4 }}><h3>On the street</h3><p>{z.street}</p></div>}{!!s.ideas && s.ideas > 1 && <p className="note">You have {s.ideas} ideas to spend in the playbook.</p>}</div></div></Dialog>;
+}
+const ICON: Record<string, string> = { hit: "star", sales: "stores", profit: "finance", share: "market", group: "people", rep: "tag", places: "shop" };
