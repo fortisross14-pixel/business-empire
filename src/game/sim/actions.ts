@@ -22,7 +22,7 @@ export function createBrand(s: S, o: { name: string; color: string; mark: BrandM
   say(s, "good", `${name} is born.`);
   return null;
 }
-export interface Draft { brandId: string; cat: string; name: string; design: number[]; material: number; price: number; targets: number[]; made: MadeBy; format: number; style: string; extras: string[]; effort: number }
+export interface Draft { brandId: string; cat: string; name: string; design: number[]; material: number; price: number; targets: number[]; made: MadeBy; format: number; style: string; extras: string[]; effort: number; model?: number }
 /** Why these specials cannot be used, or null. */
 export function extrasSay(s: S, catId: string, extras: string[]): Done {
   if (extras.length > extraSlots(s)) return `Up to ${extraSlots(s)} specials`;
@@ -46,7 +46,7 @@ export function createProduct(s: S, d: Draft): Done {
   say(s, "good", `Work on ${p.name} begins: ${days} days of development.`);
   return null;
 }
-export function redesign(s: S, id: string, o: { design: number[]; material: number; targets: number[]; style: string; extras: string[] }): Done {
+export function redesign(s: S, id: string, o: { design: number[]; material: number; targets: number[]; style: string; extras: string[]; model?: number }): Done {
   const p = s.products.find((x) => x.id === id)!; const no = extrasSay(s, p.cat, o.extras); if (no) return no;
   if (!spend(s, redesignCost(s), "research")) return NO_MONEY;
   Object.assign(p, o); p.version++; p.fresh = 1;

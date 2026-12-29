@@ -11,6 +11,8 @@ export interface Product {
   id: string; brandId: string; cat: string; name: string; design: number[]; material: number; price: number; targets: number[];
   /** size, look, specials and how carefully it was developed */
   format: number; style: string; extras: string[]; effort: number;
+  /** which of the five versions, see MODELS */
+  model?: number;
   /** days of development left (0 = finished) and in total */
   dev: number; devAll: number;
   made: MadeBy; stock: number; unitCost: number; quality: number; know: Record<CityId, number[]>;

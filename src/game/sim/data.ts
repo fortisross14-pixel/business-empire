@@ -98,7 +98,7 @@ export const FORMATS: Format[] = [
 /** How it looks on the shelf. base is the color of the body or the wrapping. */
 export interface Style { id: string; name: string; line: string; base: string; cost: number; fit: number[] }
 export const STYLES: Style[] = [
-  { id: "clean", name: "Clean", line: "White and simple", base: "#fbf8f1", cost: 1, fit: [0, 0, .08, 0, .05, 0, 0, .08] },
+  { id: "clean", name: "Clean", line: "Plain and simple", base: "#fbf8f1", cost: 1, fit: [0, 0, .08, 0, .05, 0, 0, .08] },
   { id: "playful", name: "Playful", line: "Bright and cheerful", base: "#ffd76a", cost: 1.01, fit: [.18, .1, -.06, .16, -.1, -.2, .05, -.14] },
   { id: "natural", name: "Natural", line: "Paper, wood and kraft", base: "#d9b98a", cost: 1.04, fit: [.04, .14, .08, .12, .06, 0, -.1, .06] },
   { id: "elegant", name: "Elegant", line: "Dark, heavy, expensive", base: "#2c2f38", cost: 1.08, fit: [-.12, .1, .12, -.12, .04, .24, -.2, 0] },
@@ -152,10 +152,26 @@ export const EFFORT = [
 ];
 /** What shoppers usually pay for this size of this thing. */
 export const usualPrice = (catId: string, format: number) => cat(catId).price * FORMATS[format].price;
-export interface Shape { cat: string; format: number; style: string; extras: string[] }
+export interface Shape { cat: string; format: number; style: string; extras: string[]; model?: number }
+/** Five versions of the same thing. The first is the plain one, the others win some groups and lose others. The order is the order of the pictures. */
+export interface Model { name: string; cost: number; fit: number[] }
+const v = (name: string, cost: number, ...fit: number[]): Model => ({ name, cost, fit });
+export const MODELS: Record<string, Model[]> = {
+  cleanser: [v("Foaming wash", 1, 0, 0, 0, 0, 0, 0, 0, 0), v("Cream cleanser", 1.02, -.12, -.06, 0, .06, .14, .04, -.04, .18), v("Cleansing oil", 1.08, -.08, .18, .1, -.12, -.02, .16, -.16, -.06), v("Micellar water", .98, .16, .06, .14, -.04, -.06, -.1, .1, -.12), v("Clay scrub", 1.04, .18, .16, 0, -.06, -.06, .02, -.04, -.2)],
+  moisturizer: [v("Day cream", 1, 0, 0, 0, 0, 0, 0, 0, 0), v("Night cream", 1.1, -.2, -.04, .06, -.08, .12, .2, -.16, .12), v("Gel cream", 1.02, .18, .14, .12, -.06, -.1, -.02, -.02, -.18), v("Body lotion", .94, .04, -.08, -.04, .18, .08, -.16, .16, .04), v("Hand cream", .92, -.1, -.1, .04, .04, .14, -.04, .08, .18)],
+  sunscreen: [v("Sun milk", 1, 0, 0, 0, 0, 0, 0, 0, 0), v("Sun spray", 1.05, .14, .1, .1, .06, -.08, -.02, -.08, -.16), v("Sun stick", 1.03, .16, .18, .08, -.04, -.12, 0, -.08, -.16), v("Kids' sun cream", 1.02, -.16, -.2, -.1, .3, -.02, -.08, .06, .04), v("Tinted sun fluid", 1.12, -.08, .16, .12, -.18, .02, .22, -.2, -.02)],
+  serum: [v("Vitamin serum", 1, 0, 0, 0, 0, 0, 0, 0, 0), v("Hydrating serum", .97, .14, .06, .06, .06, -.04, -.12, .08, -.06), v("Firming ampoules", 1.14, -.24, -.06, 0, -.12, .16, .22, -.2, .16), v("Eye serum", 1.06, -.18, .02, .16, -.04, .1, .1, -.14, .06), v("Night oil", 1.05, -.06, .18, .06, -.08, .02, .14, -.16, -.04)],
+  shampoo: [v("Everyday shampoo", 1, 0, 0, 0, 0, 0, 0, 0, 0), v("Shampoo bar", .96, .16, .2, .06, .02, -.12, -.06, -.04, -.18), v("Repair set", 1.12, -.16, .06, .08, -.06, .1, .18, -.18, .04), v("Herbal shampoo", 1.03, -.04, .08, .02, .1, .1, 0, -.12, .06), v("Dry shampoo", 1.02, .2, .14, .18, -.08, -.12, -.02, -.06, -.2)],
+  facemask: [v("Sheet mask", 1, 0, 0, 0, 0, 0, 0, 0, 0), v("Clay mask", 1.02, .1, .08, -.02, .02, .06, -.02, .02, -.1), v("Sleeping mask", 1.08, -.1, .08, .18, -.06, .02, .14, -.16, -.02), v("Eye patches", 1.1, -.04, .16, .16, -.12, -.02, .16, -.18, -.06), v("Peel-off mask", .95, .22, .12, -.06, .02, -.12, -.16, .12, -.18)],
+  lipstick: [v("Classic lipstick", 1, 0, 0, 0, 0, 0, 0, 0, 0), v("Liquid lipstick", 1.03, .1, .2, .1, -.08, -.1, .04, -.06, -.18), v("Lip gloss", .97, .22, .16, -.04, .02, -.12, -.1, .06, -.18), v("Lip balm", .88, .06, -.12, -.02, .18, .08, -.18, .14, .16), v("Lip palette", 1.14, .02, .2, .02, -.1, -.06, .16, -.18, -.12)],
+  perfume: [v("Eau de parfum", 1, 0, 0, 0, 0, 0, 0, 0, 0), v("Fresh cologne", .96, .1, .02, .14, .04, -.02, -.1, .04, -.04), v("Flower perfume", 1.05, -.1, 0, -.06, .02, .12, .1, -.1, .18), v("Travel spray", .92, .2, .1, .14, -.06, -.12, -.14, .1, -.14), v("Gift set", 1.14, -.18, -.06, -.04, .1, .14, .16, -.14, .08)],
+  plush: [v("Teddy bear", 1, 0, 0, 0, 0, 0, 0, 0, 0), v("Bunny", 1, -.08, -.02, -.02, .1, .04, 0, -.04, .08), v("Dinosaur", 1.02, .12, .02, .04, .12, -.08, -.06, .02, -.14), v("Unicorn", 1.03, .08, .14, -.08, .12, -.1, .02, -.04, -.08), v("Sloth", 1.02, .2, .18, .1, -.08, -.1, -.02, -.04, -.14)],
+  boardgame: [v("Family game", 1, 0, 0, 0, 0, 0, 0, 0, 0), v("Strategy game", 1.1, .12, .1, .18, -.16, .02, .12, -.18, -.1), v("Party cards", .82, .24, .16, .04, -.12, -.1, -.14, .14, -.2), v("Detective game", 1.04, .06, .06, .14, -.1, .1, .04, -.08, .04), v("First game", .98, -.24, -.2, -.12, .3, .02, -.02, .06, .08)],
+};
+export const modelOf = (o: { cat: string; model?: number }): Model | undefined => MODELS[o.cat]?.[o.model ?? 0];
 /** How size, look and specials change what each group thinks of it. */
-export const shapeFit = (o: Shape) => { const parts = [FORMATS[o.format].fit, styleOf(o.style).fit, ...extrasOf(o.extras, cat(o.cat).industry).map((x) => x.fit)]; return SEGS.map((_, g) => parts.reduce((a, f) => a + f[g], 0)); };
-export const shapeCost = (o: Shape) => FORMATS[o.format].cost * styleOf(o.style).cost * (1 + extrasOf(o.extras, cat(o.cat).industry).reduce((a, x) => a + x.cost, 0));
+export const shapeFit = (o: Shape) => { const parts = [FORMATS[o.format].fit, styleOf(o.style).fit, ...(o.model ? [modelOf(o)?.fit ?? []] : []), ...extrasOf(o.extras, cat(o.cat).industry).map((x) => x.fit)]; return SEGS.map((_, g) => parts.reduce((a, f) => a + (f[g] ?? 0), 0)); };
+export const shapeCost = (o: Shape) => FORMATS[o.format].cost * styleOf(o.style).cost * (modelOf(o)?.cost ?? 1) * (1 + extrasOf(o.extras, cat(o.cat).industry).reduce((a, x) => a + x.cost, 0));
 export const PLAIN = { format: 1, style: "clean", extras: [] as string[], effort: 1 };
 export const tierOf = (id: string) => cat(id).tier ?? 1;
 export const TIER = [{ name: "", k: 0 }, { name: "Simple", k: .7 }, { name: "Skilled", k: 1 }, { name: "Expert", k: 1.6 }];

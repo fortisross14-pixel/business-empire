@@ -19,7 +19,7 @@ Play it at https://fortisross14-pixel.github.io/business-empire/
 | `tests` | Rules, simulated players for every case and start, and a balance report |
 | `src/ui`, `src/App.tsx` | The old 2.3 game, still playable as "Classic edition" |
 
-`npm run dev` to work on it, `npm test` to check the rules, `npm run build` to build. Every push to `main` is tested and published. The audit behind version 3 is in `docs/AUDIT_V3.md`. The prompts for the menu pictures are in `docs/GEMINI_PICTURES.md`, the same list for the computer in `art/pictures.json`.
+`npm run dev` to work on it, `npm test` to check the rules, `npm run build` to build. Every push to `main` is tested and published. The audit behind version 3 is in `docs/AUDIT_V3.md`. The prompts for the menu pictures are in `docs/GEMINI_PICTURES.md`, the same list for the computer in `art/pictures.json`. A finished sheet is cut with `python3 art/cut.py products-1 <image>`: the magenta parts become a separate paint layer, and `src/game/render/pictures.ts` prints the brand's color, logo and name on it. The five versions of each product are `MODELS` in `src/game/sim/data.ts`.
 
 ---
 
