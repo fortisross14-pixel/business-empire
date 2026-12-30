@@ -1,7 +1,8 @@
 // Numbers derived from the state: quality, costs, capacity, limits, company value, campaign estimates.
-import { EFFORT, PLAIN, TIER, shapeCost, tierOf, usualPrice, type Shape, FACTORY, HOUSE_STORAGE, HQ_CHIEFS, HQ_PRODUCTS, LAB_SPEED, MATERIALS, MEDIA, SEGS, STUDIO_POWER, supplierOf, WAREHOUSE_STORAGE, WEB, SHOPS, PARK, cat, cityGroup, industryOf, lotRent, medium, type CityId } from "./data";
-import { SMALL } from "./growth";
+import { CATEGORIES, SUPPLIERS, EFFORT, PLAIN, TIER, shapeCost, tierOf, usualPrice, type Shape, FACTORY, HOUSE_STORAGE, HQ_CHIEFS, HQ_PRODUCTS, LAB_SPEED, MATERIALS, MEDIA, SEGS, STUDIO_POWER, supplierOf, WAREHOUSE_STORAGE, WEB, SHOPS, PARK, cat, cityGroup, industryOf, lotRent, medium, type CityId } from "./data";
+import { SMALL, locked } from "./growth";
 import { clubCost } from "./playbook";
+import { blur } from "./labels";
 import { clamp, profitOf, type Brand, type Building, type Line, type MadeBy, type Person, type Product, type S } from "./state";
 
 export const person = (s: S, id: string | null | undefined): Person | undefined => (id ? s.people.find((p) => p.id === id) : undefined);
@@ -37,6 +38,13 @@ export function qualityParts(s: S, o: Spec): QualityPart[] {
   ];
 }
 export const qualityOf = (s: S, o: Spec) => clamp(qualityParts(s, o).reduce((a, p) => a + p.pts, 0), 1, 100);
+
+/** The best quality anybody could make for us today. */
+export function reach(s: S): number {
+  const cats = CATEGORIES.filter((c) => c.industry === s.industry), best = SUPPLIERS.filter((x) => !locked(s, "supplier:" + x.id)).map((x) => x.quality + EFFORT[2].quality);
+  for (const b of s.buildings) if (b.kind === "factory") for (const c of cats) best.push(qualityOf(s, { made: { kind: "factory", line: b.lines[0].id }, material: 3, cat: c.id, effort: 2 }));
+  return Math.max(...best);
+}
 
 export function unitCostOf(s: S, o: Spec): number {
   const base = cat(o.cat).cost * shapeCost(shaped(o));
@@ -150,12 +158,14 @@ export function forecast(s: S, o: Push, days: number): { people: number; byGroup
 export const FORGET = .0022;
 export const mediaFor = (groups: number[]) => [...MEDIA].map((m) => ({ m, score: groups.reduce((a, g) => a + m.aff[g], 0) / Math.max(1, groups.length) * m.precise ** .5 / m.cost })).sort((a, b) => b.score - a.score);
 /** Where a brand's reputation is heading: what its customers experience, flagships, empty shelves, lent names. */
-export function repParts(s: S, b: Brand): { quality: number; flag: number; empty: number; drain: number } | null {
+export function repParts(s: S, b: Brand): { quality: number; flag: number; empty: number; drain: number; blur: number } | null {
   const prods = s.products.filter((p) => p.brandId === b.id && p.active && p.launched !== null); if (!prods.length) return null;
   const w = prods.map((p) => avgWanted(p) * p.price + 1), ws = w.reduce((a, x) => a + x, 0), quality = prods.reduce((a, p, i) => a + p.quality * w[i], 0) / ws;
   const empty = prods.filter((p) => p.days.slice(-7).reduce((a, d) => a + d.lost, 0) > p.days.slice(-7).reduce((a, d) => a + d.u, 0) * .3).length;
-  return { quality, empty, flag: Math.min(18, s.shops.filter((h) => h.brandId === b.id && h.ready <= s.day && h.format === 2).length * 9), drain: s.licences.filter((x) => x.brandId === b.id).reduce((a, x) => a + x.drain, 0) };
+  return { quality, empty, blur: blur(b), flag: Math.min(18, s.shops.filter((h) => h.brandId === b.id && h.ready <= s.day && h.format === 2).length * 9), drain: s.licences.filter((x) => x.brandId === b.id).reduce((a, x) => a + x.drain, 0) };
 }
-export const repGoal = (s: S, b: Brand): number | null => { const x = repParts(s, b); return x && clamp(x.quality * 1.02 + x.flag - x.empty * 6 - x.drain, 0, 100); };
+export const repGoal = (s: S, b: Brand): number | null => { const x = repParts(s, b); return x && clamp(x.quality * 1.02 + x.flag - x.empty * 6 - x.drain - x.blur, 0, 100); };
+/** New packs and signs for another label. */
+export const labelCost = (s: S) => Math.round(redesignCost(s) * .3 / 500) * 500;
 /** One line on what to do about it. */
-export const repHelp = (s: S, b: Brand) => { const x = repParts(s, b); return !x ? "" : x.empty ? "Empty shelves hold it back" : x.drain >= 4 ? "Your lent name wears it down" : x.quality < b.rep ? `Quality ${Math.round(x.quality)} holds it back` : "Better quality helps too"; };
+export const repHelp = (s: S, b: Brand) => { const x = repParts(s, b); return !x ? "" : x.empty ? "Empty shelves hold it back" : x.drain >= 4 ? "Your lent name wears it down" : x.blur >= 3 ? "It promises too many different things" : x.quality < b.rep ? `Quality ${Math.round(x.quality)} holds it back` : "Better quality helps too"; };

@@ -272,3 +272,23 @@ Same kinds of simulated players and seeds, 40 companies over five years unless n
 
 - Long games have become somewhat easier for a player who pays attention.
 - Whether it is fun: simulated players cannot say.
+
+## Quality, price and label (version 20)
+
+Every product tells one story in three parts, and the parts have to fit together. The rules live in `src/game/sim/labels.ts`, the three boxes in `src/game/ui/label.tsx`.
+
+| Part | Rule |
+|---|---|
+| **Quality** | Poor work cannot carry a big word: Everyday and Young from 25, Caring from 35, Premium from 50, Luxury from 68. The label is refused, not only punished |
+| **Price** | Premium and Luxury are not believed when cheap, Honest value and Everyday not when expensive |
+| **Label** | Caring & natural and Young & bold must be visible in the recipe, the look or the specials |
+
+- **The brand decides most of it.** 60% of what a label does comes from what the whole brand stands for, 40% from the product's own label. A product without a choice takes the brand's label, or the nearest one its quality allows.
+- **Clash.** A label far from the brand's image sells worse from day one. The distance sets how long people need: three natural products and then "Honest value" takes about 130 days. A campaign for that product halves the wait. Near labels (natural and everyday, natural and premium) do not clash.
+- **The image moves.** Each product on sale has one voice, what the brand was has one, and the image moves 1% of the way every day. When another label holds more than half, the brand stands for that from then on.
+- **The lasting price** of mixing: a brand that promises many things loses reputation. A second brand ($60k, unknown at first) is the other way out, so every clash is a choice: wait, advertise, change the label, or start a brand.
+- **Balance** (80 simulated companies, 5 years): none bankrupt, 52 reach the last stage (54 before). All six missions stay solvable.
+
+## Finding products (version 20)
+
+Products can be listed **by brand** (inside a brand by type of goods) or **by type** (food, fashion, toys, beauty, electronics). Tapping a brand or a type opens its own page. The store table and the marketing menu use the same order, and the store table can show one type only.

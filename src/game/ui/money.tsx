@@ -1,10 +1,12 @@
 import { lately, sum, timeline, type By } from "../sim/timeline";
-import type { S } from "../sim/state";
-import { position } from "../sim/data";
+import type { Product, S } from "../sim/state";
+import { cat, industryOf, position, type IndustryId } from "../sim/data";
+import { labelOf, story } from "../sim/labels";
 import { avgSales } from "../sim/rules";
 import { set, useG } from "../store";
 import { sfx } from "../sfx";
 import { Btn, Choice, Empty, Lines, Mark, Stat, brandLook, money, monthName, num, pct } from "./kit";
+import { ImageCard } from "./label";
 import { Thumb } from "./wizard";
 
 const SERIES = [{ name: "Revenue", color: "#2a78d6" }, { name: "Margin", color: "#eb6834" }];
@@ -21,13 +23,25 @@ export function MoneyLines({ s, ids, h }: { s: S; ids: string[] | null; h?: numb
     {data.length > 1 ? <Lines h={h} name={`Revenue and margin by ${by}`} note="Margin: what is left after the goods, the stores’ share and freight" series={SERIES} data={data.map((x) => ({ ...label(x.at, by), v: [x.rev, x.margin] }))} /> : <p className="note">{none}</p>}</div>;
 }
 
+type Row = { p: Product; rev: number; margin: number };
+const rowsOf = (s: S, own: Product[]): Row[] => own.map((p) => ({ p, ...lately(s, [p.id]) })).filter((r) => r.p.active || r.rev || r.margin).sort((x, y) => y.rev - x.rev);
+/** Which product brings the money. In a list of one type of goods it also says whose it is. */
+function Which({ s, rows, brands }: { s: S; rows: Row[]; brands?: boolean }) {
+  return <div className="card"><h3>Which product brings the money</h3><table className="tbl"><thead><tr><th>Last 30 days</th>{brands && <th>Brand</th>}<th>Label</th><th className="r">Revenue</th><th className="r">Margin</th><th className="r">Left of each sale</th></tr></thead><tbody>{rows.map(({ p, rev, margin }) => { const b = s.brands.find((x) => x.id === p.brandId)!, fits = story(b, labelOf(p, b), p, p).every((x) => x.ok); return <tr key={p.id}><td><span className="row"><Thumb c={p.cat} look={brandLook(s, p.brandId)} o={p} w={44} h={38} />{p.active ? <button type="button" className="mini" onClick={() => { sfx("click"); set({ product: p.id }); }}>{p.name}</button> : <span className="note">{p.name}, no longer sold</span>}</span></td>{brands && <td>{b.name}</td>}<td>{position(labelOf(p, b)).name}{p.active && !fits && <><br /><small className="bad">Does not fit yet</small></>}</td><td className="r">{money(rev)}</td><td className={`r ${margin < 0 ? "bad" : ""}`}><strong>{money(margin)}</strong></td><td className="r">{share({ rev, margin })}</td></tr>; })}</tbody></table></div>;
+}
+const soldIn30 = (l: Product[]) => num(l.reduce((a, p) => a + avgSales(p, 30) * 30, 0));
 /** All products of one brand together. */
 export function BrandPage({ s, id }: { s: S; id: string }) {
-  const b = s.brands.find((x) => x.id === id)!, look = brandLook(s, id); const own = s.products.filter((p) => p.brandId === id), live = own.filter((p) => p.active), ids = own.map((p) => p.id);
-  const rows = own.map((p) => ({ p, ...lately(s, [p.id]) })).filter((r) => r.p.active || r.rev || r.margin).sort((x, y) => y.rev - x.rev);
+  const b = s.brands.find((x) => x.id === id)!, look = brandLook(s, id); const own = s.products.filter((p) => p.brandId === id), live = own.filter((p) => p.active), rows = rowsOf(s, own);
   return <div className="stack" style={{ gap: 16 }}><div className="card"><div className="row" style={{ gap: 18 }}><Mark b={look} s={76} /><div className="grow stack"><div className="row sb"><div><h2>{b.name}</h2><span className="note">{position(b.position).name}</span></div><div className="row"><Btn small onClick={() => set({ dialog: { kind: "brand", id } })}>Brand colors</Btn><Btn small icon="plus" onClick={() => set({ dialog: { kind: "product", brandId: id } })}>New product</Btn></div></div>
-    <div className="stats"><Stat k="Reputation" v={Math.round(b.rep)} /><Stat k="Products" v={live.length} /><Stat k="Sold in 30 days" v={num(live.reduce((a, p) => a + avgSales(p, 30) * 30, 0))} /></div></div></div></div>
-    <MoneyLines s={s} ids={ids} h={200} />
+    <div className="stats"><Stat k="Reputation" v={Math.round(b.rep)} /><Stat k="Products" v={live.length} /><Stat k="Sold in 30 days" v={soldIn30(live)} /></div></div></div></div>
+    <ImageCard s={s} b={b} /><MoneyLines s={s} ids={own.map((p) => p.id)} h={200} />
     {!live.length && <Empty icon="products" title="No products yet" line={`Nothing carries the name ${b.name} so far.`} />}
-    {rows.length > 0 && <div className="card"><h3>Which product brings the money</h3><table className="tbl"><thead><tr><th>Last 30 days</th><th className="r">Revenue</th><th className="r">Margin</th><th className="r">Left of each sale</th></tr></thead><tbody>{rows.map(({ p, rev, margin }) => <tr key={p.id}><td><span className="row"><Thumb c={p.cat} look={look} o={p} w={44} h={38} />{p.active ? <button type="button" className="mini" onClick={() => { sfx("click"); set({ product: p.id }); }}>{p.name}</button> : <span className="note">{p.name}, no longer sold</span>}</span></td><td className="r">{money(rev)}</td><td className={`r ${margin < 0 ? "bad" : ""}`}><strong>{money(margin)}</strong></td><td className="r">{share({ rev, margin })}</td></tr>)}</tbody></table></div>}</div>;
+    {rows.length > 0 && <Which s={s} rows={rows} />}</div>;
+}
+/** All products of one type together, whatever brand they carry. */
+export function TypePage({ s, id }: { s: S; id: IndustryId }) {
+  const I = industryOf(id), own = s.products.filter((p) => cat(p.cat).industry === id), live = own.filter((p) => p.active);
+  return <div className="stack" style={{ gap: 16 }}><div className="card"><div className="row sb"><h2>{I.name}</h2><Btn small onClick={() => set({ sheet: "market", product: live[0]?.id ?? null })}>See the market</Btn></div><div className="stats"><Stat k="Products" v={live.length} /><Stat k="Brands" v={new Set(live.map((p) => p.brandId)).size} /><Stat k="Sold in 30 days" v={soldIn30(live)} /></div></div>
+    <MoneyLines s={s} ids={own.map((p) => p.id)} h={200} /><Which s={s} rows={rowsOf(s, own)} brands /></div>;
 }

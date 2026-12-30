@@ -8,6 +8,7 @@ import { checkStage, locked, STAGES } from "./growth";
 import { PROMISES } from "./starts";
 import { checkCase } from "./cases";
 import { checkOpening, endPush } from "./launch";
+import { labelDay } from "./labels";
 import { royaltyOf } from "./playbook";
 import { seasonDay } from "./season";
 import { faceOf } from "./faces";
@@ -93,6 +94,7 @@ export function tick(s: S) {
     }
     if (--c.daysLeft <= 0) { s.campaigns = s.campaigns.filter((x) => x !== c); say(s, "info", `The ${c.name} campaign ends. ${Math.round(c.won / 100) * 100} more people know you.`); }
   }
+  labelDay(s);
   for (const b of s.brands) {
     const shops = s.shops.filter((h) => h.brandId === b.id && ready(s, h));
     for (const cid of s.cities) for (let g = 0; g < SEGS.length; g++) {

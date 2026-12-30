@@ -1,11 +1,12 @@
 // Everything the player can do. Each returns null when done, or a short reason why not.
-import { extrasOf, tierOf, usualPrice, FACTORY, PARK, SEGS, SHOPS, WEB, cat, chain, city, industryOf, lotRent, parseLot, type BrandMark, type ChiefRole, type CityId, type ParkKind } from "./data";
+import { extrasOf, tierOf, usualPrice, FACTORY, PARK, SEGS, SHOPS, WEB, cat, chain, city, industryOf, lotRent, parseLot, position, type BrandMark, type ChiefRole, type CityId, type ParkKind } from "./data";
 import { nid, rand, refreshCandidates, say, zeroKnow, type Building, type MadeBy, type Product, type S } from "./state";
-import { PROJECT_DAYS, devCost, devDays, extraSlots, redesignCost, studyCost, chiefSeats, companyValue, creditLimit, labSlots, lineOf, loanRate, person, productLimit, projectCost, qualityOf, ready, unitCostOf } from "./rules";
+import { labelCost, PROJECT_DAYS, devCost, devDays, extraSlots, redesignCost, studyCost, chiefSeats, companyValue, creditLimit, labSlots, lineOf, loanRate, person, productLimit, projectCost, qualityOf, ready, unitCostOf } from "./rules";
 import { locked } from "./growth";
 import { faceCost } from "./faces";
 import { faceSays, putFace } from "./playbook";
 import { checkOpening, endPush } from "./launch";
+import { labelOf, labelSays, meetLabel, usualLabel } from "./labels";
 
 export type Done = string | null;
 const NO_MONEY = "Not enough cash";
@@ -30,7 +31,7 @@ export function createBrand(s: S, o: { name: string; color: string; second?: str
   say(s, "good", `${name} is born.`);
   return null;
 }
-export interface Draft { brandId: string; cat: string; name: string; design: number[]; material: number; price: number; targets: number[]; made: MadeBy; format: number; style: string; extras: string[]; effort: number; model?: number; /** a famous name */ face?: string }
+export interface Draft { brandId: string; cat: string; name: string; design: number[]; material: number; price: number; targets: number[]; made: MadeBy; format: number; style: string; extras: string[]; effort: number; model?: number; /** what the pack promises; left out = what the brand stands for, if the quality allows it */ label?: string; /** a famous name */ face?: string }
 /** Why these specials cannot be used, or null. */
 export function extrasSay(s: S, catId: string, extras: string[]): Done {
   if (extras.length > extraSlots(s)) return `Up to ${extraSlots(s)} specials`;
@@ -43,9 +44,10 @@ export function createProduct(s: S, d: Draft): Done {
   const no = locked(s, "tier:" + tierOf(d.cat)) ?? makerSays(s, d.made) ?? extrasSay(s, d.cat, d.extras); if (no) return no;
   if (!d.made) return "Choose who makes it"; if (d.made.kind === "supplier" && d.made.id === "works") return "That workshop works for another brand";
   if (d.made.kind === "factory") { const l = lineOf(s, d.made.line); if (!l || l.line.job) return "That production line is taken"; }
+  const brand = s.brands.find((b) => b.id === d.brandId)!, q = qualityOf(s, d), label = d.label ?? usualLabel(brand, q); const nl = labelSays(label, q); if (nl) return nl;
   const nf = faceSays(s, d.face); if (nf) return nf; const days = devDays(s, d.cat, d.effort, d.extras.length); const fee = d.face ? faceCost(s) : 0, dev = devCost(s, d.cat, d.effort, d.extras.length);
   if (s.cash < fee + dev) return NO_MONEY; spend(s, dev, "research"); if (fee) spend(s, fee, "marketing"); const { face, ...rest } = d;
-  const p: Product = { id: nid(s, "p"), ...rest, extras: [...d.extras], name: d.name.trim(), dev: days, devAll: days, stock: 0, unitCost: 0, quality: 0, know: zeroKnow(), version: 1, fresh: 1, born: s.day, launched: null, cover: 30, active: true, sold: 0, revenue: 0, profit: 0, days: [], share: {} };
+  const p: Product = { id: nid(s, "p"), ...rest, label, extras: [...d.extras], name: d.name.trim(), dev: days, devAll: days, stock: 0, unitCost: 0, quality: 0, know: zeroKnow(), version: 1, fresh: 1, born: s.day, launched: null, cover: 30, active: true, sold: 0, revenue: 0, profit: 0, days: [], share: {} };
   p.quality = qualityOf(s, p); p.unitCost = unitCostOf(s, p);
   s.products.push(p); if (face) putFace(s, p, face);
   if (d.made.kind === "factory") lineOf(s, d.made.line)!.line.job = { kind: "product", id: p.id };
@@ -54,12 +56,18 @@ export function createProduct(s: S, d: Draft): Done {
   say(s, "good", `Work on ${p.name} begins: ${days} days of development.`);
   return null;
 }
-export function redesign(s: S, id: string, o: { design: number[]; material: number; targets: number[]; style: string; extras: string[]; model?: number; face?: string }): Done {
+export function redesign(s: S, id: string, o: { design: number[]; material: number; targets: number[]; style: string; extras: string[]; model?: number; face?: string; label?: string }): Done {
   const p = s.products.find((x) => x.id === id)!; const no = extrasSay(s, p.cat, o.extras); if (no) return no;
+  const b = s.brands.find((x) => x.id === p.brandId)!, was = labelOf(p, b); if (o.label && o.label !== was) { const nl = labelSays(o.label, qualityOf(s, { ...p, material: o.material })); if (nl) return nl; }
   const face = o.face && o.face !== p.face?.id ? o.face : undefined, nf = faceSays(s, face); if (nf) return nf; const fee = face ? faceCost(s) : 0; if (s.cash < fee + redesignCost(s)) return NO_MONEY;
-  spend(s, redesignCost(s), "research"); endPush(p); if (fee) spend(s, fee, "marketing"); const { face: _, ...rest } = o; Object.assign(p, rest); if (face) putFace(s, p, face); p.version++; p.fresh = 1; p.copied = undefined; if (p.launched !== null) p.again = true;
+  spend(s, redesignCost(s), "research"); endPush(p); if (fee) spend(s, fee, "marketing"); const { face: _, label, ...rest } = o; Object.assign(p, rest); if (label && label !== was) { p.label = label; meetLabel(p, b); } if (face) putFace(s, p, face); p.version++; p.fresh = 1; p.copied = undefined; if (p.launched !== null) p.again = true;
   say(s, "good", `${p.name} version ${p.version} is out.`);
   return null;
+}
+/** Another promise on the same product. */
+export function setLabel(s: S, id: string, label: string): Done {
+  const p = s.products.find((x) => x.id === id)!, b = s.brands.find((x) => x.id === p.brandId)!; if (labelOf(p, b) === label) return "It says that already"; const no = labelSays(label, p.quality); if (no) return no;
+  if (!spend(s, labelCost(s), "marketing")) return NO_MONEY; p.label = label; meetLabel(p, b); say(s, "good", `${p.name} is now “${position(label).name}”.`); return null;
 }
 export function setPrice(s: S, id: string, price: number): Done { if (s.products.find((x) => x.id === id)!.sale) return "Not during the sale"; if (s.products.find((x) => x.id === id)!.push?.was !== undefined) return "Not during the limited edition"; s.products.find((x) => x.id === id)!.price = Math.max(.1, price); return null; }
 export function setCover(s: S, id: string, days: number): Done { s.products.find((x) => x.id === id)!.cover = days; return null; }

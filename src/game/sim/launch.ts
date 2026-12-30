@@ -1,7 +1,8 @@
 // The heart of the game: a product meets its customers. Eight groups react, each with one hidden wish.
-import { EXTRAS, FORMATS, INDUSTRIES, SEGS, STYLES, cat, chain, cityGroup, industryOf, shapeFit, type IndustryId } from "./data";
-import { match, position1, priceRatio, priceScore, rivalPull, seen, targetFit, wantScore } from "./market";
+import { EXTRAS, FORMATS, INDUSTRIES, SEGS, STYLES, cat, chain, cityGroup, industryOf, shapeFit, type IndustryId, position } from "./data";
+import { match, priceRatio, priceScore, rivalPull, seen, targetFit, wantScore } from "./market";
 import { faceOf } from "./faces";
+import { gapTo, labelOf, meetLabel, proof, strange } from "./labels";
 import { addTo, clamp, earn, pick, rand, say, type Brand, type Product, type S, type Verdict } from "./state";
 
 // ---------- wishes ----------
@@ -28,6 +29,11 @@ export type Heart = 0 | 1 | 2 | 3;
 export const HEARTS = ["Not for me", "So-so", "I like it", "I love it"];
 export interface Reaction { seg: number; score: number; heart: Heart; why: string }
 type Shown = Omit<Product, "brandId"> & { brandId: string };
+/** The label in one group's words: is it believed, does it fit the brand, do they like what it stands for? */
+function labelWhy(p: Shown, b: Brand, i: number, fit: number[]): [number, string][] {
+  const l = labelOf(p, b), x = proof(l, p), n = position(l).name, odd = strange(p, gapTo(b, l)), h = Math.min(x.quality, x.price, x.recipe), base = fit[i] + (1 - h) * .5 + odd * .9;
+  return [[base, base > 0 ? "My kind of brand" : "Not my kind of brand"], ...(h < 1 ? [[-(1 - h) * .5, `${n}? ${x.quality === h ? "Not at this quality" : x.price === h ? "Not at this price" : "I see nothing of it"}`] as [number, string]] : []), ...(odd ? [[-odd * .9, `${n}, from ${b.name}?`] as [number, string]] : [])];
+}
 /** What one group says when it sees the product for the first time, and the main reason. */
 export function reactions(s: S, p: Shown, b: Brand): Reaction[] {
   const ind = cat(p.cat).industry, I = industryOf(ind), v = seen(s, p as Product, b), wish = s.wishes?.[ind], wf = wishFit(s, p), shape = shapeFit(p), face = faceOf(p.face?.id);
@@ -41,7 +47,7 @@ export function reactions(s: S, p: Shown, b: Brand): Reaction[] {
       [g.quality * (p.quality - 45) / 32, p.quality >= 45 ? "Well made" : "Feels cheap"],
       [2.3 * (got - .68), got > .68 ? `Just right on ${I.needs[need].toLowerCase()}` : `Not enough ${I.needs[need].toLowerCase()}`],
       [pr, pr > 0 ? "A good price" : "Too expensive"], [g.image * (b.rep - 35) / 75, b.rep >= 35 ? `I trust ${b.name}` : `Who is ${b.name}?`],
-      [position1(b.position, i), position1(b.position, i) > 0 ? "My kind of brand" : "Not my kind of brand"], [targetFit(p.targets, i), p.targets.includes(i) ? "Made for me" : "Made for others"],
+      ...labelWhy(p, b, i, v.position as number[]), [targetFit(p.targets, i), p.targets.includes(i) ? "Made for me" : "Made for others"],
       [shape[i], shape[i] > 0 ? "Clever details" : "The style is not for me"], ...(face ? [[face.fit[i], face.fit[i] > 0 ? `${face.name}!` : `Why ${face.name}?`] as [number, string]] : []),
       ...(wf[i] && wish ? [[wf[i] + .6, `Finally: ${wishName(wish[i].k, ind)}!`] as [number, string]] : []),
     ];
@@ -117,7 +123,7 @@ export function openProduct(s: S, how: string, guess: number | null = null): str
   // Ideas come from new products, and from new versions that answer a wish nobody had answered.
   const ideas = s.ideas !== undefined && (first || news.length > 0) ? (right ? 1 : 0) + (pts >= 15 ? 1 : 0) : 0; if (ideas) s.ideas! += ideas;
   const v: Verdict = { day: s.day, hearts: h, why: r.map((x) => x.why), order: r.slice().sort((a, z) => a.score - z.score).map((x) => x.seg), best, guess, right, ideas, heard, how, cash, ...(s.season ? { rep: Math.round((b.rep - was) * 10) / 10 } : {}) };
-  p.verdict = v; p.again = undefined; if (first) p.launched = s.day; s.opening = null; if (s.season) s.season.top = Math.max(s.season.top ?? 0, h.filter((x) => x >= 2).length);
+  p.verdict = v; p.again = undefined; if (first) { p.launched = s.day; meetLabel(p, b); } s.opening = null; if (s.season) s.season.top = Math.max(s.season.top ?? 0, h.filter((x) => x >= 2).length);
   say(s, pts >= 10 ? "good" : "info", `${p.name}: ${verdictOf(h)[1].toLowerCase()}. ${h.filter((x) => x >= 2).length} of 8 groups like it.`);
   void rand; void cityGroup; return null;
 }

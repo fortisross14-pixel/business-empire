@@ -2,6 +2,7 @@
 // and the interface shows the same four numbers: know it → find it → want it → afford it.
 import { DISTRICT_KIND, FORMATS, shapeFit, usualPrice, SEGS, SEG_POP, SHOPS, WEB, WEB_DELIVERY, cat, city, chain, industryOf, parseLot, position, type CityId, WAREHOUSE_FREIGHT } from "./data";
 import { faceOf } from "./faces";
+import { gapTo, labelOf, stand, strange } from "./labels";
 import { wishFit } from "./launch";
 import { clamp, type Brand, type Product, type Rival, type S } from "./state";
 
@@ -9,16 +10,16 @@ import { clamp, type Brand, type Product, type Rival, type S } from "./state";
 export const match = (design: number[], wants: number[]) => design.reduce((a, d, i) => a + Math.min(d, wants[i]), 0);
 export const targetFit = (targets: number[], seg: number) => !targets.length ? 0 : targets.includes(seg) ? [.38, .24, .16][targets.length - 1] ?? .1 : -.12;
 
-export function wantScore(o: { design: number[]; quality: number; rep: number; position: string; targets: number[]; fresh: number; fit?: number[]; club?: number }, industry: Parameters<typeof industryOf>[0], seg: number): number {
+export function wantScore(o: { design: number[]; quality: number; rep: number; /** a rival's label, or what our brand and label do to each group */ position: string | number[]; targets: number[]; fresh: number; fit?: number[]; club?: number }, industry: Parameters<typeof industryOf>[0], seg: number): number {
   const g = SEGS[seg];
-  return g.quality * (o.quality - 45) / 32 + 2.3 * (match(o.design, industryOf(industry).prefs[seg]) - .68) + g.image * (o.rep - 35) / 75 + position(o.position).fit[seg] + targetFit(o.targets, seg) + (o.fit?.[seg] ?? 0) - (o.club === seg ? 0 : (1 - o.fresh) * .7);
+  return g.quality * (o.quality - 45) / 32 + 2.3 * (match(o.design, industryOf(industry).prefs[seg]) - .68) + g.image * (o.rep - 35) / 75 + (typeof o.position === "string" ? position(o.position).fit : o.position)[seg] + targetFit(o.targets, seg) + (o.fit?.[seg] ?? 0) - (o.club === seg ? 0 : (1 - o.fresh) * .7);
 }
 /** What a new version's own opening adds, for the groups it speaks to. */
 export const PUSH = { trade: .5, bet: .6, limited: .45 } as const;
 const pushed = (s: S, p: Product, g: number) => (p.push && p.push.until > s.day && p.push.segs.includes(g) ? PUSH[p.push.kind] : 0);
+export const standOf = (p: Product, b: Brand) => stand(b, labelOf(p, b), p, strange(p, gapTo(b, labelOf(p, b))));
 /** One of our products as shoppers see it. */
-export const seen = (s: S, p: Product, b: Brand) => { const w = wishFit(s, p), f = faceOf(p.face?.id)?.fit; return { design: p.design, quality: p.quality, rep: b.rep, position: b.position, targets: p.targets, fresh: p.fresh, fit: shapeFit(p).map((x, i) => x + (p.copied ? w[i] * .4 : w[i]) + (f?.[i] ?? 0) + pushed(s, p, i)), club: b.club }; };
-export const position1 = (id: string, seg: number) => position(id).fit[seg];
+export const seen = (s: S, p: Product, b: Brand) => { const w = wishFit(s, p), f = faceOf(p.face?.id)?.fit; return { design: p.design, quality: p.quality, rep: b.rep, position: standOf(p, b), targets: p.targets, fresh: p.fresh, fit: shapeFit(p).map((x, i) => x + (p.copied ? w[i] * .4 : w[i]) + (f?.[i] ?? 0) + pushed(s, p, i)), club: b.club }; };
 /** Price next to what this size usually costs. */
 export const priceRatio = (p: Pick<Product, "price" | "cat" | "format">) => p.price / usualPrice(p.cat, p.format);
 export const priceScore = (ratio: number, seg: number) => -1.45 * SEGS[seg].price * Math.log(clamp(ratio, .3, 4));

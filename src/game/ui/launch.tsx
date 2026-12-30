@@ -1,6 +1,7 @@
 // Launch day: choose how to open, guess who will love it, and watch eight customers react.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, EXTRAS, FORMATS, INDUSTRIES, MODELS, SEGS, STYLES, cat, chain, usualPrice, type IndustryId } from "../sim/data";
+import { CATEGORIES, EXTRAS, FORMATS, INDUSTRIES, MODELS, SEGS, STYLES, cat, chain, position, usualPrice, type IndustryId } from "../sim/data";
+import { labelOf } from "../sim/labels";
 import { createBrand, createProduct, suggestDesign, toggleListing } from "../sim/actions";
 import { HEARTS, PUSH_IDEAS, openingsFor, onlyCash, onlyChain, openProduct, openingCost, openingSays, preorderCash, verdictOf, wishName } from "../sim/launch";
 import { setup } from "../sim/season";
@@ -29,7 +30,7 @@ export function LaunchDay({ s }: { s: S }) {
   const list = openingsFor(s, p); const detail = (id: string) => { const c = openingCost(s, id), i = PUSH_IDEAS[id]; if (i) return `${i} idea${i > 1 ? "s" : ""}, you have ${s.ideas}`; return id === "preorder" ? `+${money(preorderCash(s))} today` : id === "only" ? ch ? `${ch.name} pays ${money(onlyCash(s))}` : "Pays you at once" : c ? `Costs ${money(c)}` : "Free"; };
   const go = () => { if (act((x) => openProduct(x, how, guess), "build", true)) set({ picked: null, dialog: { kind: "reveal", id: p.id } }); };
   return <Dialog title={`Launch day: ${p.name}`} sub={p.launched === null ? "The first people see it today." : `Version ${p.version} meets its customers.`} wide={1120} foot={<><span className="grow note">{guess === null ? "Tap the group you think will love it most." : `${how === "bet" ? "Your bet" : "Your guess"}: ${SEGS[guess].name.toLowerCase()}.${s.season ? " Right guesses earn an idea." : ""}`}</span><Btn kind="main" icon="right" disabled={guess === null} onClick={go}>Open the doors</Btn></>}>
-    <div className="stack" style={{ gap: 15 }}><div className="cols" style={{ gridTemplateColumns: "190px 1fr", gap: 20, alignItems: "center" }}><div className="stack" style={{ justifyItems: "center", gap: 4 }}><Thumb c={p.cat} look={look} o={p} w={180} h={138} /><small>Quality {Math.round(p.quality)}, {price(p.price)}</small></div>
+    <div className="stack" style={{ gap: 15 }}><div className="cols" style={{ gridTemplateColumns: "190px 1fr", gap: 20, alignItems: "center" }}><div className="stack" style={{ justifyItems: "center", gap: 4 }}><Thumb c={p.cat} look={look} o={p} w={180} h={138} /><small>Quality {Math.round(p.quality)}, {price(p.price)}, “{position(labelOf(p, s.brands.find((b) => b.id === p.brandId)!)).name}”</small></div>
       <Field label="How do you open?"><div className="opens">{list.map((o) => { const no = openingSays(s, p, o.id); return <Tile key={o.id} t={"open-" + o.id} on={how === o.id} off={!!no} onClick={() => setHow(o.id)} title={o.name} line={o.line} foot={no ?? detail(o.id)} />; })}</div></Field></div>
       <Field label="Who will love it most?"><Crowd pickOne={(g) => { setGuess(g); set({ picked: g }); }} picked={guess} /></Field></div></Dialog>;
 }

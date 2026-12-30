@@ -9,6 +9,7 @@ import type { Building, S } from "../sim/state";
 import { chainPic, parkShot, personShot, placeShot, shopShot } from "../render/thumbs";
 import { act, set, useG } from "../store";
 import { sfx } from "../sfx";
+import { inOrder } from "./list";
 import { Bars, Btn, Choice, Icon, Mark, Meter, Pic, Stars, Stat, brandLook, companyLook, money, num, pct } from "./kit";
 
 export function Side() {
@@ -51,7 +52,7 @@ function LotPanel({ s, lot }: { s: S; lot: string }) {
     <Btn kind="main" full disabled={!!no || !s.brands.length || s.cash < f.fitout} onClick={() => act((x) => rentShop(x, lot, b), "build")}>{no ?? (s.brands.length ? `Rent it: ${money(f.fitout)} to fit out` : "Create a brand first")}</Btn></>;
 }
 function ShopPanel({ s, id }: { s: S; id: string }) {
-  const [sure, setSure] = useState(false); const h = s.shops.find((x) => x.id === id)!; const f = SHOPS[h.format]; const look = brandLook(s, h.brandId); const wait = h.ready - s.day; const mine = s.products.filter((p) => p.active);
+  const [sure, setSure] = useState(false); const h = s.shops.find((x) => x.id === id)!; const f = SHOPS[h.format]; const look = brandLook(s, h.brandId); const wait = h.ready - s.day; const mine = inOrder(s);
   return <><Pic id={"o" + h.format + look.name} make={() => shopShot(h.format, look)} w={336} h={186} />{wait > 0 ? <h3>Opens in {wait} days</h3> : <div className="stats"><Stat k="Last month" v={money(h.lastProfit)} tone={h.lastProfit < 0 ? "bad" : "good"} sub="profit" /><Stat k="Sales" v={money(h.last)} sub="last month" /></div>}
     <div className="stack"><h3>On the shelves <small>{h.products.length} of {f.slots}</small></h3>{mine.map((p) => { const on = h.products.includes(p.id); return <button type="button" key={p.id} className={`pick ${on ? "on" : ""}`} aria-pressed={on} onClick={() => act((x) => toggleShelf(x, id, p.id))}><span className="grow"><strong>{p.name}</strong><small>{cat(p.cat).name}</small></span>{on && <Icon n="check" />}</button>; })}{!mine.length && <p className="note">No products yet.</p>}</div>
     <small>Rent {money(lotRent(h.lot))} and staff {money(f.staff)} a month</small>
@@ -60,7 +61,7 @@ function ShopPanel({ s, id }: { s: S; id: string }) {
 function RivalPanel({ s, id }: { s: S; id: string }) { const r = s.rivals.find((x) => x.id === id)!; return <><div className="stats"><Stat k="Quality" v={Math.round(r.quality)} /><Stat k="Prices" v={r.price > 1.15 ? "High" : r.price < .88 ? "Low" : "Usual"} /><Stat k="Known by" v={pct(r.know)} /></div><p className="note">{position(r.position).name}. {position(r.position).line}. Right now: {r.mood.toLowerCase()}.</p><Btn onClick={() => set({ sheet: "market" })}>Compare with us</Btn></>; }
 function DistrictPanel({ s, c, d }: { s: S; c: CityId; d: number }) { const k = DISTRICT_KIND[city(c).districts[d].kind]; const pop = SEG_POP[c][d].reduce((a, b) => a + b, 0); void s; return <><div className="stats"><Stat k="People" v={num(pop)} /><Stat k="Rents" v={k.rent > 1.4 ? "Very high" : k.rent > 1 ? "High" : "Low"} /><Stat k="Footfall" v={k.traffic > 1.2 ? "Busy" : k.traffic > .95 ? "Normal" : "Quiet"} /></div><div className="stack"><h3>Who lives here</h3><Profile c={c} d={d} /></div><Btn full onClick={() => { sfx("click"); set({ lens: "rent", select: null }); }}>See shops to rent</Btn></>; }
 export function ChainPanel({ s, id, city: c }: { s: S; id: string; city: CityId }) {
-  const ch = chain(id); const all = s.products.filter((p) => p.active);
+  const ch = chain(id); const all = inOrder(s);
   return <>{<Pic id={"c" + id} make={() => placeShot(chainPic(id))} w={336} h={186} />}<div className="stats"><Stat k="Keeps" v={pct(ch.cut)} sub="of each sale" /><Stat k="Listing fee" v={money(listingFee(s, id))} sub="once" /></div>{(ch.minQuality > 0 || ch.minRep > 0) && <p className="note">Wants quality {ch.minQuality} and reputation {ch.minRep}.</p>}
     <div className="stack"><h3>Your products here</h3>{all.map((p) => { const on = s.listings.some((l) => l.chain === id && l.product === p.id && l.city === c); const no = on ? null : chainSays(s, id, p.id); return <button type="button" key={p.id} className={`pick ${on ? "on" : ""}`} disabled={!!no} aria-pressed={on} onClick={() => act((x) => toggleListing(x, id, p.id, c), on ? "click" : "good")}><span className="grow"><strong>{p.name}</strong><small className={no ? "bad" : ""}>{on ? "On sale. Tap to take it out" : no ?? `Put it on sale for ${money(listingFee(s, id))}`}</small></span>{on && <Icon n="check" />}</button>; })}{!all.length && <p className="note">Design a product first.</p>}</div></>;
 }

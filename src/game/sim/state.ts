@@ -9,12 +9,13 @@ import type { Move, Season } from "./season";
 
 export interface Verdict { day: number; hearts: number[]; why: string[]; /** groups, worst first */ order: number[]; best: number; guess: number | null; right: boolean | null; ideas: number; heard: number[]; how: string; cash: number; /** what it did to the brand's reputation */ rep?: number }
 export interface Person { id: string; name: string; look: number; role: Role; craft: number; drive: number; trait: string; salary: number; xp: number }
-export interface Brand { id: string; name: string; color: string; /** old saves have none, see secondFor */ second?: string; mark: BrandMark; position: string; rep: number; know: Record<CityId, number[]>; born: number; /** the group in its club */ club?: number }
+export interface Brand { id: string; name: string; color: string; /** old saves have none, see secondFor */ second?: string; mark: BrandMark; position: string; /** what people think it stands for, in parts of 1; missing = only its position */ image?: Record<string, number>; rep: number; know: Record<CityId, number[]>; born: number; /** the group in its club */ club?: number }
 export type MadeBy = { kind: "factory"; line: string } | { kind: "supplier"; id: string } | null;
 export interface Product {
   id: string; brandId: string; cat: string; name: string; design: number[]; material: number; price: number; targets: number[];
   /** size, look, specials and how carefully it was developed */
   format: number; style: string; extras: string[]; effort: number;
+  /** what the pack promises (see labels.ts), old saves have none and use the brand's */ label?: string; /** the label does not fit the brand yet: how far off, and how long people need */ clash?: { gap: number; left: number; all: number };
   /** which of the five versions, see MODELS */
   model?: number;
   /** days of development left (0 = finished) and in total */

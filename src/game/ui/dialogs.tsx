@@ -3,7 +3,8 @@ import { BRAND_COLORS, BRAND_MARKS, COLOR_NAMES, SECOND_COLORS, secondFor, CATEG
 import { SEARCH_COST, build, buildDays, createBrand, hire, redress, rename, search } from "../sim/actions";
 import { CHAPTERS, GOALS, rewardOf } from "../sim/goals";
 import { STAGES, locked } from "../sim/growth";
-import { companyValue, person } from "../sim/rules";
+import { DEMANDS } from "../sim/labels";
+import { companyValue, person, reach } from "../sim/rules";
 import type { S } from "../sim/state";
 import { PARTS, offerOf, partsSay, shopsOf, takeCost, takeNow, takeover } from "../sim/playbook";
 import { EVENT_PIC, parkShot, personShot, placeShot, productShot, shopShot } from "../render/thumbs";
@@ -51,7 +52,7 @@ const Colors = ({ list, v, on, off }: { list: string[]; v: string; on: (c: strin
 function BrandDialog({ s, id }: { s: S; id?: string }) {
   const old = s.brands.find((b) => b.id === id); const first = old?.color ?? (s.brands.length ? BRAND_COLORS[s.brands.length % 10] : s.color);
   const [name, setName] = useState(old?.name ?? (s.brands.length ? "" : s.company)); const [color, setColor] = useState(first); const [second, setSecond] = useState(old?.second ?? secondFor(first)); const [chosen, setChosen] = useState(!!old?.second); const [mark, setMark] = useState<BrandMark>(old?.mark ?? "circle"); const [pos, setPos] = useState("everyday"); const best = POSITIONS.find((p) => p.id === pos)!; const likes = best.fit.map((f, i) => [f, i] as const).sort((a, b) => b[0] - a[0]);
-  const mine = old && s.products.find((p) => p.active && p.brandId === old.id); const demo = mine?.cat ?? CATEGORIES.find((c) => c.industry === s.industry)!.id; const look = { name: name || "?", color, second, mark };
+  const best0 = Math.round(reach(s)); const mine = old && s.products.find((p) => p.active && p.brandId === old.id); const demo = mine?.cat ?? CATEGORIES.find((c) => c.industry === s.industry)!.id; const look = { name: name || "?", color, second, mark };
   // The two colors are never the same: until the second is chosen by hand it follows the first, afterwards they swap.
   const pick1 = (c: string) => { sfx("click"); if (!chosen) setSecond(secondFor(c)); else if (c === second) setSecond(color); setColor(c); }; const pick2 = (c: string) => { sfx("click"); setChosen(true); setSecond(c); };
   const save = () => (old ? act((x) => redress(x, old.id, { color, second, mark }), "good") : act((x) => createBrand(x, { name, color, second, mark, position: pos }), "good")) && close();
@@ -60,7 +61,7 @@ function BrandDialog({ s, id }: { s: S; id?: string }) {
       <div className="stack" style={{ gap: 14 }}>{!old && <Field label="Name"><input type="text" autoFocus maxLength={16} value={name} onChange={(e) => setName(e.target.value)} /></Field>}
         <Field label="Logo"><div className="swatches">{BRAND_MARKS.map((m) => <button type="button" key={m} aria-label={m} aria-pressed={m === mark} className={m === mark ? "on" : ""} onClick={() => setMark(m)}><Mark b={{ ...look, mark: m }} s={32} /></button>)}</div></Field>
         <Field label="Main color"><Colors list={BRAND_COLORS} v={color} on={pick1} /></Field><Field label="Second color"><Colors list={SECOND_COLORS} v={second} on={pick2} off={color} /></Field>
-        {!old && <Field label="What it stands for" hint={<>Liked by {likes.slice(0, 2).map(([, i]) => SEGS[i].name.toLowerCase()).join(" and ")}, less by {SEGS[likes.at(-1)![1]].name.toLowerCase()}</>}><div className="grid3">{POSITIONS.map((p) => <button type="button" key={p.id} className={`pick ${pos === p.id ? "on" : ""}`} aria-pressed={pos === p.id} onClick={() => { sfx("click"); setPos(p.id); }}><span><strong>{p.name}</strong><small>{p.line}</small></span></button>)}</div></Field>}</div></div></Dialog>;
+        {!old && <Field label="What it stands for" hint={<>Liked by {likes.slice(0, 2).map(([, i]) => SEGS[i].name.toLowerCase()).join(" and ")}, less by {SEGS[likes.at(-1)![1]].name.toLowerCase()}</>}><div className="grid3">{POSITIONS.map((p) => { const need = DEMANDS[p.id].quality, no = need > best0; return <button type="button" key={p.id} className={`pick ${pos === p.id ? "on" : ""}`} aria-pressed={pos === p.id} disabled={no} onClick={() => { sfx("click"); setPos(p.id); }}><span><strong>{p.name}</strong><small>{no ? `Needs quality ${need}. Your makers reach ${best0}` : p.line}</small></span></button>; })}</div><small>Every product inherits this. Changing it later takes months.</small></Field>}</div></div></Dialog>;
 }
 
 function Build({ s, plot, only }: { s: S; plot: number; only?: ParkKind }) {
