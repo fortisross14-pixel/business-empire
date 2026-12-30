@@ -10,7 +10,7 @@ const from = (l: Point[]) => { const i = l.findIndex((x) => x.rev || x.margin); 
 /** Only finished weeks and months: a running one would always look like a fall. Without ids it is the whole company. */
 export function timeline(s: S, ids: string[] | null, by: By): Point[] {
   if (by === "month") return from(s.months.map((m) => {
-    if (!ids) { const b = m.books, rev = b.sales + b.deals + b.licences; return { at: m.m, rev, margin: rev - b.cogs - b.fees - b.freight }; }
+    if (!ids) { const b = m.books, rev = b.sales + b.deals + b.licences; return { at: m.m, rev, margin: rev - b.cogs - b.fees - b.freight - (b.waste ?? 0) - (b.repairs ?? 0) }; }
     return { at: m.m, rev: ids.reduce((a, id) => a + (m.byProduct[id] ?? 0), 0), margin: ids.reduce((a, id) => a + (m.profitByProduct[id] ?? 0), 0) };
   })).slice(-SPAN.month);
   const all = s.daily ?? [], days = all.map((d, i): Point => { const l = ids ? ids.map((id) => d[id]) : Object.values(d); let rev = 0, margin = 0; for (const x of l) if (x) { rev += x[0]; margin += x[1]; } return { at: s.day - (all.length - 1 - i), rev, margin }; });

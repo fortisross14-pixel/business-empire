@@ -1,7 +1,8 @@
 import { CATEGORIES, FACTORY, INDUSTRIES, SEGS, SHOPS, MATERIALS, cat, city, chain, cityGroup, industryOf, lotRent, parseLot, position } from "./data";
 import { addTo, clamp, DAYS, earn, emptyMonth, newPage, nid, pick, profitOf, rand, refreshCandidates, say, type Deal, type S } from "./state";
 import { dayDemand, freightRate } from "./market";
-import { FORGET, avgWanted, chief, companyValue, labSpeed, lineOf, lineOutput, monthlyCosts, person, pushPerDay, qualityOf, ready, repGoal, stockGoal, storageCap, storageUsed, unitCostOf, unitsPerDay, usual } from "./rules";
+import { ageing, closedNow, expected, gapOf, giftOf, morning, regularsDay, roomFor, sold as after, sortBoxes, typeOf } from "./goods";
+import { FORGET, chief, companyValue, labSpeed, lineOf, lineOutput, monthlyCosts, person, pushPerDay, qualityOf, ready, repGoal, stockGoal, storageCap, storageUsed, unitCostOf, unitsPerDay, usual } from "./rules";
 import { maybeEvent } from "./events";
 import { checkGoals } from "./goals";
 import { checkStage, locked, STAGES } from "./growth";
@@ -23,21 +24,29 @@ export function tick(s: S) {
   for (const b of s.buildings) if (b.ready === s.day) say(s, "good", `${b.name} is ready.`);
   for (const h of s.shops) if (h.ready === s.day) say(s, "good", `Your ${SHOPS[h.format].name.toLowerCase()} in ${city(parseLot(h.lot).city).districts[parseLot(h.lot).district].name} opens today.`);
 
+  morning(s);
   // ---- production ----
   // With little cash the makers send what can be paid. In long games they then only fill the shelves for ten days, a little of it on credit.
   const lately = s.season ? s.months.at(-1)?.books.sales ?? 0 : 0, credit = lately * .15, tight = s.cash < lately * .15;
-  let used = storageUsed(s); const cap = storageCap(s);
+  // When storage runs short, every product gets its part of the room.
+  const ahead = (p: S["products"][number]) => typeOf(p) === "toys" && stockGoal(s, p) > expected(s, p) * p.cover * 1.02 && giftOf(s, p) !== null;
+  // Nobody claims room for more than the maker can really send, and Christmas goods wait at the stores.
+  const missing = (p: S["products"][number]) => (p.active && p.made && p.dev <= 0 && !closedNow(s, p) && !ahead(p) ? Math.max(0, Math.min(stockGoal(s, p) - p.stock, unitsPerDay(s, p) * (typeOf(p) === "food" ? gapOf(s, p) : 1))) * usual(p) * roomFor(p) : 0);
+  const space = Math.max(0, storageCap(s) - storageUsed(s)), all = s.products.reduce((a, p) => a + missing(p), 0);
   for (const p of s.products) {
     if (!p.active) continue;
     if (p.dev > 0) { if (--p.dev <= 0) { p.dev = 0; p.fresh = 1; say(s, "good", p.made ? `${p.name} is ready. The first batch is being made.` : `${p.name} is ready, but nobody makes it yet.`); } continue; }
     if (!p.made) continue;
+    const food = typeOf(p) === "food", days = food ? gapOf(s, p) : 1;
     const q = qualityOf(s, p), c = unitCostOf(s, p);
-    const room = Math.max(0, cap - used) / usual(p);
-    let n = Math.max(0, Math.min(unitsPerDay(s, p), (tight ? Math.min(stockGoal(s, p), avgWanted(p) * 10) : stockGoal(s, p)) - p.stock, room)); if (n * c >= s.cash) n = Math.min(n, Math.max(0, s.cash * .5, s.cash + credit) / c);
+    // Whatever the shares say, nothing runs dry while there is room: a few days of stock always fit.
+    const size = usual(p) * roomFor(p), room = ahead(p) || all <= space ? Infinity : Math.max(space * missing(p) / all / size, Math.min(Math.max(0, storageCap(s) - storageUsed(s)) / size, expected(s, p) * (food ? days : 4) - p.stock));
+    let n = closedNow(s, p) || (food && (p.next ?? 0) > 0) ? 0 : Math.max(0, Math.min(unitsPerDay(s, p) * days, (tight ? Math.min(stockGoal(s, p), expected(s, p) * 10) : stockGoal(s, p)) - p.stock, room)); if (n * c >= s.cash) n = Math.min(n, Math.max(0, s.cash * .5, s.cash + credit) / c);
+    if (!closedNow(s, p) && !(food && (p.next ?? 0) > 0)) { const goal = stockGoal(s, p), gap = goal - p.stock - n; p.short = gap <= goal * .08 ? undefined : room <= n * 1.001 ? "room" : unitsPerDay(s, p) * days <= n * 1.001 ? "maker" : "cash"; }
     if (n > 0) {
       p.unitCost = (p.unitCost * p.stock + c * n) / (p.stock + n);
       p.quality = p.stock > 0 ? (p.quality * p.stock + q * n) / (p.stock + n) : q;
-      p.stock += n; used += n * usual(p); s.cash -= n * c; bk.stock += n * c;
+      p.stock += n; if (food) { p.next = days; sortBoxes(p); } s.cash -= n * c; bk.stock += n * c;
       if (p.made.kind === "factory") { lineOf(s, p.made.line)!.f.made += n; s.knowhow[p.cat] = Math.min(60, Math.max(s.knowhow[p.cat], s.knowhow[p.cat] + .045)); }
     }
     // Goods people have already paid for leave the shelf first.
@@ -46,7 +55,7 @@ export function tick(s: S) {
     if (p.sale && s.day >= p.sale.until) { p.price = p.sale.was; p.sale = undefined; }
     if (p.only && s.day >= p.only.until) { say(s, "info", `Every chain can sell ${p.name} now.`); p.only = undefined; }
     if (p.face && s.day >= p.face.until) { say(s, "info", `The year with ${faceOf(p.face.id)?.name ?? "the famous name"} on ${p.name} is over.`); p.face = undefined; }
-    p.fresh = Math.max(.35, p.fresh - (industryOf(cat(p.cat).industry).id === "fashion" || cat(p.cat).industry === "tech" ? .0011 : .0006) * (s.season ? .6 : 1));
+    p.fresh = Math.max(Math.min(p.fresh, .35), p.fresh - ageing(p) * (s.season ? .6 : 1));
   }
   for (const d of [...s.deals]) {
     const l = s.buildings.flatMap((f) => f.lines.map((line) => ({ f, line }))).find((x) => x.line.job?.id === d.id);
@@ -76,8 +85,10 @@ export function tick(s: S) {
       addTo(s.month.byCity, x.city, gross); addTo(s.month.byChannel, w.kind === "shop" ? "Own shops" : w.kind === "web" ? "Web shop" : chain(key.slice(6)).name, gross);
       if (w.shop) { const h = s.shops.find((k) => k.id === w.shop); if (h) { h.takings += gross; h.month += gross; h.profit += gross - fr - cg; } }
     }
-    p.stock = Math.max(0, p.stock - sold); p.sold += sold; p.revenue += sold * p.price; p.profit += profit; if (sold > 0) earn(s, p.id, sold * p.price, profit);
+    p.stock = Math.max(0, p.stock - sold); after(s, p, sold); p.sold += sold; p.revenue += sold * p.price; p.profit += profit; if (sold > 0) earn(s, p.id, sold * p.price, profit);
     p.days.push({ u: sold, lost: want - sold }); if (p.days.length > 60) p.days.shift();
+    for (const x of mine) if (x.won) { regularsDay(s, p, x.city, x.won, part); }
+    if (want > 0 && mine.some((x) => x.won)) { const r = mine.reduce((a, x) => a + x.units * (x.loyal ?? 0), 0) / want; p.loyal = (p.loyal ?? 0) * .9 + r * .1; }
     // People who buy it tell others.
     for (const x of mine) if (x.units > 0) { const pop = city(x.city).people; const talk = Math.min(.004, x.units * part * 3 / pop) * (p.quality / 50); for (let g = 0; g < SEGS.length; g++) p.know[x.city][g] = clamp(p.know[x.city][g] + talk * (1 - p.know[x.city][g])); }
   }

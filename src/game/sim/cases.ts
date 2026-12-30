@@ -5,9 +5,9 @@ import { cat, city, usualPrice, PLAIN, type BrandMark, type CityId, type Industr
 import { debt, qualityOf, unitCostOf } from "./rules";
 import { totalSales } from "./growth";
 import { tick } from "./tick";
-import { makePerson, newGame, nid, profitOf, say, zeroKnow, type MadeBy, type Mode, type Product, type S } from "./state";
+import { emptyMonth, makePerson, newGame, nid, profitOf, say, zeroKnow, type MadeBy, type Mode, type Product, type S } from "./state";
 
-export interface Case { id: string; name: string; lesson: string; story: string; task: string; industry: IndustryId; /** last day, and the days that earn 3 and 2 stars */ days: number; stars: [number, number]; art: string; now: (s: S) => number; goal: number; unit: "$" | "%" | ""; extra?: (s: S) => string | null; make: () => S }
+export interface Case { id: string; name: string; lesson: string; story: string; task: string; industry: IndustryId; /** the day of the year it starts */ from?: number; /** opens on its own, without holding back the cases after it */ aside?: boolean; /** length in days, and the days that earn 3 and 2 stars */ days: number; stars: [number, number]; art: string; now: (s: S) => number; goal: number; unit: "$" | "%" | ""; extra?: (s: S) => string | null; make: () => S }
 
 const lastProfit = (s: S) => { const m = s.months.at(-1); return m ? Math.max(0, profitOf(m.books)) : 0; };
 const bestMonth = (s: S) => Math.max(s.month.books.sales, s.months.at(-1)?.books.sales ?? 0);
@@ -27,11 +27,11 @@ const factory = (s: S, plot: number, level: number, name: string, director?: [nu
 const shop = (s: S, lot: string) => { const cash = s.cash; s.cash = 1e9; s.rivalShops = s.rivalShops.filter((x) => x.lot !== lot); rentShop(s, lot, s.brands[0].id); s.cash = cash; s.shops.at(-1)!.ready = 0; };
 const list = (s: S, chain: string, c: CityId = "aurelia") => { const cash = s.cash; s.cash = 1e9; for (const p of s.products) toggleListing(s, chain, p.id, c); s.cash = cash; };
 /** The company trades for two months before the player arrives, so there are accounts to read. Then the calendar starts at day 0. */
-const begin = (s: S, text: string, before = 60): S => {
-  const cash = s.cash, id = s.caseId, know = s.brands.map((b) => [{ ...b.know }, b.rep] as const), loans = s.loans.map((l) => l.left); s.caseId = "before"; s.nextEvent = 999;
+const begin = (s: S, text: string, before = 60, from = 0): S => {
+  const cash = s.cash, id = s.caseId, know = s.brands.map((b) => [{ ...b.know }, b.rep] as const), loans = s.loans.map((l) => l.left); s.caseId = "before"; s.nextEvent = 999; const back = from ? 0 : before; if (from) { s.day = from - before; for (const p of s.products) p.launched = s.day; s.month = emptyMonth(s.day / 30); }
   for (let i = 0; i < before; i++) { s.cash = Math.max(s.cash, cash); tick(s); }
   s.brands.forEach((b, i) => { Object.assign(b.know, know[i][0]); b.rep = know[i][1]; }); s.loans.forEach((l, i) => (l.left = l.amount = loans[i]));
-  s.caseId = id; s.cash = cash; s.day = 0; s.nextEvent = 120; s.offers.forEach((o) => (o.expires -= before)); s.licenceOffers = []; s.months.forEach((m, i) => { m.m = i - s.months.length; m.cash = cash; }); s.month.m = 0; const e = s.month; for (const k of Object.keys(e.books) as (keyof typeof e.books)[]) e.books[k] = 0; e.cash = s.cash; s.news = []; say(s, "info", text); return s; };
+  s.caseId = id; s.cash = cash; s.day = from; s.nextEvent = from + 120; s.offers.forEach((o) => (o.expires -= back)); s.licenceOffers = []; s.months.forEach((m, i) => { m.m = from / 30 + i - s.months.length; m.cash = cash; }); s.month.m = from / 30; const e = s.month; for (const k of Object.keys(e.books) as (keyof typeof e.books)[]) e.books[k] = 0; e.cash = s.cash; s.news = []; say(s, "info", text); return s; };
 
 export const CASES: Case[] = [
   { id: "first", name: "First batch", lesson: "From idea to shelf", industry: "food", art: "cookies", days: 270, stars: [130, 190], unit: "$", goal: 25_000, now: totalSales,
@@ -43,6 +43,9 @@ export const CASES: Case[] = [
   { id: "workshop", name: "The old toy workshop", lesson: "Factory, director, contracts", industry: "toys", art: "plush", days: 330, stars: [150, 230], unit: "$", goal: 30_000, now: lastProfit,
     story: "Your aunt leaves you a toy workshop. The director has retired and the bear costs too much.", task: "Earn $30,000 in one month",
     make: () => { const s = base("workshop", "Bruin & Daughter", "#8c6239", "toys", 33, 2, 230_000); brand(s, "Bruin", "#8c6239", "shield", "care", 42, .3); const f = factory(s, 1, 0, "The workshop"); product(s, { cat: "plush", name: "Old Bruin", targets: [7], made: { kind: "factory", line: f.lines[0].id }, ratio: 1.55, know: .3, design: [.1, .1, .3, .5], fresh: .5 }); list(s, "playworld"); return begin(s, "Half speed, no director, and a bear few families can pay for."); } },
+  { id: "xmas", name: "Sold out by Christmas", lesson: "Stock for the busiest weeks", industry: "toys", art: "doll", from: 240, aside: true, days: 115, stars: [99, 107], unit: "$", goal: 1_350_000, now: (s) => s.months.filter((m) => m.m >= 8).reduce((a, m) => a + m.books.sales, 0) + s.month.books.sales,
+    story: "It is 1 September. In December the city buys three times as many toys, and by then no store takes a new delivery.", task: "Sell $1,350,000 before Christmas",
+    make: () => { const s = base("xmas", "Button & Bell", "#c9523f", "toys", 64, 2, 150_000); brand(s, "Button & Bell", "#c9523f", "circle", "everyday", 46, .35); product(s, { cat: "plush", name: "Bell Bear", targets: [3, 6], made: { kind: "supplier", id: "makewell" }, ratio: 1, know: .35, stock: 14_000 }); product(s, { cat: "puzzle", name: "Bell Puzzle", targets: [4, 7], made: { kind: "supplier", id: "makewell" }, ratio: 1, know: .3, stock: 14_000 }); list(s, "playworld"); list(s, "bazaar"); return begin(s, "Decide now what fills the shelves in December.", 60, 240); } },
   { id: "debt", name: "Too much, too fast", lesson: "Cash, loans and closing doors", industry: "fashion", art: "denim", days: 600, stars: [300, 450], unit: "$", goal: 700_000, now: (s) => Math.max(0, 700_000 - debt(s)),
     story: "Four shops, two factories and $700,000 of loans. The clothes are fine. The bills are not.", task: "Pay back the whole $700,000",
     make: () => { const s = base("debt", "Fielding", "#2f6fd0", "fashion", 45, 2, 170_000); brand(s, "Fielding", "#2f6fd0", "square", "everyday", 44, .4); const a = factory(s, 1, 1, "Main plant", [3, 3]); factory(s, 2, 0, "Second plant", [1.5, 2]); product(s, { cat: "tshirt", name: "Field Tee", targets: [3, 4], made: { kind: "factory", line: a.lines[0].id }, ratio: 1, know: .4 }); product(s, { cat: "denim", name: "Field Jean", targets: [3, 4], made: { kind: "factory", line: a.lines[1].id }, ratio: 1, know: .3 }); for (const l of ["aurelia-1-2", "aurelia-2-2", "aurelia-0-0", "aurelia-4-0"]) shop(s, l); for (const n of [400_000, 300_000]) s.loans.push({ id: nid(s, "n"), amount: n, left: n, rate: .13 }); return begin(s, "Look at Finance first, then at every shop and factory."); } },
@@ -56,8 +59,10 @@ export const CASES: Case[] = [
 export const caseOf = (id: string) => CASES.find((c) => c.id === id);
 export const OPENS: Record<Exclude<Mode, "free" | "case">, number> = { founder: 2, angel: 4 };
 /** Always two cases to choose from beyond those already solved. */
-export const caseOpen = (done: Record<string, number>, i: number) => !!done[CASES[i].id] || CASES.slice(0, i).filter((c) => !done[c.id]).length < 2;
+export const caseOpen = (done: Record<string, number>, i: number) => !!done[CASES[i].id] || CASES.slice(0, i).filter((c) => !done[c.id] && !c.aside).length < 2;
+/** Days since the player took over. */
+export const caseDay = (s: S) => s.day - (caseOf(s.caseId)?.from ?? 0);
 export function checkCase(s: S) {
   const c = caseOf(s.caseId); if (!c) return;
-  if (c.now(s) >= c.goal - .5) { s.won = s.day <= c.stars[0] ? 3 : s.day <= c.stars[1] ? 2 : 1; say(s, "good", `Case solved: ${c.name}.`); } else if (s.day >= c.days) s.lost = true;
+  if (c.now(s) >= c.goal - .5) { s.won = caseDay(s) <= c.stars[0] ? 3 : caseDay(s) <= c.stars[1] ? 2 : 1; say(s, "good", `Case solved: ${c.name}.`); } else if (caseDay(s) >= c.days) s.lost = true;
 }

@@ -12,6 +12,7 @@ import { lookKey } from "../render/logo";
 import { G, act, choose, closeCase, leave, openCase, saveNow, set, setting, takeOver, useG } from "../store";
 import { ProductWizard } from "./wizard";
 import { Install } from "./install";
+import { Collection } from "./own";
 import { Aim, AngelCard, Brief, CaseEnd, Grown } from "./cases";
 import { LaunchDay, Reveal } from "./launch";
 import { Board, Report, seasonName } from "./board";
@@ -34,7 +35,7 @@ export function Dialogs() {
   if (s.board === "plan" && s.season) return <Board s={s} />;
   if (!d) return null;
   switch (d.kind) {
-    case "takeover": return <Takeover s={s} id={d.id} />;
+    case "collection": return <Collection s={s} />; case "takeover": return <Takeover s={s} id={d.id} />;
     case "brand": return <BrandDialog s={s} id={d.id} />; case "build": return <Build s={s} plot={d.plot} only={d.only} />; case "hire": return <Hire s={s} role={d.role} factory={d.factory} />; case "product": return <ProductWizard key={d.id ?? "new"} s={s} line={d.line} edit={d.id} brand={d.brandId} />; case "goals": return <Goals s={s} />; case "news": return <News s={s} />; case "menu": return <Menu />; case "brief": return <Brief s={s} />; case "rename": return <Rename id={d.id} name={d.name} />;
   } return null;
 }

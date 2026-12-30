@@ -4,6 +4,7 @@ import { nid, rand, refreshCandidates, say, zeroKnow, type Building, type MadeBy
 import { labelCost, PROJECT_DAYS, devCost, devDays, extraSlots, redesignCost, studyCost, chiefSeats, companyValue, creditLimit, labSlots, lineOf, loanRate, person, productLimit, projectCost, qualityOf, ready, unitCostOf } from "./rules";
 import { locked } from "./growth";
 import { faceCost } from "./faces";
+import { collNext, loseRegulars, outfit, priceShock, recipeShock, trendOf, typeOf } from "./goods";
 import { faceSays, putFace } from "./playbook";
 import { checkOpening, endPush } from "./launch";
 import { labelOf, labelSays, meetLabel, usualLabel } from "./labels";
@@ -48,7 +49,7 @@ export function createProduct(s: S, d: Draft): Done {
   const nf = faceSays(s, d.face); if (nf) return nf; const days = devDays(s, d.cat, d.effort, d.extras.length); const fee = d.face ? faceCost(s) : 0, dev = devCost(s, d.cat, d.effort, d.extras.length);
   if (s.cash < fee + dev) return NO_MONEY; spend(s, dev, "research"); if (fee) spend(s, fee, "marketing"); const { face, ...rest } = d;
   const p: Product = { id: nid(s, "p"), ...rest, label, extras: [...d.extras], name: d.name.trim(), dev: days, devAll: days, stock: 0, unitCost: 0, quality: 0, know: zeroKnow(), version: 1, fresh: 1, born: s.day, launched: null, cover: 30, active: true, sold: 0, revenue: 0, profit: 0, days: [], share: {} };
-  p.quality = qualityOf(s, p); p.unitCost = unitCostOf(s, p);
+  p.quality = qualityOf(s, p); p.unitCost = unitCostOf(s, p); outfit(s, p);
   s.products.push(p); if (face) putFace(s, p, face);
   if (d.made.kind === "factory") lineOf(s, d.made.line)!.line.job = { kind: "product", id: p.id };
   // It goes straight onto free shelves of this brand's shops.
@@ -60,7 +61,7 @@ export function redesign(s: S, id: string, o: { design: number[]; material: numb
   const p = s.products.find((x) => x.id === id)!; const no = extrasSay(s, p.cat, o.extras); if (no) return no;
   const b = s.brands.find((x) => x.id === p.brandId)!, was = labelOf(p, b); if (o.label && o.label !== was) { const nl = labelSays(o.label, qualityOf(s, { ...p, material: o.material })); if (nl) return nl; }
   const face = o.face && o.face !== p.face?.id ? o.face : undefined, nf = faceSays(s, face); if (nf) return nf; const fee = face ? faceCost(s) : 0; if (s.cash < fee + redesignCost(s)) return NO_MONEY;
-  spend(s, redesignCost(s), "research"); endPush(p); if (fee) spend(s, fee, "marketing"); const { face: _, label, ...rest } = o; Object.assign(p, rest); if (label && label !== was) { p.label = label; meetLabel(p, b); } if (face) putFace(s, p, face); p.version++; p.fresh = 1; p.copied = undefined; if (p.launched !== null) p.again = true;
+  spend(s, redesignCost(s), "research"); endPush(p); if (fee) spend(s, fee, "marketing"); const { face: _, label, ...rest } = o; loseRegulars(p, recipeShock(p, { ...p, ...rest })); Object.assign(p, rest); if (typeOf(p) === "fashion") { p.coll = collNext(s.day); p.bold = p.style === trendOf(s, p.coll); } if (label && label !== was) { p.label = label; meetLabel(p, b); } if (face) putFace(s, p, face); p.version++; p.fresh = 1; p.copied = undefined; if (p.launched !== null) p.again = true;
   say(s, "good", `${p.name} version ${p.version} is out.`);
   return null;
 }
@@ -69,7 +70,7 @@ export function setLabel(s: S, id: string, label: string): Done {
   const p = s.products.find((x) => x.id === id)!, b = s.brands.find((x) => x.id === p.brandId)!; if (labelOf(p, b) === label) return "It says that already"; const no = labelSays(label, p.quality); if (no) return no;
   if (!spend(s, labelCost(s), "marketing")) return NO_MONEY; p.label = label; meetLabel(p, b); say(s, "good", `${p.name} is now “${position(label).name}”.`); return null;
 }
-export function setPrice(s: S, id: string, price: number): Done { if (s.products.find((x) => x.id === id)!.sale) return "Not during the sale"; if (s.products.find((x) => x.id === id)!.push?.was !== undefined) return "Not during the limited edition"; s.products.find((x) => x.id === id)!.price = Math.max(.1, price); return null; }
+export function setPrice(s: S, id: string, price: number): Done { const q = s.products.find((x) => x.id === id)!; if (s.products.find((x) => x.id === id)!.sale) return "Not during the sale"; if (s.products.find((x) => x.id === id)!.push?.was !== undefined) return "Not during the limited edition"; loseRegulars(q, priceShock(q.price, Math.max(.1, price))); q.price = Math.max(.1, price); return null; }
 export function setCover(s: S, id: string, days: number): Done { s.products.find((x) => x.id === id)!.cover = days; return null; }
 function freeLine(s: S, productId: string) { for (const f of s.buildings) for (const l of f.lines) if (l.job?.kind === "product" && l.job.id === productId) l.job = null; }
 export function setMaker(s: S, id: string, made: MadeBy): Done {

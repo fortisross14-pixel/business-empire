@@ -73,3 +73,4 @@
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 /* a finger does not hover */
 @media (hover: none) { .btn:hover:not(:disabled) { background: #e4ebea !important; } .btn.main:hover:not(:disabled) { background: var(--sun) !important; } .btn.quiet:hover { background: transparent !important; } .btn.danger:hover { background: #fbe6e2 !important; } .rail button:not(.on):hover, .places button:not(.on):hover, .time button:not(.on):hover { background: none; } }
+@media (max-width: 700px) { .collrow { grid-template-columns: minmax(0, 1fr); } .tiles { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); } .stock th:nth-child(4), .stock td:nth-child(4), .stock .thumb { display: none; } .stock select { padding-left: 6px; padding-right: 2px; width: 82px; } }

@@ -297,3 +297,22 @@ Products can be listed **by brand** (inside a brand by type of goods) or **by ty
 - **Laptop first.** `style.css` is the laptop and tablet layout. `phone.css` only rearranges it for upright screens (bars on top and at the bottom, one column, windows from below) and for phones on their side.
 - **Install button** (main menu, menu): `src/install.ts` keeps the browser's install question until the player taps the button; where there is none it says in one line what to tap.
 - **Offline copy:** `scripts/sw.js`, filled in by `vite.config.ts` on every build. It holds the game (about 7 MB) without the Classic edition, and never `version.json`. The page itself always comes from the internet first, so a new version shows at the next start. Its cache is called `offline-be-…`; `business-empire-3-copy` is the spare copy of the saves and must never be cleared by it.
+
+## Every type of goods plays differently (version 22)
+
+The rules live in `src/game/sim/goods.ts`, the card on the product page and the two windows in `src/game/ui/own.tsx`. Each type adds one rule and one decision.
+
+| Type | Rule | Decision |
+|---|---|---|
+| **Food** | Goes off: 9 days (ready meals) to 36 (coffee). Suppliers deliver every 7 days, an own factory every 3. Demand swings from week to week | How many days to keep. The game forecasts waste and empty shelves for each choice |
+| **Toys** | December demand is about three times higher and stores take nothing new from 1 December. Leftovers go to an outlet on the 26th | From 15 August: a careful, normal or big Christmas stock |
+| **Fashion** | Every 90 days the clothes get old, and another look is in fashion | Leave it, fresh basics (cheap, age slowly) or the look of the season (dearer, sells best, ages fast) |
+| **Beauty** | Good quality wins regulars, who buy whatever rivals do. Quality below 39 drives people away from the whole brand | Keep price, recipe and stock steady, or lose regulars |
+| **Electronics** | Faults come back as repairs, spread over months | Quality, and a warranty of 6 months, 1 year or 3 years |
+
+- **Stock table** (Factories): every product, how long it lasts, days to keep, and what is wrong. The game now also says why a delivery was too small: storage, cash or maker.
+- **Storage is shared fairly.** The first product in the list used to take all the room, and goods the maker could not send kept room empty.
+- **Collections cost** a share of what the product sold (3.5% or 6% of three months), up to a limit. With a fixed price small labels never got out of old clothes.
+- **Food costs 14% more to make,** because it needs only a third of the stock. Without this, careless food companies always got rich.
+- **New case, Sold out by Christmas:** starts on 1 September. Doing nothing, no ads or a careful stock all miss it.
+- **Balance** (5 years): 60 careful companies, none bankrupt, 52 reach the last stage (food, beauty, toys and fashion 12 of 12, electronics 4 of 12). 40 careless ones: 2 bankrupt, 14 reach it.

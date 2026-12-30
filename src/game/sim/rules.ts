@@ -3,6 +3,7 @@ import { CATEGORIES, SUPPLIERS, EFFORT, PLAIN, TIER, shapeCost, tierOf, usualPri
 import { SMALL, locked } from "./growth";
 import { clubCost } from "./playbook";
 import { blur } from "./labels";
+import { atStores, goalOf, roomFor } from "./goods";
 import { clamp, profitOf, type Brand, type Building, type Line, type MadeBy, type Person, type Product, type S } from "./state";
 
 export const person = (s: S, id: string | null | undefined): Person | undefined => (id ? s.people.find((p) => p.id === id) : undefined);
@@ -67,11 +68,11 @@ export function unitsPerDay(s: S, o: { made: MadeBy; cat: string; format?: numbe
 }
 
 export const storageCap = (s: S) => { const l = parkLevel(s, "warehouse"); return HOUSE_STORAGE + (l >= 0 ? WAREHOUSE_STORAGE[l] : 0); };
-export const storageUsed = (s: S) => s.products.reduce((a, p) => a + p.stock * usual(p), 0);
+export const storageUsed = (s: S) => s.products.reduce((a, p) => a + (p.stock - atStores(s, p)) * usual(p) * roomFor(p), 0);
 export const avgSales = (p: Product, n = 14) => { const x = p.days.slice(-n); return x.length ? x.reduce((a, d) => a + d.u, 0) / x.length : 0; };
 export const avgWanted = (p: Product, n = 14) => { const x = p.days.slice(-n); return x.length ? x.reduce((a, d) => a + d.u + d.lost, 0) / x.length : 0; };
 /** Stock the factory aims for: the chosen days of cover, never less than a sensible first batch. */
-export const stockGoal = (s: S, p: Product) => Math.max(avgWanted(p) * p.cover, [8_000, 16_000, 24_000, 24_000, 24_000][s.stage] / usual(p));
+export const stockGoal = (s: S, p: Product) => goalOf(s, p);
 
 /** Without a lab, one course at a time with outside teachers. */
 export const labSlots = (s: S) => parkLevel(s, "lab") + 2;
@@ -87,7 +88,7 @@ export const redesignCost = (s: S) => [10_000, 22_000, 40_000, 40_000, 40_000][s
 
 // ---------- money ----------
 export function assetValue(s: S): number {
-  let v = storageUsed(s) * .35;
+  let v = s.products.reduce((a, p) => a + p.stock * usual(p), 0) * .35;
   for (const b of s.buildings) {
     if (b.kind === "factory") v += FACTORY[b.level].invest * .6;
     else v += PARK[b.kind].levels.slice(0, b.level + 1).reduce((a, l) => a + l.cost, 0) * .5;

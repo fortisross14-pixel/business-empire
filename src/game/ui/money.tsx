@@ -42,6 +42,6 @@ export function BrandPage({ s, id }: { s: S; id: string }) {
 /** All products of one type together, whatever brand they carry. */
 export function TypePage({ s, id }: { s: S; id: IndustryId }) {
   const I = industryOf(id), own = s.products.filter((p) => cat(p.cat).industry === id), live = own.filter((p) => p.active);
-  return <div className="stack" style={{ gap: 16 }}><div className="card"><div className="row sb"><h2>{I.name}</h2><Btn small onClick={() => set({ sheet: "market", product: live[0]?.id ?? null })}>See the market</Btn></div><div className="stats"><Stat k="Products" v={live.length} /><Stat k="Brands" v={new Set(live.map((p) => p.brandId)).size} /><Stat k="Sold in 30 days" v={soldIn30(live)} /></div></div>
+  return <div className="stack" style={{ gap: 16 }}><div className="card"><div className="row sb"><div><h2>{I.name}</h2><span className="note">{I.line}</span></div><Btn small onClick={() => set({ sheet: "market", product: live[0]?.id ?? null })}>See the market</Btn></div><div className="stats"><Stat k="Products" v={live.length} /><Stat k="Brands" v={new Set(live.map((p) => p.brandId)).size} /><Stat k="Sold in 30 days" v={soldIn30(live)} /></div></div>
     <MoneyLines s={s} ids={own.map((p) => p.id)} h={200} /><Which s={s} rows={rowsOf(s, own)} brands /></div>;
 }

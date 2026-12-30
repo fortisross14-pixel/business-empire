@@ -5,7 +5,7 @@ Play it at https://fortisross14-pixel.github.io/business-empire/
 
 **Three ways to play**
 
-- **Business cases**: six short companies with one task each. The first two are step-by-step lessons (`src/game/ui/lessons.ts`).
+- **Business cases**: seven short companies with one task each. The first two are step-by-step lessons (`src/game/ui/lessons.ts`).
 - **Entrepreneur** (after two cases): $60k, one product, made by a supplier. Grow from kitchen table to company.
 - **Business angel** (after four cases): real money, factories and stores from day one, and promises to keep.
 

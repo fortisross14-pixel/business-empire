@@ -17,10 +17,10 @@ const draft = (s: S, o: object = {}) => ({ ...PLAIN, brandId: s.brands[0].id, ca
 
 describe("business cases", () => {
   for (const c of CASES) test(`${c.id}: a sensible player solves it, doing nothing does not`, () => {
-    const s = c.make(); expect(s.day).toBe(0); SOLVE[c.id].open(s); play(s, c.days + 5, SOLVE[c.id].day); expect(s.won).toBeGreaterThan(0);
+    const s = c.make(); expect(s.day).toBe(c.from ?? 0); SOLVE[c.id].open(s); play(s, c.days + 5, SOLVE[c.id].day); expect(s.won).toBeGreaterThan(0);
     const idle = c.make(); play(idle, c.days + 5, (x) => { x.event = null; }); expect(idle.won).toBe(0); expect(idle.lost || idle.over).toBe(true);
   });
-  test("the first two are open, and enough can be opened to reach both long games", () => { const done: Record<string, number> = {}; expect(CASES.map((_, i) => caseOpen(done, i))).toEqual([true, true, false, false, false, false]); for (const c of CASES) { expect(caseOpen(done, CASES.indexOf(c))).toBe(true); done[c.id] = 1; } expect(Math.max(...Object.values(OPENS))).toBeLessThanOrEqual(CASES.length); });
+  test("the first two are open, and enough can be opened to reach both long games", () => { const done: Record<string, number> = {}; expect(CASES.map((_, i) => caseOpen(done, i))).toEqual([true, true, false, false, false, false, false]); for (const c of CASES) { expect(caseOpen(done, CASES.indexOf(c))).toBe(true); done[c.id] = 1; } expect(Math.max(...Object.values(OPENS))).toBeLessThanOrEqual(CASES.length); });
   test("the same case is always the same", () => { for (const c of CASES) expect(JSON.stringify(c.make())).toBe(JSON.stringify(c.make())); });
 });
 

@@ -28,15 +28,15 @@ export const segIndex = (id: string) => SEGS.findIndex((s) => s.id === id);
 // ---------- industries and what people want from them ----------
 export interface Industry { id: IndustryId; name: string; line: string; color: string; needs: [string, string, string, string]; prefs: number[][] }
 export const INDUSTRIES: Industry[] = [
-  { id: "beauty", name: "Beauty", line: "Loyal buyers, strong margins", color: "#d9688f", needs: ["Results", "Natural", "Glamour", "Gentle"], prefs: [
+  { id: "beauty", name: "Beauty", line: "Good ones win regulars, bad ones lose them", color: "#d9688f", needs: ["Results", "Natural", "Glamour", "Gentle"], prefs: [
     [.35, .15, .3, .2], [.2, .25, .45, .1], [.45, .25, .2, .1], [.15, .3, .05, .5], [.4, .25, .1, .25], [.4, .1, .45, .05], [.4, .1, .15, .35], [.3, .2, .05, .45]] },
-  { id: "toys", name: "Toys", line: "Big Christmas, fickle fashions", color: "#e8912d", needs: ["Fun", "Learning", "Safety", "Collectible"], prefs: [
+  { id: "toys", name: "Toys", line: "Christmas makes the year", color: "#e8912d", needs: ["Fun", "Learning", "Safety", "Collectible"], prefs: [
     [.4, .05, .05, .5], [.35, .1, .05, .5], [.35, .3, .1, .25], [.3, .25, .4, .05], [.3, .35, .25, .1], [.15, .45, .15, .25], [.6, .1, .25, .05], [.25, .35, .35, .05]] },
-  { id: "food", name: "Food", line: "Huge volume, thin margins", color: "#c9523f", needs: ["Taste", "Healthy", "Easy", "Treat"], prefs: [
+  { id: "food", name: "Food", line: "It goes off, so watch your stock", color: "#c9523f", needs: ["Taste", "Healthy", "Easy", "Treat"], prefs: [
     [.4, .05, .3, .25], [.35, .3, .1, .25], [.2, .4, .35, .05], [.25, .35, .3, .1], [.45, .3, .1, .15], [.4, .25, .05, .3], [.55, .05, .25, .15], [.4, .4, .1, .1]] },
-  { id: "fashion", name: "Fashion", line: "Image is everything", color: "#8a63c9", needs: ["Style", "Comfort", "Durable", "Status"], prefs: [
+  { id: "fashion", name: "Fashion", line: "A new collection every season", color: "#8a63c9", needs: ["Style", "Comfort", "Durable", "Status"], prefs: [
     [.5, .25, .1, .15], [.55, .05, .05, .35], [.35, .25, .15, .25], [.1, .4, .45, .05], [.15, .4, .4, .05], [.3, .1, .1, .5], [.15, .3, .5, .05], [.05, .55, .35, .05]] },
-  { id: "tech", name: "Electronics", line: "Costly to make, high prices", color: "#3d6fd9", needs: ["Power", "Design", "Easy to use", "Reliable"], prefs: [
+  { id: "tech", name: "Electronics", line: "Faults come back as repairs", color: "#3d6fd9", needs: ["Power", "Design", "Easy to use", "Reliable"], prefs: [
     [.45, .25, .1, .2], [.25, .55, .1, .1], [.4, .25, .15, .2], [.1, .1, .4, .4], [.15, .1, .35, .4], [.3, .45, .1, .15], [.3, .05, .2, .45], [.05, .05, .55, .35]] },
 ];
 export const industryOf = (id: IndustryId) => INDUSTRIES.find((i) => i.id === id)!;
@@ -60,14 +60,14 @@ export const CATEGORIES: Category[] = [
   { id: "craftkit", industry: "toys", name: "Craft kit", price: 20, cost: 4.9, spend: 2.1, aff: [1, 1.1, .8, 1.7, 1, .8, .8, 1], xmas: .6 },
   { id: "doll", industry: "toys", name: "Doll", price: 28, cost: 7, spend: 2.4, aff: [.5, .8, .7, 2, 1, 1, 1, 1], xmas: 1, tier: 2 },
   { id: "rccar", industry: "toys", name: "Remote-control car", price: 60, cost: 16.4, spend: 2.7, aff: [1.2, 1.1, 1.2, 1.6, 1, 1.1, .7, .5], xmas: 1.2, tier: 3 },
-  { id: "chips", industry: "food", name: "Chips", price: 3.5, cost: 0.97, spend: 3.66, aff: [1.6, 1.1, .9, 1.2, .9, .5, 1.3, .5] },
-  { id: "cereal", industry: "food", name: "Breakfast cereal", price: 5, cost: 1.4, spend: 3.42, aff: [1.1, .8, .9, 1.7, 1, .7, 1.1, .8] },
-  { id: "cookies", industry: "food", name: "Cookies", price: 4.2, cost: 1.1, spend: 3.29, aff: [1.1, .9, .9, 1.4, 1, .8, 1.1, 1.1], xmas: .4 },
-  { id: "readymeal", industry: "food", name: "Ready meal", price: 8, cost: 2.5, spend: 4.15, aff: [1.3, 1, 1.7, .9, .8, .8, 1, .9], tier: 2 },
-  { id: "chocolate", industry: "food", name: "Chocolate", price: 3.8, cost: 1, spend: 3.4, aff: [1.1, 1.1, 1, 1.1, 1.1, 1.1, .8, 1.1], xmas: .8 },
-  { id: "juice", industry: "food", name: "Fruit juice", price: 4.5, cost: 1.3, spend: 3.3, aff: [1, 1.1, 1.2, 1.6, 1, .9, .7, .8], summer: .5 },
-  { id: "coffee", industry: "food", name: "Coffee", price: 9, cost: 2.4, spend: 3.8, aff: [.9, 1.3, 1.7, 1, 1.2, 1.2, .8, 1.1], tier: 2 },
-  { id: "icecream", industry: "food", name: "Ice cream", price: 6.5, cost: 1.9, spend: 3.2, aff: [1.3, 1.2, 1, 1.5, 1, .9, 1, .8], summer: 1.1, tier: 2 },
+  { id: "chips", industry: "food", name: "Chips", price: 3.5, cost: 1.106, spend: 3.66, aff: [1.6, 1.1, .9, 1.2, .9, .5, 1.3, .5] },
+  { id: "cereal", industry: "food", name: "Breakfast cereal", price: 5, cost: 1.596, spend: 3.42, aff: [1.1, .8, .9, 1.7, 1, .7, 1.1, .8] },
+  { id: "cookies", industry: "food", name: "Cookies", price: 4.2, cost: 1.254, spend: 3.29, aff: [1.1, .9, .9, 1.4, 1, .8, 1.1, 1.1], xmas: .4 },
+  { id: "readymeal", industry: "food", name: "Ready meal", price: 8, cost: 2.85, spend: 4.15, aff: [1.3, 1, 1.7, .9, .8, .8, 1, .9], tier: 2 },
+  { id: "chocolate", industry: "food", name: "Chocolate", price: 3.8, cost: 1.14, spend: 3.4, aff: [1.1, 1.1, 1, 1.1, 1.1, 1.1, .8, 1.1], xmas: .8 },
+  { id: "juice", industry: "food", name: "Fruit juice", price: 4.5, cost: 1.482, spend: 3.3, aff: [1, 1.1, 1.2, 1.6, 1, .9, .7, .8], summer: .5 },
+  { id: "coffee", industry: "food", name: "Coffee", price: 9, cost: 2.736, spend: 3.8, aff: [.9, 1.3, 1.7, 1, 1.2, 1.2, .8, 1.1], tier: 2 },
+  { id: "icecream", industry: "food", name: "Ice cream", price: 6.5, cost: 2.166, spend: 3.2, aff: [1.3, 1.2, 1, 1.5, 1, .9, 1, .8], summer: 1.1, tier: 2 },
   { id: "tshirt", industry: "fashion", name: "T-shirt", price: 24, cost: 5.7, spend: 3.17, aff: [1.4, 1.4, 1, 1.1, .8, .8, 1.1, .6], summer: .4 },
   { id: "denim", industry: "fashion", name: "Jeans", price: 70, cost: 16.8, spend: 3.17, aff: [1.3, 1.4, 1.1, 1, 1, .9, .8, .5] },
   { id: "activewear", industry: "fashion", name: "Activewear", price: 55, cost: 12.6, spend: 2.93, aff: [1.2, 1.4, 1.6, .9, .8, 1.1, .5, .4] },
@@ -76,14 +76,14 @@ export const CATEGORIES: Category[] = [
   { id: "sunglasses", industry: "fashion", name: "Sunglasses", price: 85, cost: 17.5, spend: 2.5, aff: [1, 1.6, 1.3, .8, .9, 1.7, .4, .7], summer: .9, tier: 2 },
   { id: "sneakers", industry: "fashion", name: "Sneakers", price: 95, cost: 23, spend: 3.5, aff: [1.7, 1.6, 1.3, 1.1, .8, .9, .7, .3], tier: 2 },
   { id: "jacket", industry: "fashion", name: "Winter jacket", price: 140, cost: 33, spend: 3, aff: [.9, 1.2, 1.3, 1, 1.1, 1.5, .5, .9], xmas: .7, tier: 3 },
-  { id: "earbuds", industry: "tech", name: "Earbuds", price: 90, cost: 26.9, spend: 3.29, aff: [1.7, 1.4, 1.4, .8, .7, .9, .8, .3], xmas: .5 },
-  { id: "headphones", industry: "tech", name: "Headphones", price: 140, cost: 41.2, spend: 3.05, aff: [1.4, 1.4, 1.4, .7, .8, 1.3, .5, .4], xmas: .5 },
-  { id: "smartwatch", industry: "tech", name: "Smartwatch", price: 220, cost: 67.2, spend: 3.54, aff: [.7, 1.2, 1.7, .9, 1, 1.4, .3, .9], xmas: .5, tier: 2 },
-  { id: "smartspeaker", industry: "tech", name: "Smart speaker", price: 110, cost: 33.6, spend: 2.93, aff: [.7, 1, 1.3, 1.4, 1.1, 1.2, .6, .8], xmas: .7, tier: 2 },
-  { id: "gamepad", industry: "tech", name: "Game controller", price: 60, cost: 17.4, spend: 2.7, aff: [2, 1.5, 1.2, 1.2, .5, .7, .9, .1], xmas: .9 },
-  { id: "tablet", industry: "tech", name: "Tablet", price: 340, cost: 106, spend: 3.4, aff: [1, 1, 1.2, 1.5, 1.1, 1.2, .5, 1], xmas: .7, tier: 2 },
-  { id: "camera", industry: "tech", name: "Camera", price: 390, cost: 118, spend: 2.8, aff: [.7, 1.7, 1.3, .9, 1, 1.7, .2, .7], xmas: .5, summer: .3, tier: 3 },
-  { id: "smartphone", industry: "tech", name: "Smartphone", price: 480, cost: 150, spend: 5.2, aff: [1.4, 1.5, 1.5, 1, .9, 1.4, .6, .6], xmas: .5, tier: 3 },
+  { id: "earbuds", industry: "tech", name: "Earbuds", price: 90, cost: 25.55, spend: 3.29, aff: [1.7, 1.4, 1.4, .8, .7, .9, .8, .3], xmas: .5 },
+  { id: "headphones", industry: "tech", name: "Headphones", price: 140, cost: 39.14, spend: 3.05, aff: [1.4, 1.4, 1.4, .7, .8, 1.3, .5, .4], xmas: .5 },
+  { id: "smartwatch", industry: "tech", name: "Smartwatch", price: 220, cost: 63.84, spend: 3.54, aff: [.7, 1.2, 1.7, .9, 1, 1.4, .3, .9], xmas: .5, tier: 2 },
+  { id: "smartspeaker", industry: "tech", name: "Smart speaker", price: 110, cost: 31.92, spend: 2.93, aff: [.7, 1, 1.3, 1.4, 1.1, 1.2, .6, .8], xmas: .7, tier: 2 },
+  { id: "gamepad", industry: "tech", name: "Game controller", price: 60, cost: 16.53, spend: 2.7, aff: [2, 1.5, 1.2, 1.2, .5, .7, .9, .1], xmas: .9 },
+  { id: "tablet", industry: "tech", name: "Tablet", price: 340, cost: 100.7, spend: 3.4, aff: [1, 1, 1.2, 1.5, 1.1, 1.2, .5, 1], xmas: .7, tier: 2 },
+  { id: "camera", industry: "tech", name: "Camera", price: 390, cost: 112.1, spend: 2.8, aff: [.7, 1.7, 1.3, .9, 1, 1.7, .2, .7], xmas: .5, summer: .3, tier: 3 },
+  { id: "smartphone", industry: "tech", name: "Smartphone", price: 480, cost: 142.5, spend: 5.2, aff: [1.4, 1.5, 1.5, 1, .9, 1.4, .6, .6], xmas: .5, tier: 3 },
 ];
 export const cat = (id: string) => CATEGORIES.find((c) => c.id === id)!;
 

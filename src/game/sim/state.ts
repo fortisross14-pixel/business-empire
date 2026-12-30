@@ -9,7 +9,7 @@ import type { Move, Season } from "./season";
 
 export interface Verdict { day: number; hearts: number[]; why: string[]; /** groups, worst first */ order: number[]; best: number; guess: number | null; right: boolean | null; ideas: number; heard: number[]; how: string; cash: number; /** what it did to the brand's reputation */ rep?: number }
 export interface Person { id: string; name: string; look: number; role: Role; craft: number; drive: number; trait: string; salary: number; xp: number }
-export interface Brand { id: string; name: string; color: string; /** old saves have none, see secondFor */ second?: string; mark: BrandMark; position: string; /** what people think it stands for, in parts of 1; missing = only its position */ image?: Record<string, number>; rep: number; know: Record<CityId, number[]>; born: number; /** the group in its club */ club?: number }
+export interface Brand { id: string; name: string; color: string; /** old saves have none, see secondFor */ second?: string; mark: BrandMark; position: string; /** what people think it stands for, in parts of 1; missing = only its position */ image?: Record<string, number>; rep: number; know: Record<CityId, number[]>; born: number; /** the group in its club */ club?: number; /** skincare: part of each group that was let down and stays away */ away?: Partial<Record<CityId, number[]>> }
 export type MadeBy = { kind: "factory"; line: string } | { kind: "supplier"; id: string } | null;
 export interface Product {
   id: string; brandId: string; cat: string; name: string; design: number[]; material: number; price: number; targets: number[];
@@ -32,6 +32,13 @@ export interface Product {
   /** goods already paid for by pre-orders */ owed?: number; /** one chain only */ only?: { chain: string; until: number };
   /** a famous name on it */ face?: { id: string; until: number }; /** a flash sale, and the price before it */ sale?: { until: number; was: number }; lastSale?: number;
   /** how the last new version came out, while it still works: "trade", "bet" on one group or a "limited" edition with its old price */ push?: { kind: "trade" | "bet" | "limited"; until: number; segs: number[]; was?: number };
+  /** why the last delivery was smaller than it should be */ short?: "room" | "cash" | "maker";
+  // One rule for each type of goods, see goods.ts.
+  /** food: what is in stock by age, oldest first */ boxes?: { n: number; age: number }[]; /** food: days to the next delivery */ next?: number; /** food: pieces thrown away, last 30 days */ gone?: number[];
+  /** toys: the stock chosen for a Christmas */ gift?: { year: number; k: number }; /** toys: how the last one went */ xmas?: { sold: number; lost: number; left: number };
+  /** fashion: the collection it belongs to, and whether it follows the fashion */ coll?: number; bold?: boolean;
+  /** skincare: part of each group that buys nothing else */ regs?: Partial<Record<CityId, number[]>>; /** skincare: part of its sales that regulars buy */ loyal?: number;
+  /** electronics: choice in WARRANTY, faults still to come, dollars of repairs in the last 30 days */ warranty?: number; due?: number; fixed?: number[];
   /** a rival sells the same idea */ copied?: boolean; /** came with a bought rival, and so did its workshop */ works?: boolean;
 }
 export interface Line { id: string; job: { kind: "product"; id: string } | { kind: "deal"; id: string } | null }
@@ -48,6 +55,7 @@ export interface Books {
   invested: number; borrowed: number;
   /** money put into goods in storage: paid now, a cost only when they are sold */
   stock: number; units: number;
+  /** goods that went off or were sold off below cost, and repairs. Old saves have none */ waste?: number; repairs?: number;
 }
 export interface Month { m: number; books: Books; cash: number; value: number; byProduct: Record<string, number>; byCity: Record<string, number>; byChannel: Record<string, number>; profitByProduct: Record<string, number> }
 export interface News { day: number; tone: "good" | "bad" | "info"; text: string }
@@ -95,7 +103,7 @@ export const addTo = (o: Record<string, number>, k: string, v: number) => { o[k]
 export function earn(s: S, id: string, revenue: number, margin: number) { const all = (s.daily ??= []); if (!all.length) all.push({}); const d = (all.at(-1)![id] ??= [0, 0]); d[0] += revenue; d[1] += margin; if (id !== "*") { addTo(s.month.byProduct, id, revenue); addTo(s.month.profitByProduct, id, margin); } }
 /** 27 weeks of days are kept, in whole dollars. */
 export function newPage(s: S) { const all = (s.daily ??= []), last = all.at(-1); if (last) for (const k in last) last[k] = [Math.round(last[k][0]), Math.round(last[k][1])]; all.push({}); if (all.length > 189) all.shift(); }
-export const profitOf = (b: Books) => b.sales + b.deals + b.licences - b.cogs - b.fees - b.freight - b.rent - b.shopStaff - b.salaries - b.upkeep - b.marketing - b.research - b.interest - b.tax - b.other;
+export const profitOf = (b: Books) => b.sales + b.deals + b.licences - b.cogs - b.fees - b.freight - b.rent - b.shopStaff - b.salaries - b.upkeep - b.marketing - b.research - b.interest - b.tax - b.other - (b.waste ?? 0) - (b.repairs ?? 0);
 export const say = (s: S, tone: News["tone"], text: string) => { s.news.unshift({ day: s.day, tone, text }); if (s.news.length > 80) s.news.length = 80; };
 
 /** Which portrait a person gets: by job, by name, by number. The counts are those of the picture sheets. */
