@@ -17,13 +17,15 @@ export class Stage {
   }
   private kd = (e: KeyboardEvent) => { if ((e.target as HTMLElement)?.closest?.("input,textarea,select,[role=dialog]")) return; const k = e.key.toLowerCase(); if ("wasdqe".includes(k) || k.startsWith("arrow")) this.keys.add(k); };
   private ku = (e: KeyboardEvent) => { this.keys.delete(e.key.toLowerCase()); }; private kb = () => this.keys.clear();
-  show(v: View, keep = false) { if (this.view) this.scene.remove(this.view.root); this.view = v; this.scene.add(v.root); this.scene.background = new THREE.Color(v.sky); this.scene.fog = new THREE.Fog(v.sky, 150, 420); if (!keep) { Object.assign(this.want, v.home); Object.assign(this.cur, v.home, { dist: this.calm ? v.home.dist : v.home.dist * 1.3 }); } this.apply(); }
+  show(v: View, keep = false) { if (this.view) this.scene.remove(this.view.root); this.view = v; this.scene.add(v.root); this.scene.background = new THREE.Color(v.sky); this.scene.fog = new THREE.Fog(v.sky, 150, 420); if (!keep) { const dist = this.far(v); Object.assign(this.want, v.home, { dist }); Object.assign(this.cur, v.home, { dist: this.calm ? dist : dist * 1.3 }); } this.apply(); }
   dispose() { cancelAnimationFrame(this.raf); this.ro.disconnect(); removeEventListener("keydown", this.kd); removeEventListener("keyup", this.ku); removeEventListener("blur", this.kb); this.renderer.dispose(); }
   resize() { const p = this.canvas.parentElement!; const w = p.clientWidth || 1, h = p.clientHeight || 1; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
   focus(x: number, z: number, dist?: number) { this.want.x = x; this.want.z = z; if (dist) this.want.dist = dist; }
   zoom(f: number) { this.want.dist = THREE.MathUtils.clamp(this.want.dist * f, 22, 190); }
   turn(d: number) { this.want.yaw += d; }
-  home() { if (this.view) Object.assign(this.want, this.view.home, { yaw: .62 }); }
+  home() { if (this.view) Object.assign(this.want, this.view.home, { yaw: .62, dist: this.far(this.view) }); }
+  /** A phone held upright is narrow, so it starts from further away. */
+  private far(v: View) { return v.home.dist * (1 + Math.max(0, 1 - this.camera.aspect)); }
   private apply() {
     const c = this.cur; const pitch = THREE.MathUtils.lerp(.62, .92, THREE.MathUtils.clamp((c.dist - 25) / 110, 0, 1)); this.target.set(c.x, 0, c.z);
     this.camera.position.set(c.x + Math.sin(c.yaw) * Math.cos(pitch) * c.dist, Math.sin(pitch) * c.dist, c.z + Math.cos(c.yaw) * Math.cos(pitch) * c.dist); this.camera.lookAt(this.target); this.camera.updateMatrixWorld();

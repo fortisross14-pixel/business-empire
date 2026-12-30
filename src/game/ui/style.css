@@ -1,7 +1,7 @@
 @import "@fontsource-variable/archivo/wdth.css";
 :root { --ink: #14262e; --soft: #55676e; --line: #d8e0e0; --paper: #ffffff; --wash: #f1f5f4; --deep: #11313b; --deep2: #1b4550; --sun: #ffc22e; --sun2: #d99a00; --blue: #1f66c4; --good: #1b7f4b; --bad: #c03a2b; --f: "Archivo Variable", Archivo, system-ui, sans-serif; --shadow: 0 10px 34px rgba(12,36,44,.24); }
-* { box-sizing: border-box; } html, body, #root { height: 100%; margin: 0; overflow: hidden; }
-.be3 { font: 500 15px/1.4 var(--f); color: var(--ink); height: 100dvh; position: relative; overflow: hidden; background: #c4e4ec; user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums; } .be3.big { zoom: 1.12; height: calc(100dvh / 1.12); }
+* { box-sizing: border-box; } html, body { height: 100%; margin: 0; overflow: hidden; } #root { height: 100dvh; background: var(--deep); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.be3 { font: 500 15px/1.4 var(--f); color: var(--ink); height: 100%; position: relative; overflow: hidden; background: #c4e4ec; user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums; } .be3.big { zoom: 1.12; }
 .be3 h1, .be3 h2, .be3 h3, .be3 h4, .be3 p { margin: 0; } .be3 h2 { font-size: 23px; font-weight: 750; font-stretch: 112%; letter-spacing: -.01em; line-height: 1.15; } .be3 h3 { font-size: 17px; font-weight: 700; line-height: 1.25; } .be3 h4 { font-size: 14px; font-weight: 700; } .be3 small { font-size: 13px; color: var(--soft); font-weight: 500; }
 .be3 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; } .be3 button:disabled { cursor: not-allowed; } .be3 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; } .be3 [role=dialog]:focus { outline: 0; }
 .be3 .good { color: var(--good); } .be3 .bad { color: var(--bad); }
@@ -56,7 +56,6 @@
 @media (max-width: 1390px) { .places button svg { display: none; } .top { gap: 10px; } .top .co { width: 160px; } }
 @media (max-width: 1180px) { .top { gap: 8px; } .top .co { width: 158px; } .places button.shut { display: none; } .top .co small { display: none; } .places button { padding: 0 9px; font-size: 14px; } .places button svg { display: none; } .time > span { width: 92px; font-size: 13px; } .fig strong { font-size: 16px; } .side { width: 340px; } .world.beside { right: 340px; } .sheet > .in { padding: 14px; } .c21 { grid-template-columns: 1fr 310px; } .c12 { grid-template-columns: 250px 1fr; } .coach { width: 300px; } .rail { width: 80px; } .world, .sheet { left: 80px; } .home .world { left: 0; } .lens > span { display: none; } .lens { padding-left: 4px; } .top .hidesm { display: none; } }
 @media (max-height: 780px) { .rail button { min-height: 50px; } }
-.rotate { display: none; } @media (max-width: 760px), (orientation: portrait) and (max-width: 900px) { .rotate { position: fixed; inset: 0; z-index: 99; background: var(--deep); color: #fff; display: grid; place-content: center; text-align: center; gap: 8px; padding: 30px; } .rotate p { color: #b9cfd4; } }
 @media (prefers-reduced-motion: reduce) { .be3 * { animation: none !important; transition: none !important; } } .be3.calm * { animation: none !important; transition: none !important; }
 .be3 select { font: inherit; font-weight: 640; font-size: 14px; min-height: 40px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); padding: 0 8px; max-width: 190px; }
 

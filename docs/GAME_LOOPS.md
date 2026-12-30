@@ -292,3 +292,8 @@ Every product tells one story in three parts, and the parts have to fit together
 ## Finding products (version 20)
 
 Products can be listed **by brand** (inside a brand by type of goods) or **by type** (food, fashion, toys, beauty, electronics). Tapping a brand or a type opens its own page. The store table and the marketing menu use the same order, and the store table can show one type only.
+
+## Installing and phones (version 21)
+- **Laptop first.** `style.css` is the laptop and tablet layout. `phone.css` only rearranges it for upright screens (bars on top and at the bottom, one column, windows from below) and for phones on their side.
+- **Install button** (main menu, menu): `src/install.ts` keeps the browser's install question until the player taps the button; where there is none it says in one line what to tap.
+- **Offline copy:** `scripts/sw.js`, filled in by `vite.config.ts` on every build. It holds the game (about 7 MB) without the Classic edition, and never `version.json`. The page itself always comes from the internet first, so a new version shows at the next start. Its cache is called `offline-be-…`; `business-empire-3-copy` is the spare copy of the saves and must never be cleared by it.

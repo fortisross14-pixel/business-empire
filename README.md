@@ -1,6 +1,6 @@
 # Business Empire
 
-A business game for laptop and tablet (landscape): create a brand, design products, decide who makes them, put them in stores and win the city.
+A business game for laptop, tablet and phone (laptop first; installable, plays offline): create a brand, design products, decide who makes them, put them in stores and win the city.
 Play it at https://fortisross14-pixel.github.io/business-empire/
 
 **Three ways to play**

@@ -1,5 +1,7 @@
 import React, { Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
+import { keepOffline } from "./install";
+keepOffline();
 
 // The 2.3 game stays available as the Classic edition; its code only loads when somebody opens it.
 const Classic = lazy(() => import("./App"));

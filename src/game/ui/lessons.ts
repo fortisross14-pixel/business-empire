@@ -93,11 +93,11 @@ export function guide(s: S, g: Now): Point | null {
   const day = !!s.opening || g.dialog?.kind === "reveal"; if (t.launch) return day ? p : null; if (day) return null;
   if (t.run) return g.dialog ? { ...p, at: ".dialog .x", line: "Close this window, so time can run." } : g.paused ? { ...p, line: "Press play. Time only runs when you want it to." } : p;
   if (t.dialog) {
-    if (g.dialog?.kind !== t.dialog) return g.sheet === "products" ? { at: ".sheet .empty .btn.main", title: t.title, line: "Open this window again to go on." } : { at: '.rail [data-t="products"]', title: t.title, line: "Open Products on the left." };
+    if (g.dialog?.kind !== t.dialog) return g.sheet === "products" ? { at: ".sheet .empty .btn.main", title: t.title, line: "Open this window again to go on." } : { at: '.rail [data-t="products"]', title: t.title, line: "Open Products." };
     return t.page !== undefined && (g.draft?.at ?? 0) < t.page ? { at: NEXT, title: t.title, line: "Go to the next page." } : p;
   }
   if (g.dialog) return { at: ".dialog .x", title: t.title, line: "Close this window first." };
-  if (t.sheet && g.sheet !== t.sheet) return { at: `.rail [data-t="${t.sheet}"]`, title: t.title, line: `Open ${RAIL[t.sheet]} on the left.` };
+  if (t.sheet && g.sheet !== t.sheet) return { at: `.rail [data-t="${t.sheet}"]`, title: t.title, line: `Open ${RAIL[t.sheet]}.` };
   if (t.sheet === "" && g.sheet) return { at: ".sheet > header .x", title: t.title, line: "Close this page to see the map." };
   return p;
 }
